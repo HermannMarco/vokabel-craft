@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2b2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vokabel-Craft">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="pixelify.woff2" as="font" type="font/woff2" crossorigin>
+<title>Vokabel-Craft</title>
+<style>
+@font-face{font-family:'Pixelify';src:url(pixelify.woff2) format('woff2');font-weight:400 700;font-display:swap}
+:root{
+  --ink:#2f2f2f; --ink2:#4a4a4a; --muted:#6a6a6a;
+  --panel:#c6c6c6; --hi:#ffffff; --mid:#8b8b8b; --lo:#555555; --edge:#111111;
+  --green:#5fae2f; --green-d:#3b7a1c; --red:#b8322a; --red-d:#7d1d17; --gold:#f2c037; --xp:#80ff20;
+  --b0:#8b5a2b; --b1:#8a8a8a; --b2:#d8af93; --b3:#f2c037; --b4:#17c45c; --b5:#4de0e0;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+  --font:'Pixelify',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background-color:#5a3d22;background-image:var(--t-dirt);background-size:64px 64px;image-rendering:pixelated;color:var(--ink);font:18px/1.35 var(--font);-webkit-font-smoothing:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+img.px{image-rendering:pixelated;display:inline-block;vertical-align:middle}
+.grass{position:fixed;top:0;left:0;right:0;height:calc(var(--st) + 14px);background-image:var(--t-grasstop);background-size:64px 64px;background-position:bottom;z-index:15;border-bottom:3px solid rgba(0,0,0,.35)}
+#app{min-height:100vh;padding:calc(var(--st) + 26px) 14px calc(var(--sb) + 96px);max-width:640px;margin:0 auto}
+#app.full{padding-bottom:calc(var(--sb) + 16px)}
+h1{font-size:30px;margin:6px 0 14px;color:#fff;text-shadow:3px 3px 0 #000;font-weight:700;letter-spacing:.02em}
+h2{font-size:21px;margin:22px 0 10px;color:#fff;text-shadow:2px 2px 0 #000;font-weight:600}
+.panel h2,.panel h1{color:var(--ink);text-shadow:none}
+.muted{color:var(--muted)} .small{font-size:15px}
+.light{color:#e8e8e8;text-shadow:2px 2px 0 #000}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.stack>*+*{margin-top:10px}
+/* Inventar-Panel */
+.panel{background:var(--panel);border:3px solid var(--edge);box-shadow:inset 3px 3px 0 var(--hi),inset -3px -3px 0 var(--mid);padding:14px 16px}
+.slot{background:#8b8b8b;border:2px solid;border-color:#373737 #fff #fff #373737}
+.plank{background-color:#a37c4c;background-image:var(--t-plank);background-size:64px 64px;border:3px solid var(--edge);box-shadow:inset 3px 3px 0 rgba(255,255,255,.25),inset -3px -3px 0 rgba(0,0,0,.35);color:#fff;text-shadow:2px 2px 0 #3a2410;padding:16px}
+/* Knöpfe */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;min-height:52px;background-color:#7d7d7d;background-image:var(--t-stone);background-size:48px 48px;border:3px solid var(--edge);box-shadow:inset 3px 3px 0 rgba(255,255,255,.5),inset -3px -3px 0 rgba(0,0,0,.45);color:#fff;text-shadow:2px 2px 0 #333;font-size:19px;font-weight:600;text-align:center}
+.btn:active{box-shadow:inset -3px -3px 0 rgba(255,255,255,.4),inset 3px 3px 0 rgba(0,0,0,.5);transform:translateY(1px)}
+.btn.primary{background-image:none;background:linear-gradient(var(--green),var(--green-d))}
+.btn.ok{background-image:none;background:linear-gradient(#4caf50,#2e7d32)}
+.btn.bad,.btn.danger{background-image:none;background:linear-gradient(#c94a3d,var(--red-d))}
+.btn.wood{background-color:#a37c4c;background-image:var(--t-plank);background-size:64px 64px}
+.btn.big{width:100%;font-size:22px;min-height:62px}
+.btn.w{width:100%}
+.btn:disabled{filter:grayscale(1) brightness(.75);cursor:default}
+.btn img.px{width:28px;height:28px}
+.icon-btn{width:48px;height:48px;font-size:20px;display:inline-flex;align-items:center;justify-content:center;background-color:#7d7d7d;background-image:var(--t-stone);background-size:48px;border:3px solid var(--edge);box-shadow:inset 3px 3px 0 rgba(255,255,255,.5),inset -3px -3px 0 rgba(0,0,0,.45);color:#fff;text-shadow:2px 2px 0 #333;flex:none}
+/* Kopfzeile, XP */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;background:rgba(0,0,0,.55);border:3px solid var(--edge);color:#fff;font-weight:600;text-shadow:2px 2px 0 #000;max-width:45%}
+.chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avatar{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;font-size:24px;background:#8b8b8b;border:2px solid;border-color:#373737 #fff #fff #373737;flex:none}
+.xpwrap{flex:1;min-width:0;text-align:center}
+.lvl{color:var(--xp);font-size:20px;font-weight:700;text-shadow:2px 2px 0 #000;line-height:1}
+.xpbar{height:14px;background:#1a1a1a;border:2px solid #000;position:relative;margin-top:3px}
+.xpbar span{display:block;height:100%;background:linear-gradient(#b6ff5e,#5ccf0e);transition:width .4s}
+.xpbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#000 calc(10% - 2px) 10%)}
+.streak{color:#ffcf40;text-shadow:2px 2px 0 #000;font-weight:700;white-space:nowrap}
+/* Truhen / Decks */
+.deck{display:flex;align-items:center;gap:12px;cursor:pointer}
+.deck .emo{font-size:30px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;flex:none}
+.tag{display:inline-block;padding:1px 8px;font-size:14px;font-weight:700;border:2px solid #000;color:#fff;text-shadow:1px 1px 0 #000;white-space:nowrap}
+.tag.due{background:#d9822b} .tag.done{background:#2e9e45} .tag.new{background:#3b7bd6}
+.boxbar{display:flex;gap:2px;height:12px;margin-top:8px;background:#373737;border:2px solid #000}
+.boxbar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;color:var(--ink2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend img{width:18px;height:18px}
+/* Tab-Leiste */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#2b2b2b;border-top:3px solid #000;box-shadow:inset 0 3px 0 #555;display:flex;justify-content:center;padding:4px 4px calc(var(--sb) + 4px);z-index:20;gap:4px}
+nav.tabs button{flex:1;max-width:150px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px;color:#aaa;text-shadow:1px 1px 0 #000;border:3px solid transparent}
+nav.tabs button img{width:30px;height:30px;filter:brightness(.6)}
+nav.tabs button.on{color:#fff;background:#8b8b8b;border-color:#000;box-shadow:inset 3px 3px 0 rgba(255,255,255,.4),inset -3px -3px 0 rgba(0,0,0,.4)}
+nav.tabs button.on img{filter:none}
+/* Lernrunde */
+.sess-top{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.sess-top .xpwrap{text-align:left}
+.qcard{min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 16px;position:relative}
+.qcard .label{position:absolute;top:10px;left:14px;font-size:15px;color:var(--muted);font-weight:600}
+.qcard .newb{position:absolute;top:8px;right:12px}
+.qtext{font-size:36px;font-weight:700;line-height:1.15;word-break:break-word;color:var(--ink)}
+.atext{font-size:30px;font-weight:700;color:#1d6b14;margin-top:16px;word-break:break-word}
+.note{font-size:16px;color:var(--ink2);margin-top:10px}
+.speak{margin-top:14px}
+.flip-in{animation:flipin .3s steps(4)}
+@keyframes flipin{from{transform:scaleX(.1)}to{transform:none}}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt.right{background-image:none;background:linear-gradient(#4caf50,#2e7d32)}
+.opt.wrong{background-image:none;background:linear-gradient(#c94a3d,var(--red-d))}
+.opt.dim{filter:brightness(.7)}
+.inp{width:100%;padding:12px 14px;background:#000;border:3px solid #a0a0a0;color:#fff;font-size:19px;outline:none;border-radius:0;-webkit-appearance:none;appearance:none}
+.inp:focus{border-color:#fff}
+.answer-in{font-size:26px;text-align:center;padding:16px}
+.inp:disabled{color:#ccc;border-color:#555}
+textarea.inp{min-height:150px;font-size:16px}
+select.inp{padding:10px}
+.fb{padding:12px 14px;margin-top:14px;font-weight:600;border:3px solid #000;color:#fff;text-shadow:2px 2px 0 #000}
+.fb.ok{background:#2e7d32} .fb.bad{background:#8e2a22} .fb.warn{background:#9a6a12}
+.fb .sol{display:block;font-size:24px;margin-top:4px}
+.fb .note{color:#fff}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.actions.one{grid-template-columns:1fr}
+.xp-pop{position:fixed;left:50%;top:38%;transform:translateX(-50%);color:var(--xp);font-size:34px;font-weight:700;text-shadow:3px 3px 0 #000;pointer-events:none;z-index:80;animation:pop 2s steps(16) forwards}
+@keyframes pop{0%{opacity:1;transform:translate(-50%,0)}75%{opacity:1;transform:translate(-50%,-28px)}100%{opacity:0;transform:translate(-50%,-48px)}}
+.result-ico{display:block;margin:16px auto 6px;width:96px;height:96px}
+/* Formulare & Sheet */
+.field{display:block;margin-bottom:14px}
+.field>span{display:block;font-size:16px;font-weight:600;color:var(--ink2);margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;padding:8px 10px;min-height:44px;font-size:16px;font-weight:600;background:#8b8b8b;color:#fff;text-shadow:1px 1px 0 #333;border:3px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.4)}
+.seg button.on{background:var(--green);box-shadow:inset -2px -2px 0 rgba(255,255,255,.35),inset 2px 2px 0 rgba(0,0,0,.45)}
+.emogrid{display:flex;flex-wrap:wrap;gap:4px}
+.emogrid button{width:48px;height:48px;font-size:26px;background:#8b8b8b;border:2px solid;border-color:#373737 #fff #fff #373737}
+.emogrid button.on{background:#d7ffb0;outline:3px solid var(--green-d)}
+#sheet{position:fixed;inset:0;z-index:50;display:none}
+#sheet.open{display:block}
+#sheet .shade{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+#sheet .sheet-panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;max-width:640px;margin:0 auto;padding:16px 16px calc(var(--sb) + 18px);animation:up .2s steps(4)}
+@keyframes up{from{transform:translateY(60px)}to{transform:none}}
+#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 100px);transform:translateX(-50%);background:rgba(0,0,0,.85);border:3px solid #000;color:#fff;padding:10px 16px;font-size:17px;text-shadow:2px 2px 0 #000;opacity:0;pointer-events:none;transition:opacity .15s;z-index:90;max-width:92vw;text-align:center}
+#toast.show{opacity:1}
+#toast.gold{color:var(--gold)}
+.list-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:2px solid #a5a5a5;cursor:pointer}
+.list-row:last-child{border-bottom:0}
+.list-row .f{font-weight:700}
+.list-row .b{color:var(--ink2);font-size:16px}
+.ore{width:28px;height:28px;flex:none}
+.profiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:20px}
+.profiles button{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:19px;color:var(--ink)}
+.profiles .avatar{width:76px;height:76px;font-size:46px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{text-align:center;padding:12px 6px}
+.tile .v{font-size:28px;font-weight:700;line-height:1.1}
+.tile .l{font-size:14px;color:var(--ink2);margin-top:4px}
+.chart{display:flex;align-items:flex-end;gap:3px;height:130px;padding-top:6px;border-bottom:3px solid #555}
+.chart .col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative;outline:none}
+.chart .bar{background:var(--green);border:2px solid #000;border-bottom:0;box-shadow:inset 2px 2px 0 rgba(255,255,255,.4)}
+.chart .col:hover .bar,.chart .col:focus .bar{background:#8fe04f}
+.chart-x{display:flex;gap:3px;font-size:13px;color:var(--ink2);margin-top:4px}
+.chart-x span{flex:1;text-align:center}
+.tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#100010;border:2px solid #2a0a5a;color:#fff;font-size:14px;padding:4px 8px;white-space:nowrap;display:none;z-index:5}
+.chart .col:hover .tip,.chart .col:focus .tip{display:block}
+.chart .col:nth-child(-n+3) .tip{left:0;transform:none}
+.chart .col:nth-last-child(-n+3) .tip{left:auto;right:0;transform:none}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:2px solid #a5a5a5}
+.toggle:last-child{border-bottom:0}
+.switch{width:60px;height:32px;background:#555;border:3px solid #000;position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;background:#c6c6c6;box-shadow:inset 2px 2px 0 #fff,inset -2px -2px 0 #777}
+.switch.on{background:var(--green)} .switch.on::after{left:30px}
+.block-fall{position:fixed;top:-30px;width:22px;height:22px;z-index:70;pointer-events:none;image-rendering:pixelated;animation:fall steps(18) forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(360deg)}}
+.empty{text-align:center;padding:24px 8px;color:var(--ink2)}
+.recent{font-size:15px;color:var(--ink2);margin-top:10px}
+/* Zufalls-Ereignisse: Wiese mit Besuchern */
+.lane-space{height:58px;margin-bottom:8px}
+#lane{position:absolute;left:0;right:0;top:calc(var(--st) + 88px);height:58px;z-index:12;overflow:hidden;pointer-events:none;display:none}
+#lane.on{display:block}
+#lane::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background-image:var(--t-grasstop);background-size:40px 40px;background-position:top;border-top:2px solid rgba(0,0,0,.35)}
+.mob{position:absolute;bottom:8px;left:0;width:48px;height:48px;pointer-events:auto;cursor:pointer;z-index:2;animation:mobmove var(--dur) linear forwards}
+.mob i{display:block;width:100%;height:100%;background-size:96px 48px;background-repeat:no-repeat;image-rendering:pixelated;animation:frames .5s steps(2) infinite}
+.mob.flip i{transform:scaleX(-1)}
+.mob.fly{bottom:auto;top:2px;animation:mobmove var(--dur) linear forwards,bob 1.1s ease-in-out infinite}
+.mob.fly i{animation-duration:.25s}
+.mob.still{animation:popin .35s steps(4)}
+.mob.still i{background-size:100% 100%;animation:none}
+.mob.chest i{animation:wobble .6s steps(2) infinite}
+.mob.egg{width:26px;height:26px;bottom:9px}
+@keyframes mobmove{from{transform:translateX(var(--x0))}to{transform:translateX(var(--x1))}}
+@keyframes frames{to{background-position:-96px 0}}
+@keyframes bob{50%{top:16px}}
+@keyframes popin{from{transform:translateY(40px)}to{transform:none}}
+@keyframes wobble{50%{transform:rotate(-8deg)}}
+#veil{position:fixed;inset:0;background:radial-gradient(circle at 80% 12%,rgba(255,255,230,.35) 0 18px,transparent 19px),rgba(8,10,45,.32);z-index:11;pointer-events:none;opacity:0;transition:opacity 1.2s}
+body.night #veil{opacity:1}
+.pop-at{position:fixed;transform:translateX(-50%);color:#fff;font-size:22px;font-weight:700;text-shadow:2px 2px 0 #000;pointer-events:none;z-index:85;animation:pop 2.8s steps(20) forwards;white-space:nowrap}
+/* Login, Aktivierung & Eltern-Bereich */
+.linkbtn{background:none;border:0;color:var(--ink2);text-decoration:underline;font-size:16px;padding:8px;cursor:pointer}
+.codebig{font-size:40px;font-weight:700;letter-spacing:6px;text-align:center;background:#000;color:#8fe04f;border:3px solid #a0a0a0;padding:12px;margin:10px 0;user-select:all}
+.hint{font-size:15px;color:var(--ink2);margin:6px 0 0}
+.errbox{background:#5a1010;color:#fff;border:3px solid #000;padding:10px 12px;margin-bottom:12px;font-size:16px}
+.kid{display:flex;align-items:center;gap:12px;cursor:pointer}
+.kid .avatar{width:58px;height:58px;font-size:34px;flex:none}
+.pw-row{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:6px 0;border-bottom:2px solid #a5a5a5}
+.pw-row:last-child{border-bottom:0}
+.tiles.four{grid-template-columns:repeat(2,1fr)}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<div class="grass"></div>
+<div id="app"></div>
+<div id="sheet"><div class="shade" data-act="closeSheet"></div><div class="sheet-panel panel" id="sheetBody"></div></div>
+<div id="toast"></div>
+<div id="lane"></div>
+<div id="veil"></div>
+<script>
+'use strict';
+const APP_VERSION = '3.0.1';
+const CACHE_KEY = 'lernapp-v3';                  // lokaler Zwischenspeicher des Kinderhandys (Cloud = Wahrheit)
+const LEGACY_KEY = 'lernapp-v1';                 // Spielstand aus v2 – wird nur bei der Aktivierung angeboten
+// Firebase-Projekt „vokabel-craft“ – Werte aus der Firebase-Console (Projekteinstellungen → Web-App)
+const FB_CONFIG = {
+  apiKey: 'AIzaSyBdhmqKLXUF_y5z5vrGvTDk-HqfVzo8GZU',
+  authDomain: 'vokabel-craft.firebaseapp.com',
+  projectId: 'vokabel-craft',
+  storageBucket: 'vokabel-craft.firebasestorage.app',
+  messagingSenderId: '156295099452',
+  appId: '1:156295099452:web:c86c17a54bb5e0d1b33f39'
+};
+const ADMIN_UID = 'IHDUCdIUAYgAGkUCByhWa5KcsWk2';                            // darf Codes für neue Familien erzeugen (gleiche uid in firestore.rules)
+const DAY = 86400000;
+const BOM = String.fromCharCode(0xFEFF);
+const INTERVAL = [0, 0, 1, 3, 7, 21];             // Tage bis zur nächsten Abfrage je Stufe (Index = Stufe)
+const BOX_NAMES = ['Erde', 'Stein', 'Eisen', 'Gold', 'Smaragd', 'Diamant'];
+const LANGS = [
+  {code:'en-GB', name:'Englisch'}, {code:'fr-FR', name:'Französisch'}, {code:'es-ES', name:'Spanisch'},
+  {code:'it-IT', name:'Italienisch'}, {code:'de-DE', name:'Deutsch'}, {code:'', name:'Keine Sprache (Karteikarten)'}
+];
+const PROFILE_EMOJI = ['🧑','👦','👧','🧒','🦊','🐺','🐷','🐔','🐮','🐑','🐝','🐢','🐙','🐼','🦁','🤖','👾','⚔️','🛡️','🏹'];
+const DECK_EMOJI = ['📘','📗','📕','✏️','🇬🇧','🇫🇷','🇪🇸','🧠','🌍','🏰','⚔️','🧪','🎵','🐾','🍎','💎'];
+
+// ---------- Pixel-Texturen (zur Laufzeit erzeugt, eigene Gestaltung) ----------
+function rng(seed){ return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+function tex(fn, seed, w = 16, h = 16){
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'), r = rng(seed);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ const col = fn(x, y, r); if (col){ g.fillStyle = col; g.fillRect(x, y, 1, 1); } }
+  return c.toDataURL();
+}
+const pick = (a, r) => a[Math.floor(r() * a.length)];
+const DIRT = ['#8b5a2b','#7a4e25','#96643a','#6b4220','#a0703f','#80532a'];
+const STONE = ['#7f7f7f','#8a8a8a','#757575','#959595','#6e6e6e','#828282'];
+const GRASS = ['#5fae2f','#4f9a26','#6cbf38','#46891f','#58a62b'];
+function oreFn(c1, c2, seed){
+  const spots = new Set(), r = rng(seed);
+  for (let k = 0; k < 6; k++){ const cx = 2 + Math.floor(r()*12), cy = 2 + Math.floor(r()*12);
+    [[0,0],[1,0],[0,1],[1,1],[-1,0]].forEach(([dx,dy]) => { if (r() < .75) spots.add((cx+dx) + ',' + (cy+dy)); }); }
+  return (x, y, rr) => spots.has(x + ',' + y) ? (rr() < .5 ? c1 : c2) : pick(STONE, rr);
+}
+const PICKAXE = ['....cccccc......','...cddddddc.....','..c.....dddc....','.........hddc...','........h..dc...','.......h....dc..','......h......c..','.....h..........','....h...........','...h............','..h.............','.h..............'];
+const T = {};
+function buildTextures(){
+  T.dirt = tex((x,y,r) => pick(DIRT, r), 7);
+  T.grasstop = tex((x,y,r) => { const edge = 4 + ((x*7 + 3) % 3); return y < edge ? pick(GRASS, r) : pick(DIRT, r); }, 11);
+  T.grass = T.grasstop;
+  T.stone = tex((x,y,r) => pick(STONE, r), 23);
+  T.plank = tex((x,y,r) => { const band = Math.floor(y/4), seam = (band % 2 ? 4 : 12);
+    if (y % 4 === 3) return '#6e5232'; if (x === seam) return '#7d5e38'; return pick(['#a37c4c','#b08a56','#9a7445','#a98352'], r); }, 31);
+  T.gold = tex((x,y,r) => (x === 0 || y === 0) ? '#fff3a6' : (x === 15 || y === 15) ? '#c2901c' : pick(['#f2c037','#f5cd4c','#e6b22a'], r), 41);
+  T.chest = tex((x,y,r) => { if (x === 0 || x === 15 || y === 0 || y === 15 || y === 6) return '#2b1d0e';
+    if (x >= 7 && x <= 8 && y >= 5 && y <= 8) return (y === 5 || y === 8) ? '#555' : '#c6c6c6';
+    return pick(['#a0702f','#8f6226','#ab7a36'], r); }, 43);
+  T.book = tex((x,y,r) => { if (x < 2 || x > 13 || y < 1 || y > 14) return null; if (x === 2) return '#5a1f12';
+    if (y === 14 || x === 13) return '#e8e0c8'; if (x >= 6 && x <= 10 && y >= 4 && y <= 6) return '#f2c037'; return pick(['#8e3324','#9c3a29','#7f2c1f'], r); }, 47);
+  T.ores = [
+    tex((x,y,r) => y < 3 ? pick(GRASS, r) : pick(DIRT, r), 51),
+    T.stone,
+    tex(oreFn('#d8af93','#e8c9b0', 5), 53),
+    tex(oreFn('#f2c037','#fff07a', 9), 57),
+    tex(oreFn('#17c45c','#7dffa8', 13), 59),
+    tex(oreFn('#4de0e0','#c8ffff', 17), 61)
+  ];
+  T.pick = tex((x,y) => { const row = PICKAXE[y - 2]; if (!row) return null; const ch = row[x];
+    return ch === 'c' ? '#2a4e4e' : ch === 'd' ? '#4de0e0' : ch === 'h' ? '#7a5230' : null; }, 1);
+  const root = document.documentElement.style;
+  ['dirt','grasstop','stone','plank'].forEach(k => root.setProperty('--t-' + k, `url("${T[k]}")`));
+}
+buildTextures();
+
+// ---------- Pixel-Figuren (eigene Entwürfe, je 2 Bilder für die Lauf-Animation) ----------
+function sheet(frames, pal){
+  const c = document.createElement('canvas'); c.width = 16 * frames.length; c.height = 16;
+  const g = c.getContext('2d');
+  frames.forEach((rows, f) => rows.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]){ g.fillStyle = pal[ch]; g.fillRect(f*16 + x, y, 1, 1); } })));
+  return c.toDataURL();
+}
+const E = '................';
+const CHICKEN_BODY = [E, E, '.........rr.....', '........wwww....', '........wwkwyy..', '........wwwwyy..', '........wwwwr...', '..ww....wwww....', '..wwwwwwwwww....', '..wwwwwwwwwww...', '..gwwwwwwwwww...', '...gwwwwwwww....', '....gggggg......'];
+const PIG_BODY = [E, E, E, E, E, '..........pppp..', '.pppppppppppkpss', '.pppppppppppppss', '.pppppppppppppp.', '.pppppppppppppp.', '.pppppppppppppp.', '.dppppppppppppd.', '..dddddddddddd..'];
+const SHEEP_BODY = [E, E, E, E, '...wwwwwwwww....', '..wwwwwwwwwwwff.', '..wwwwwwwwwwfkf.', '..wwwwwwwwwwfff.', '..wwwwwwwwwwwff.', '..wwwwwwwwwww...', '..wwwwwwwwwww...', '...wwwwwwwww....', '...ll.....ll....'];
+const ZOMBIE_BODY = ['.....hhhhhh.....', '.....gggggg.....', '.....gkggkg.....', '.....gggggg.....', '.....ggGGGg.....', '......gggg......', '.....sssssgggggg', '.....sssssgggggg', '.....sSsSss.....', '.....ssssss.....', '.....sssSss.....', '.....pppppp.....', '.....pppppp.....'];
+const BAT_UP = [E, E, E, '.b............b.', '.bb..........bb.', '.bbb..bbbb..bbb.', '..bbbbbrbrbbbb..', '....bbbbbbbb....', '......bbbb......', E, E, E, E, E, E, E];
+const BAT_DOWN = [E, E, E, E, E, '......bbbb......', '....bbbrbrbb....', '..bbbbbbbbbbbb..', '.bbb..bbbb..bbb.', '.bb..........bb.', '.b............b.', E, E, E, E, E];
+const EGG = [E, E, E, E, '.......ee.......', '......eeee......', '.....eeeeee.....', '.....eeeeee.....', '.....eeeeef.....', '......eeff......', E, E, E, E, E, E];
+const MOBS = {
+  chicken: {src: sheet([CHICKEN_BODY.concat(['......y..y......', '......y..y......', '.....yy.yy......']), CHICKEN_BODY.concat(['.......y.y......', '......y...y.....', '.....yy...yy....'])],
+             {w:'#f4f4f4', g:'#c9c9c9', r:'#d23a2a', y:'#f0b21b', k:'#111'}), dur:6, w:40, sound:'Gack!', xp:1},
+  pig:     {src: sheet([PIG_BODY.concat(['..pp......pp....', '..pp......pp....', '..dd......dd....']), PIG_BODY.concat(['....pp..pp......', '....pp..pp......', '....dd..dd......'])],
+             {p:'#f0a3b0', d:'#d4808f', k:'#222', s:'#e0798b'}), dur:8, sound:'Oink!', xp:1},
+  sheep:   {src: sheet([SHEEP_BODY.concat(['...ll.....ll....', '...ll.....ll....', '...ll.....ll....']), SHEEP_BODY.concat(['....ll...ll.....', '....ll...ll.....', '....ll...ll.....'])],
+             {w:'#ececec', f:'#c9b59a', k:'#222', l:'#4a4a4a'}), dur:9, sound:'Mäh!', xp:1},
+  zombie:  {src: sheet([ZOMBIE_BODY.concat(['.....pp..pp.....', '.....pp..pp.....', '.....kk..kk.....']), ZOMBIE_BODY.concat(['......pppp......', '......pppp......', '......kkkk......'])],
+             {h:'#2e3b22', g:'#6f9a5a', G:'#3e5a32', k:'#111', s:'#8a6a44', S:'#5e4529', p:'#3d3d4a'}), dur:11, sound:'Zombie verjagt!', xp:5},
+  bat:     {src: sheet([BAT_UP, BAT_DOWN], {b:'#3a2c22', r:'#ff4040'}), dur:5, fly:true, sound:'Fledermaus gefangen!', xp:3},
+  egg:     {src: sheet([EGG], {e:'#f5ecd2', f:'#d9c9a0'}), still:true, life:10, sound:'Ei gesammelt!', xp:2},
+  chest:   {src: T.chest, still:true, life:12, sound:'Schatz!', xp:15}
+};
+
+// ---------- 8-Bit-Töne ----------
+let AC = null;
+function beep(name){
+  if (profile()?.sound === false) return;
+  const SEQ = {ok:[[660,.08,0],[990,.12,.08]], bad:[[196,.22,0,'sawtooth']], pop:[[880,.05,0],[1320,.06,.05]],
+    level:[[523,.1,0],[659,.1,.1],[784,.1,.2],[1047,.28,.3]], chest:[[784,.07,0],[988,.07,.07],[1175,.07,.14],[1568,.22,.21]]}[name];
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const t0 = AC.currentTime + .01;
+    SEQ.forEach(([f, d, st, type]) => { const o = AC.createOscillator(), g = AC.createGain();
+      o.type = type || 'square'; o.frequency.value = f;
+      g.gain.setValueAtTime(.05, t0 + st); g.gain.exponentialRampToValueAtTime(.0001, t0 + st + d);
+      o.connect(g); g.connect(AC.destination); o.start(t0 + st); o.stop(t0 + st + d + .03); });
+  } catch(e) {}
+}
+
+// ---------- Zufalls-Ereignisse während der Lernrunde ----------
+let evTimer = null;
+const eventsOn = () => profile()?.events !== false;
+function startEvents(){ stopEvents(); if (!eventsOn()) return; scheduleEvent(12000 + Math.random() * 8000); }
+function scheduleEvent(ms){ clearTimeout(evTimer); evTimer = setTimeout(() => { if (view.name !== 'session') return; randomEvent(); scheduleEvent(25000 + Math.random() * 20000); }, ms); }
+function stopEvents(){ clearTimeout(evTimer); evTimer = null; $('#lane').innerHTML = ''; $('#lane').classList.remove('on'); document.body.classList.remove('night'); }
+function randomEvent(){
+  if ($('#lane .mob:not(.egg)')) return;                 // immer nur ein Besucher gleichzeitig
+  const r = Math.random();
+  spawn(r < .27 ? 'chicken' : r < .47 ? 'pig' : r < .64 ? 'sheep' : r < .87 ? 'zombie' : 'bat');
+}
+function spawn(kind, x){
+  const lane = $('#lane'), m = MOBS[kind]; if (!lane || !m) return;
+  const el = document.createElement('div'), W = window.innerWidth;
+  el.className = 'mob ' + kind + (m.fly ? ' fly' : '') + (m.still ? ' still' : '');
+  el.dataset.act = 'mobTap'; el.dataset.kind = kind;
+  el.innerHTML = `<i style="background-image:url('${m.src}')"></i>`;
+  if (m.still){
+    el.style.left = (x ?? 20 + Math.random() * (W - 90)) + 'px';
+    lane.appendChild(el); setTimeout(() => el.remove(), m.life * 1000); return el;
+  }
+  const ltr = Math.random() < .5;
+  el.style.setProperty('--x0', (ltr ? -60 : W + 10) + 'px'); el.style.setProperty('--x1', (ltr ? W + 10 : -60) + 'px');
+  el.style.setProperty('--dur', m.dur + 's');
+  if (!ltr) el.classList.add('flip');
+  lane.appendChild(el);
+  if (kind === 'zombie' && Math.random() < .5){ document.body.classList.add('night'); setTimeout(() => document.body.classList.remove('night'), m.dur * 1000); }
+  if (kind === 'chicken' && Math.random() < .6) setTimeout(() => {           // Huhn legt unterwegs ein Ei
+    if (!el.isConnected) return;
+    const hx = el.getBoundingClientRect().left + 12;
+    if (hx > 4 && hx < W - 30) spawn('egg', hx);
+  }, (1.5 + Math.random() * 3) * 1000);
+  setTimeout(() => el.remove(), m.dur * 1000 + 100);
+  return el;
+}
+function popAt(x, y, text){ const s = document.createElement('div'); s.className = 'pop-at'; s.style.left = x + 'px'; s.style.top = y + 'px'; s.textContent = text; document.body.appendChild(s); setTimeout(() => s.remove(), 2900); }
+function mobTap(el){
+  const kind = el.dataset.kind, m = MOBS[kind], b = el.getBoundingClientRect();
+  el.remove();
+  if (kind === 'zombie') document.body.classList.remove('night');
+  addXP(m.xp); beep(kind === 'chest' ? 'chest' : 'pop');
+  popAt(b.left + b.width / 2, b.top - 10, `${m.sound} +${m.xp} XP`);
+  if (sess){ sess.found[kind] = (sess.found[kind] || 0) + 1; const x = $('.sess-top .lvl'); if (x) x.textContent = '+' + sess.xp + ' XP'; }
+}
+
+const img =(src, cls = 'px', alt = '') => `<img class="${cls}" src="${src}" alt="${alt}">`;
+const oreImg = (b, cls = 'px ore') => img(T.ores[b], cls, BOX_NAMES[b]);
+
+// ---------- Starter-Decks (Englisch) ----------
+const STARTER = [
+  {id:'en-craft', name:'Bauen & Abenteuer', emoji:'⛏️', cards:
+   'block=der Block|stone=der Stein|wood=das Holz|tree=der Baum|sword=das Schwert|pickaxe=die Spitzhacke|shovel=die Schaufel|axe=die Axt|torch=die Fackel|cave=die Höhle|gold=das Gold|diamond=der Diamant|iron=das Eisen|chest=die Truhe|door=die Tür|bed=das Bett|night=die Nacht|to build=bauen|to dig=graben|to mine=abbauen|to craft=herstellen|to fight=kämpfen|to explore=erkunden|world=die Welt|village=das Dorf|castle=die Burg|dragon=der Drache|zombie=der Zombie|skeleton=das Skelett|treasure=der Schatz'},
+  {id:'en-basics', name:'Basics & Alltag', emoji:'👋', cards:
+   'hello=Hallo|goodbye=Auf Wiedersehen|please=bitte|thank you=danke|yes=ja|no=nein|sorry=Entschuldigung|good morning=Guten Morgen|good night=Gute Nacht|How are you?=Wie geht es dir?|I\'m fine.=Mir geht es gut.|My name is …=Ich heiße …|friend=der Freund / die Freundin|family=die Familie|mother=die Mutter|father=der Vater|brother=der Bruder|sister=die Schwester|child=das Kind|school=die Schule|teacher=der Lehrer / die Lehrerin|house=das Haus|today=heute|tomorrow=morgen|yesterday=gestern|always=immer|never=nie|big=groß|small=klein|happy=glücklich'},
+  {id:'en-numbers', name:'Zahlen & Farben', emoji:'🔢', cards:
+   'one=eins|two=zwei|three=drei|four=vier|five=fünf|six=sechs|seven=sieben|eight=acht|nine=neun|ten=zehn|eleven=elf|twelve=zwölf|twenty=zwanzig|hundred=hundert|red=rot|blue=blau|green=grün|yellow=gelb|black=schwarz|white=weiß|orange=orange|pink=rosa|purple=lila|brown=braun|grey=grau'},
+  {id:'en-animals', name:'Tiere', emoji:'🐺', cards:
+   'dog=der Hund|cat=die Katze|horse=das Pferd|cow=die Kuh|pig=das Schwein|sheep=das Schaf|bird=der Vogel|fish=der Fisch|mouse=die Maus|rabbit=das Kaninchen|duck=die Ente|hen=das Huhn|lion=der Löwe|tiger=der Tiger|elephant=der Elefant|monkey=der Affe|bear=der Bär|snake=die Schlange|frog=der Frosch|butterfly=der Schmetterling|bee=die Biene|spider=die Spinne|wolf=der Wolf|fox=der Fuchs|owl=die Eule'},
+  {id:'en-food', name:'Essen & Trinken', emoji:'🍎', cards:
+   'apple=der Apfel|banana=die Banane|bread=das Brot|butter=die Butter|cheese=der Käse|milk=die Milch|water=das Wasser|juice=der Saft|egg=das Ei|meat=das Fleisch|potato=die Kartoffel|tomato=die Tomate|carrot=die Karotte|strawberry=die Erdbeere|cake=der Kuchen|ice cream=das Eis|breakfast=das Frühstück|lunch=das Mittagessen|dinner=das Abendessen|hungry=hungrig|thirsty=durstig|tea=der Tee|sugar=der Zucker|salt=das Salz|rice=der Reis'},
+  {id:'en-verbs', name:'Wichtige Verben', emoji:'🏃', cards:
+   'to be=sein|to have=haben|to go=gehen|to come=kommen|to eat=essen|to drink=trinken|to sleep=schlafen|to play=spielen|to read=lesen|to write=schreiben|to speak=sprechen|to listen=zuhören|to see=sehen|to run=rennen|to swim=schwimmen|to like=mögen|to want=wollen|to buy=kaufen|to help=helfen|to learn=lernen|to know=wissen|to think=denken|to open=öffnen|to close=schließen|to give=geben'},
+  {id:'en-time', name:'Wochentage & Monate', emoji:'📅', cards:
+   'Monday=Montag|Tuesday=Dienstag|Wednesday=Mittwoch|Thursday=Donnerstag|Friday=Freitag|Saturday=Samstag|Sunday=Sonntag|January=Januar|February=Februar|March=März|April=April|May=Mai|June=Juni|July=Juli|August=August|September=September|October=Oktober|November=November|December=Dezember|day=der Tag|week=die Woche|month=der Monat|year=das Jahr|weekend=das Wochenende'}
+];
+
+// ---------- Speicher ----------
+// S hat im Kind-Modus genau einen Spieler (das Kind). Im Eltern-Modus enthält S nur die Familien-Truhen
+// und die gerade geladenen Daten eines Kindes (für die Auswertung).
+let MODE = 'loading';                            // loading | welcome | child | parent | locked | error
+let DEV = null;                                  // {fid, cid} – Bindung des Kinderhandys
+function blank(){ return {v:1, profiles:[], active:null, decks:[], progress:{}, stats:{}}; }
+let S = blank();
+let BUILTIN = null;
+function builtinDecks(){
+  return BUILTIN || (BUILTIN = STARTER.map(d => ({id:d.id, name:d.name, emoji:d.emoji, lang:'en-GB', builtin:true, src:'builtin', created:0,
+    cards:d.cards.split('|').map((p,i) => { const [f,b] = p.split('='); return {id:d.id + '-' + i, front:f, back:b, note:''}; })})));
+}
+const DECKS = {child:[], family:[]};             // zuletzt aus der Cloud geladene Truhen
+function rebuildDecks(){
+  const byNew = a => a.slice().sort((x, y) => (y.created || 0) - (x.created || 0));
+  S.decks = MODE === 'parent' ? byNew(DECKS.family) : [...byNew(DECKS.child), ...byNew(DECKS.family), ...builtinDecks()];
+}
+const WSRC = () => MODE === 'parent' ? 'family' : 'child';     // welche Truhen auf diesem Gerät bearbeitet werden dürfen
+const writable = d => !!d && d.src === WSRC();
+function save(){
+  if (MODE === 'child'){ try { localStorage.setItem(CACHE_KEY, JSON.stringify({dev:DEV, S})); } catch(e){} }
+  push();
+}
+function readCache(){ try { return JSON.parse(localStorage.getItem(CACHE_KEY)); } catch(e){ return null; } }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+// ---------- Helfer ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const startOfDay = (t = Date.now()) => { const d = new Date(t); d.setHours(0,0,0,0); return d.getTime(); };
+const dayKey = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const shuffle = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+const langName = code => (LANGS.find(l => l.code === code) || {name:'Fremdsprache'}).name;
+const profile = () => S.profiles.find(p => p.id === S.active);
+const deckById = id => S.decks.find(d => d.id === id);
+function prog(pid = S.active){ return S.progress[pid] || (S.progress[pid] = {}); }
+function toast(msg, cls = ''){ const t = $('#toast'); t.textContent = msg; t.className = 'show ' + cls; clearTimeout(toast.h); toast.h = setTimeout(() => t.className = '', 3800); }
+function sideLabels(deck){ return deck.lang ? [langName(deck.lang), 'Deutsch'] : ['Vorderseite', 'Rückseite']; }
+
+function deckCounts(deck, pid = S.active){
+  const p = prog(pid), now = Date.now();
+  const r = {total: deck.cards.length, neu:0, due:0, boxes:[0,0,0,0,0,0]};
+  deck.cards.forEach(c => { const st = p[c.id];
+    if (!st){ r.neu++; r.boxes[0]++; } else { r.boxes[st.box]++; if (st.due <= now) r.due++; } });
+  return r;
+}
+function boxBar(boxes, total){
+  if (!total) return '';
+  return `<div class="boxbar" role="img" aria-label="Verteilung auf die Erz-Stufen">${boxes.map((n,i) => n ? `<span title="${BOX_NAMES[i]}: ${n}" style="width:${n/total*100}%;background:var(--b${i})"></span>` : '').join('')}</div>`;
+}
+const boxLegend = () => `<div class="legend">${BOX_NAMES.map((l,i) => `<span>${oreImg(i, 'px')}${i ? l : 'Neu'}</span>`).join('')}</div>`;
+
+// ---------- XP & Level ----------
+const need = L => 50 + 25 * L;                    // XP von Level L nach L+1
+function levelInfo(xp = 0){ let L = 0; while (xp >= need(L)){ xp -= need(L); L++; } return {L, cur: xp, next: need(L)}; }
+function addXP(n){
+  const p = profile(), before = levelInfo(p.xp || 0).L;
+  p.xp = (p.xp || 0) + n; if (sess) sess.xp += n;
+  const after = levelInfo(p.xp).L;
+  if (after > before) setTimeout(() => { toast(`LEVEL UP! Du bist jetzt Level ${after}!`, 'gold'); blocksFall(); beep('level'); }, 250);
+}
+function xpPop(text){ const s = document.createElement('div'); s.className = 'xp-pop'; s.textContent = text; document.body.appendChild(s); setTimeout(() => s.remove(), 2900); }
+function xpBlock(){
+  const li = levelInfo(profile().xp || 0);
+  return `<div class="xpwrap"><div class="lvl">Level ${li.L}</div><div class="xpbar" title="${li.cur} / ${li.next} XP"><span style="width:${li.cur/li.next*100}%"></span></div></div>`;
+}
+
+// ---------- Sprachausgabe ----------
+const canSpeak = 'speechSynthesis' in window;
+function speak(text, lang){
+  if (!canSpeak || !lang || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(String(text).replace(/\(.*?\)/g, '').replace(/…/g, ''));
+  u.lang = lang; u.rate = (profile()?.rate) || 0.9;
+  const vs = speechSynthesis.getVoices();
+  const v = vs.find(v => v.lang === lang) || vs.find(v => v.lang.replace('_','-').startsWith(lang.slice(0,2)));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+if (canSpeak) speechSynthesis.getVoices();
+
+// ---------- Antwort-Prüfung ----------
+function norm(s){
+  return String(s).toLowerCase().replace(/\(.*?\)/g, ' ').replace(/…/g, ' ')
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .normalize('NFD').replace(/\p{M}/gu, '')
+    .replace(/[.,!?¿¡;:"“”„'’`´\-]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+const strictNorm = s => String(s).toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[.!?¿¡"“”„…]/g, '').replace(/\s+/g, ' ').trim();
+const ARTICLES = /^(der|die|das|den|dem|des|ein|eine|einen|the|a|an|to|le|la|les|l|un|une|el|los|las|una|il|lo|gli)\s+/;
+const stripArt = s => s.replace(ARTICLES, '');
+function lev(a, b){
+  if (a === b) return 0; if (!a.length) return b.length; if (!b.length) return a.length;
+  let prev = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++){ const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    prev = cur; }
+  return prev[b.length];
+}
+function checkAnswer(input, expected){
+  const alts = [expected, ...expected.split(/\s*[\/;,]\s*|\s+oder\s+/i)].map(s => s.trim()).filter(Boolean);
+  const u = norm(input), us = stripArt(u);
+  if (!u) return {res:'bad'};
+  for (const a of alts) if (strictNorm(a) === strictNorm(input)) return {res:'ok'};
+  for (const a of alts){ const n = norm(a), ns = stripArt(n);
+    if (u === n || (us && us === ns)) return {res:'ok', hint:'Richtig! Achte noch auf die genaue Schreibweise.'}; }
+  for (const a of alts){ const ns = stripArt(norm(a)), tol = ns.length >= 8 ? 2 : ns.length >= 4 ? 1 : 0;
+    if (tol && lev(us, ns) <= tol) return {res:'ok', hint:'Kleiner Tippfehler – zählt trotzdem!'}; }
+  return {res:'bad'};
+}
+
+// ---------- Leitner (Erz-Stufen) ----------
+function updateLeitner(cid, ok){
+  const p = prog(), st = p[cid] || {box:0, due:0, ok:0, bad:0}, before = st.box;
+  if (ok){ st.box = st.box === 0 ? 2 : Math.min(5, st.box + 1); st.due = startOfDay() + INTERVAL[st.box] * DAY; st.ok++; }
+  else { st.box = 1; st.due = Date.now(); st.bad++; }
+  st.last = Date.now(); p[cid] = st;
+  return {before, after: st.box};
+}
+function logStat(ok){
+  const s = S.stats[S.active] || (S.stats[S.active] = {days:{}});
+  const d = s.days[dayKey()] || (s.days[dayKey()] = {n:0, ok:0});
+  d.n++; if (ok) d.ok++;
+  if (sess){ const now = Date.now();                    // Lernzeit: Abstand zur letzten Antwort, höchstens 60 s (Pausen zählen nicht)
+    d.sec = (d.sec || 0) + Math.round(Math.min(60000, now - (sess.lastT || sess.t0 || now)) / 1000); sess.lastT = now; }
+}
+function streak(pid = S.active){
+  const days = (S.stats[pid] || {days:{}}).days; let n = 0, t = startOfDay();
+  if (!days[dayKey(t)]) t -= DAY;                       // heute noch nicht gelernt → Serie ab gestern zählen
+  while (days[dayKey(t)] && days[dayKey(t)].n > 0){ n++; t -= DAY; }
+  return n;
+}
+
+// ---------- Navigation ----------
+let view = {name:'home'};
+let sess = null;
+let pendingRender = false;                       // Cloud-Daten kamen, während eine Runde oder ein Dialog offen war
+function go(name, extra = {}){
+  view = {name, ...extra}; if (canSpeak) speechSynthesis.cancel(); render(); window.scrollTo(0, 0);
+  if (MODE === 'child' && name === 'result') pushSummary(true);
+}
+const CHILD_VIEWS = {home:viewHome, decks:viewDecks, deck:viewDeck, stats:viewStats, settings:viewSettings, session:viewSession, result:viewResult};
+const PARENT_VIEWS = {home:viewPHome, child:viewPChild, decks:viewPDecks, deck:viewPDeck, family:viewPFamily};
+const OUT_VIEWS = {welcome:viewWelcome, login:viewLogin, register:viewRegister, actpick:viewActPick};
+
+function render(){
+  const app = $('#app'); pendingRender = false;
+  if (MODE !== 'child' && (evTimer || $('#lane').classList.contains('on'))) stopEvents();
+  if (MODE === 'loading'){ app.className = 'full'; app.innerHTML = viewLoading(); return; }
+  if (MODE === 'error'){ app.className = 'full'; app.innerHTML = viewError(); return; }
+  if (MODE === 'locked'){ app.className = 'full'; app.innerHTML = viewLocked(); return; }
+  if (MODE === 'welcome'){ app.className = 'full'; app.innerHTML = (OUT_VIEWS[view.name] || viewWelcome)(); return; }
+  if (MODE === 'parent'){
+    if (!P.fid){ app.className = 'full'; app.innerHTML = viewPNoFamily(); return; }
+    app.className = ''; app.innerHTML = (PARENT_VIEWS[view.name] || viewPHome)() + pTabs(); return;
+  }
+  if (!profile() || (!profile().name && !ready.child)){ app.className = 'full'; app.innerHTML = viewLoading(); return; }
+  const V = CHILD_VIEWS[view.name] || viewHome;
+  const full = view.name === 'session' || view.name === 'result';
+  app.className = full ? 'full' : '';
+  app.innerHTML = V() + (full ? '' : tabs());
+  if (view.name === 'session'){ $('#lane').classList.add('on'); afterSessionRender(); }
+  else if (evTimer || $('#lane').classList.contains('on')) stopEvents();
+}
+function tabs(){
+  const t = (n, ic, l, act) => `<button class="${act.includes(view.name) ? 'on' : ''}" data-act="go" data-v="${n}">${img(ic)}${l}</button>`;
+  return `<nav class="tabs">${t('home', T.grass, 'Lernen', ['home'])}${t('decks', T.chest, 'Truhen', ['decks','deck'])}${t('stats', T.gold, 'Erfolge', ['stats'])}${t('settings', T.book, 'Mehr', ['settings'])}</nav>`;
+}
+function topBar(title){
+  const p = profile(), s = streak();
+  return `<div class="top"><button class="chip" data-act="editProfile"><span class="avatar">${esc(p.emoji)}</span><span class="nm">${esc(p.name)}</span></button>
+    ${xpBlock()}<span class="streak">${s ? '🔥' + s : ''}</span></div>${title ? `<h1>${title}</h1>` : ''}`;
+}
+
+// ---------- Views: Start, Login, Aktivierung ----------
+const logo = () => `<div style="text-align:center;padding-top:24px">${img(T.pick, 'px result-ico')}<h1>Vokabel-Craft</h1></div>`;
+const backBtn = (v, l = '‹ Zurück') => `<div class="top"><button class="btn" data-act="go" data-v="${v}">${l}</button></div>`;
+const errBox = () => view.err ? `<div class="errbox">${esc(view.err)}</div>` : '';
+let ERR_MSG = '';
+function viewLoading(){ return logo() + `<p class="light" style="text-align:center">Lade …</p>`; }
+function viewError(){
+  return logo() + `<div class="panel stack"><div>${esc(ERR_MSG)}</div><button class="btn primary big" data-act="reload">Nochmal versuchen</button></div>`;
+}
+function viewLocked(){
+  return logo() + `<div class="panel stack"><b>Dieses Handy ist nicht mehr freigeschaltet.</b>
+    <div class="muted small">Deine Eltern haben es abgemeldet. Dein Lernstand ist nicht weg – bitte sie, das Handy neu zu aktivieren.</div>
+    <button class="btn primary big" data-act="toWelcome">Neu aktivieren</button></div>`;
+}
+function viewWelcome(){
+  return logo() + `<div class="panel stack"><p style="margin:0">Baue deinen Wortschatz Block für Block auf! Sammle XP, steig im Level auf und bring jedes Wort vom <b>Erde-Block</b> bis zum <b>Diamanten</b>.</p>
+    <div class="muted small">Damit es losgeht, schaltet ein Elternteil dieses Handy einmal frei.</div>
+    <button class="btn primary big" data-act="startActivate">📱 Kinderhandy aktivieren</button></div>
+  <h2>Für Eltern</h2>
+  <div class="panel stack"><button class="btn w" data-act="go" data-v="login">Anmelden</button>
+    <button class="btn w" data-act="go" data-v="register">Registrieren (mit Einladungscode)</button></div>`;
+}
+function viewLogin(){
+  const act = view.purpose === 'activate';
+  return backBtn('welcome') + `<h1>${act ? 'Kinderhandy aktivieren' : 'Eltern-Anmeldung'}</h1>
+  ${act ? `<p class="light" style="margin-top:0">Schritt 1 von 2: Ein Elternteil meldet sich an. Die Anmeldung wird auf diesem Handy <b>nicht</b> gespeichert.</p>` : ''}
+  ${errBox()}
+  <form class="panel" data-form="login">
+    <label class="field"><span>E-Mail</span><input class="inp" id="lMail" type="email" autocomplete="username" autocapitalize="off" value="${esc(view.mail || '')}"></label>
+    <label class="field"><span>Passwort</span><input class="inp" id="lPw" type="password" autocomplete="current-password"></label>
+    <button class="btn primary big" data-act="login">${act ? 'Weiter' : 'Anmelden'}</button>
+    <div style="text-align:center"><button type="button" class="linkbtn" data-act="resetPw">Passwort vergessen?</button></div>
+  </form>`;
+}
+function viewRegister(){
+  return backBtn('welcome') + `<h1>Registrieren</h1>
+  <p class="light" style="margin-top:0">Du brauchst einen Einladungscode – für eine neue Familie oder vom anderen Elternteil.</p>
+  ${errBox()}
+  <form class="panel" data-form="register">
+    <label class="field"><span>Einladungscode</span><input class="inp" id="rCode" autocapitalize="characters" autocomplete="off" value="${esc(view.code || '')}" style="text-transform:uppercase;letter-spacing:3px"></label>
+    <label class="field"><span>Dein Name <span class="muted">(sehen die anderen Eltern)</span></span><input class="inp" id="rName" maxlength="30" placeholder="z. B. Mama" value="${esc(view.rname || '')}"></label>
+    <label class="field"><span>E-Mail</span><input class="inp" id="rMail" type="email" autocomplete="username" autocapitalize="off" value="${esc(view.mail || '')}"></label>
+    <label class="field"><span>Passwort <span class="muted">(mind. 6 Zeichen)</span></span><input class="inp" id="rPw" type="password" autocomplete="new-password"></label>
+    <button class="btn primary big" data-act="register">Konto anlegen</button>
+  </form>`;
+}
+function viewActPick(){
+  const A = ACTV; if (!A) return viewWelcome();
+  return `<div class="top"><button class="btn" data-act="cancelActivate">‹ Abbrechen</button></div><h1>Wer lernt auf diesem Handy?</h1>
+  <p class="light" style="margin-top:0">Schritt 2 von 2: Kind auswählen. Danach wird die Eltern-Anmeldung hier wieder entfernt.</p>
+  ${errBox()}
+  <div class="stack">${A.children.map(c => `<button class="panel kid" data-act="activate" data-id="${c.id}"><span class="avatar">${esc(c.emoji)}</span>
+      <div class="grow" style="text-align:left"><b>${esc(c.name)}</b><div class="muted small">Level ${levelInfo(c.xp || 0).L}</div></div><span style="font-size:26px">›</span></button>`).join('')
+    || '<div class="panel empty">Noch kein Kind angelegt.</div>'}
+    <button class="btn wood big" data-act="newChild">➕ Neues Kind anlegen</button></div>`;
+}
+// Kind: nur das Bild ist änderbar, den Namen legen die Eltern fest
+function profileSheet(p){
+  openSheet(`<h2 style="margin-top:0">Dein Bild</h2>
+    <p class="muted small" style="margin-top:0">Name: <b>${esc(p.name)}</b> – den haben deine Eltern festgelegt.</p>
+    <div class="field"><div class="emogrid" id="pEmo">${PROFILE_EMOJI.map(e => `<button data-act="pickEmo" data-v="${e}" class="${e === p.emoji ? 'on' : ''}">${e}</button>`).join('')}</div></div>
+    <button class="btn primary big" data-act="saveProfile">Speichern</button>`);
+}
+function childSheet(){
+  openSheet(`<h2 style="margin-top:0">Neues Kind</h2>
+    <label class="field"><span>Name</span><input class="inp" id="kName" maxlength="20" placeholder="z. B. Ben"></label>
+    <div class="hint" style="margin:-6px 0 14px">⚠️ Der Name kann danach nicht mehr geändert werden.</div>
+    <div class="field"><span>Bild</span><div class="emogrid" id="pEmo">${PROFILE_EMOJI.map((e, i) => `<button data-act="pickEmo" data-v="${e}" class="${i === 1 ? 'on' : ''}">${e}</button>`).join('')}</div></div>
+    <button class="btn primary big" data-act="saveChild">Anlegen</button>`);
+  setTimeout(() => { const k = $('#kName'); if (k) k.focus(); }, 50);
+}
+
+// ---------- Views: Eltern-Bereich ----------
+const P = {uid:null, fid:null, fam:null, children:[], loading:false, detail:null, decksReady:false};
+function pTabs(){
+  const t = (n, ic, l, act) => `<button class="${act.includes(view.name) ? 'on' : ''}" data-act="go" data-v="${n}">${img(ic)}${l}</button>`;
+  return `<nav class="tabs">${t('home', T.grass, 'Kinder', ['home','child'])}${t('decks', T.chest, 'Truhen', ['decks','deck'])}${t('family', T.book, 'Familie', ['family'])}</nav>`;
+}
+function pTop(title){
+  const me = ((P.fam && P.fam.parentNames) || {})[P.uid] || 'Eltern';
+  return `<div class="top"><span class="chip"><span class="avatar">👪</span><span class="nm">${esc(me)}</span></span><span class="grow"></span><span class="light small">Eltern-Bereich</span></div>${title ? `<h1>${title}</h1>` : ''}`;
+}
+const isToday = k => k === dayKey();
+const mins = s => s < 60 ? Math.round(s) + ' s' : Math.round(s / 60) + ' Min.';
+function ago(t){
+  if (!t) return 'noch nie';
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 60) return m <= 1 ? 'gerade eben' : `vor ${m} Min.`;
+  if (t >= startOfDay()) return 'heute ' + new Date(t).toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
+  if (t >= startOfDay() - DAY) return 'gestern';
+  return `vor ${Math.ceil((startOfDay() - t) / DAY)} Tagen`;
+}
+function viewPHome(){
+  return pTop('Kinder') + `<div class="stack">${P.children.map(c => { const s = c.summary || {}, today = isToday(s.day);
+      const st = s.lastLearn && s.lastLearn >= startOfDay() - DAY ? (s.streak || 0) : 0;
+      return `<div class="panel kid" data-act="openChild" data-id="${c.id}"><span class="avatar">${esc(c.emoji)}</span>
+        <div class="grow"><div class="row between"><b>${esc(c.name)}</b><span class="tag ${today && s.todayN ? 'done' : 'due'}">heute ${today ? s.todayN || 0 : 0}</span></div>
+        <div class="muted small">Level ${levelInfo(c.xp || 0).L} · 🔥${st} · gelernt ${ago(s.lastLearn)}</div>
+        ${s.boxes ? boxBar(s.boxes, s.total) : ''}</div></div>`; }).join('') || '<div class="panel empty">Noch kein Kind angelegt.</div>'}
+    <button class="btn wood big" data-act="newChild">➕ Kind anlegen</button></div>
+  <div class="panel" style="margin-top:14px"><b>So kommt die App aufs Kinderhandy</b>
+    <div class="hint">1. Auf dem Kinderhandy die App-Adresse öffnen und zum Home-Bildschirm hinzufügen.<br>2. App öffnen → „Kinderhandy aktivieren“ → mit deinem Eltern-Konto anmelden → Kind wählen.</div></div>`;
+}
+function problemWords(decks, p){
+  const out = [];
+  decks.forEach(d => d.cards.forEach(c => { const st = p[c.id]; if (st && st.bad >= 2) out.push({c, st, r: st.bad / ((st.ok || 0) + st.bad)}); }));
+  return out.sort((a, b) => b.r - a.r || b.st.bad - a.st.bad).slice(0, 10);
+}
+function chartHTML(days){
+  const cols = []; for (let k = 13; k >= 0; k--){ const t = startOfDay() - k * DAY; cols.push({t, d: days[dayKey(t)] || {n:0, ok:0}}); }
+  const max = Math.max(10, ...cols.map(c => c.d.n)), wd = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+  let tot = 0, sec = 0; cols.forEach(c => { tot += c.d.n; sec += c.d.sec || 0; });
+  return `<div class="chart" role="img" aria-label="Geübte Wörter pro Tag">${cols.map(c => `<div class="col" tabindex="0"><div class="tip">${new Date(c.t).toLocaleDateString('de-DE', {weekday:'short', day:'numeric', month:'numeric'})}: ${c.d.n} Wörter${c.d.n ? ', ' + Math.round(c.d.ok / c.d.n * 100) + ' % richtig' : ''}${c.d.sec ? ', ' + mins(c.d.sec) : ''}</div><div class="bar" style="height:${c.d.n / max * 100}%"></div></div>`).join('')}</div>
+    <div class="chart-x">${cols.map((c, i) => `<span>${i % 2 === 1 ? wd[new Date(c.t).getDay()] : ''}</span>`).join('')}</div>
+    <div class="muted small" style="margin-top:8px">14 Tage: ${tot} Abfragen${sec ? ' · ' + mins(sec) + ' Lernzeit' : ''}</div>`;
+}
+function viewPChild(){
+  const c = P.children.find(x => x.id === view.id); if (!c){ view = {name:'home'}; return viewPHome(); }
+  const D = P.detail, head = `<div class="top"><button class="btn" data-act="go" data-v="home">‹ Kinder</button></div><h1>${esc(c.emoji)} ${esc(c.name)}</h1>`;
+  if (!D || D.cid !== c.id || D.loading) return head + `<div class="panel empty">${D && D.err ? esc(D.err) : 'Lade Lernstand …'}</div>`;
+  const cid = c.id, days = S.stats[cid].days, li = levelInfo(c.xp || 0); let tot = 0, tok = 0;
+  Object.values(days).forEach(d => { tot += d.n || 0; tok += d.ok || 0; });
+  const all = [0,0,0,0,0,0]; let total = 0, due = 0;
+  D.decks.forEach(d => { const k = deckCounts(d, cid); k.boxes.forEach((n, i) => all[i] += n); total += k.total; due += k.due; });
+  const td = days[dayKey()] || {n:0, ok:0}, prob = problemWords(D.decks, S.progress[cid]);
+  const tile = (v, l) => `<div class="panel tile"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  return head + `
+  <div class="tiles">${tile('🔥' + streak(cid), 'Tage in Folge')}${tile(li.L, 'Level · ' + (c.xp || 0) + ' XP')}${tile((tot ? Math.round(tok / tot * 100) : 0) + ' %', 'Trefferquote')}</div>
+  <div class="tiles" style="margin-top:8px">${tile(td.n, 'heute geübt')}${tile(due, 'gerade fällig')}${tile(all[5], 'Diamanten')}</div>
+  <h2>Erz-Lager</h2>
+  <div class="panel"><div class="row" style="flex-wrap:wrap;gap:12px">${all.map((n, i) => `<div class="row" style="gap:6px" title="${BOX_NAMES[i]}">${oreImg(i)}<b>${n}</b></div>`).join('')}</div>
+    ${boxBar(all, total)}${boxLegend()}</div>
+  <h2>Letzte 14 Tage</h2>
+  <div class="panel">${chartHTML(days)}</div>
+  <h2>Problemwörter</h2>
+  <div class="panel" style="padding:4px 14px">${prob.length ? prob.map(x => `<div class="list-row" style="cursor:default">${oreImg(x.st.box)}<div class="grow"><div class="f">${esc(x.c.front)}</div><div class="b">${esc(x.c.back)}</div></div>
+      <span class="small muted" style="text-align:right">${x.st.bad}× falsch<br>${x.st.ok || 0}× richtig</span></div>`).join('')
+    : '<div class="empty">Noch keine Wörter, die öfter falsch waren.</div>'}</div>
+  <h2>Truhen</h2>
+  <div class="panel">${D.decks.map(d => { const k = deckCounts(d, cid); if (k.neu === k.total && d.src === 'builtin') return '';
+      return `<div style="margin-top:8px"><div class="row between small"><b>${esc(d.emoji)} ${esc(d.name)}</b><span class="muted">${k.boxes[5]} / ${k.total} Diamanten</span></div>${boxBar(k.boxes, k.total)}</div>`; }).join('')
+    || '<div class="muted small">Noch keine Truhe angefangen.</div>'}</div>
+  <h2>Handys</h2>
+  <div class="panel" style="padding:4px 14px">${D.devices.length ? D.devices.map(v => `<div class="list-row" style="cursor:default"><span class="avatar">📱</span>
+      <div class="grow"><div class="f">${esc(v.label || 'Gerät')}</div><div class="b">aktiviert ${new Date(v.createdAt || 0).toLocaleDateString('de-DE')}</div></div>
+      <button class="btn danger" data-act="revokeDevice" data-id="${v.id}">Entfernen</button></div>`).join('')
+    : '<div class="empty">Noch kein Handy aktiviert.</div>'}</div>
+  <h2>Verwalten</h2>
+  <div class="panel stack"><button class="btn w" data-act="resetChild" data-id="${cid}">Lernstand zurücksetzen</button>
+    <button class="btn danger w" data-act="deleteChild" data-id="${cid}">${esc(c.name)} löschen</button></div>`;
+}
+function viewPDecks(){
+  return pTop('Truhen') + `<p class="light" style="margin-top:0">Truhen, die du hier anlegst, erscheinen auf den Handys aller Kinder der Familie. Die 7 Starter-Truhen haben sie schon.</p>
+  <div class="stack" style="margin-bottom:14px"><button class="btn wood big" data-act="quickAdd">✏️ Vokabeln eintragen</button>
+    <div class="row"><button class="btn primary grow" data-act="newDeck">Neue Truhe</button><button class="btn grow" data-act="importDeckNew">Liste importieren</button></div></div>
+  <div class="stack">${S.decks.map(d => `<div class="panel deck" data-act="openDeck" data-id="${d.id}"><div class="emo slot">${esc(d.emoji)}</div><div class="grow"><b>${esc(d.name)}</b>
+      <div class="muted small">${d.cards.length} Wörter · ${d.lang ? esc(langName(d.lang)) : 'Karteikarten'}</div></div><span style="font-size:26px">›</span></div>`).join('')
+    || '<div class="panel empty">Noch keine eigenen Truhen.</div>'}</div>`;
+}
+function viewPDeck(){
+  const d = deckById(view.id); if (!d){ view = {name:'decks'}; return viewPDecks(); }
+  const q = (view.q || '').toLowerCase(), cards = q ? d.cards.filter(x => (x.front + ' ' + x.back).toLowerCase().includes(q)) : d.cards;
+  return `<div class="top"><button class="btn" data-act="go" data-v="decks">‹ Truhen</button><span class="grow"></span>
+    <button class="icon-btn" data-act="deckMenu" data-id="${d.id}" aria-label="Truhen-Optionen">⋯</button></div>
+  <h1>${esc(d.emoji)} ${esc(d.name)}</h1>
+  <div class="row" style="margin:12px 0"><button class="btn wood grow" data-act="quickAdd" data-id="${d.id}">✏️ Wort dazu</button></div>
+  ${d.cards.length > 12 ? `<input class="inp" id="search" placeholder="Suchen…" value="${esc(view.q || '')}" style="margin-bottom:10px">` : ''}
+  <div class="panel" style="padding:4px 14px">${cards.length ? cards.map(x => `<div class="list-row" data-act="editCard" data-deck="${d.id}" data-id="${x.id}">
+      <div class="grow"><div class="f">${esc(x.front)}</div><div class="b">${esc(x.back)}</div></div></div>`).join('')
+    : `<div class="empty">${q ? 'Nichts gefunden.' : 'Die Truhe ist noch leer. Tippe auf „Wort dazu“ oder importiere eine Liste.'}</div>`}</div>`;
+}
+function viewPFamily(){
+  const f = P.fam || {parents:[], parentNames:{}}, isAdmin = ADMIN_UID && P.uid === ADMIN_UID;
+  return pTop('Familie') + `
+  <h2>Eltern</h2>
+  <div class="panel" style="padding:4px 14px">${(f.parents || []).map(u => `<div class="list-row" style="cursor:default"><span class="avatar">👤</span>
+    <div class="grow"><div class="f">${esc((f.parentNames || {})[u] || 'Elternteil')}${u === P.uid ? ' (du)' : ''}</div></div></div>`).join('')}</div>
+  <div class="stack" style="margin-top:10px"><button class="btn primary w" data-act="inviteParent">➕ Weiteres Elternteil einladen</button></div>
+  ${isAdmin ? `<h2>Admin</h2><div class="panel stack"><div class="hint" style="margin:0">Code für eine neue Familie erzeugen.</div><button class="btn w" data-act="inviteFamily">Familien-Code erzeugen</button></div>` : ''}
+  <h2>Konto</h2>
+  <div class="panel stack"><div class="muted small">Angemeldet als ${esc((fb.auth && fb.auth.currentUser && fb.auth.currentUser.email) || '')}<br>Konto-ID: <span style="user-select:all">${esc(P.uid || '')}</span>${isAdmin ? ' · Admin' : ''}</div>
+    <button class="btn w" data-act="logout">Abmelden</button>
+    <div class="hint" style="margin:0">Soll dieses Gerät ein Kinderhandy werden? Erst abmelden, dann „Kinderhandy aktivieren“ wählen.</div></div>
+  <p class="light small" style="text-align:center;margin-top:20px">Vokabel-Craft v${APP_VERSION}</p>`;
+}
+function viewPNoFamily(){
+  if (P.loading) return viewLoading();
+  return logo() + `${P.err ? `<div class="errbox">${esc(P.err)}</div>` : ''}${errBox()}
+  <form class="panel" data-form="redeem"><p style="margin-top:0">Dein Konto gehört noch zu keiner Familie. Gib deinen Einladungscode ein.</p>
+    <label class="field"><span>Einladungscode</span><input class="inp" id="nCode" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:3px"></label>
+    <label class="field"><span>Dein Name</span><input class="inp" id="nName" maxlength="30" placeholder="z. B. Papa"></label>
+    <button class="btn primary big" data-act="redeem">Familie beitreten</button></form>
+  <div class="stack" style="margin-top:12px"><button class="btn w" data-act="logout">Abmelden</button></div>`;
+}
+function codeSheet(code, text){
+  openSheet(`<h2 style="margin-top:0">Einladungscode</h2><div class="codebig">${esc(code)}</div><p class="hint">${text}</p>
+    <div class="stack"><button class="btn primary w" data-act="shareCode" data-v="${esc(code)}">Teilen</button><button class="btn w" data-act="closeSheet">Fertig</button></div>`);
+}
+
+// ---------- Cloud (Firebase) ----------
+const fb = {app:null, auth:null, db:null, FV:null, TS:null};
+let unsub = [], authHold = false, ACTV = null;
+const ready = {progress:false, stats:false, child:false, cdecks:false};
+const base = {cards:{}, days:{}, xp:0, settings:'', emoji:'', decks:{child:{}, family:{}}};   // letzter bekannter Cloud-Stand
+const clone = o => JSON.parse(JSON.stringify(o || {}));
+const famRef = (fid, db = fb.db) => db.collection('families').doc(fid);
+const childRef = (fid, cid, db = fb.db) => famRef(fid, db).collection('children').doc(cid);
+const SETTING_KEYS = ['auto', 'rate', 'events', 'sound', 'opts'];
+const settingsOf = p => { const o = {}; SETTING_KEYS.forEach(k => { if (p[k] !== undefined) o[k] = p[k]; }); return o; };
+const deckDoc = d => ({name:d.name, emoji:d.emoji, lang:d.lang || '', created:d.created || 0, cards:d.cards.map(c => ({id:c.id, front:c.front, back:c.back, note:c.note || ''}))});
+const mapJSON = list => { const o = {}; list.forEach(d => o[d.id] = JSON.stringify(deckDoc(d))); return o; };
+const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+const deviceLabel = () => { const u = navigator.userAgent;
+  return (/iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : 'Computer') + ' · ' + new Date().toLocaleDateString('de-DE'); };
+function errText(e){
+  const c = (e && e.code) || '', bad = 'E-Mail oder Passwort stimmt nicht.';
+  return ({'auth/invalid-credential':bad, 'auth/invalid-login-credentials':bad, 'auth/wrong-password':bad, 'auth/user-not-found':bad,
+    'auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto – bitte anmelden.', 'auth/weak-password':'Das Passwort braucht mindestens 6 Zeichen.',
+    'auth/invalid-email':'Die E-Mail-Adresse ist ungültig.', 'auth/missing-email':'Bitte die E-Mail eintragen.', 'auth/too-many-requests':'Zu viele Versuche – bitte kurz warten.',
+    'auth/network-request-failed':'Keine Internetverbindung.', 'unavailable':'Keine Internetverbindung.', 'permission-denied':'Keine Berechtigung.'})[c] || (e && e.message) || 'Unbekannter Fehler';
+}
+async function busy(el, fn){
+  if (!el || el.dataset.busy) return; el.dataset.busy = '1'; el.disabled = true;
+  try { await fn(); } catch(e){ console.error(e); toast(errText(e)); } finally { delete el.dataset.busy; el.disabled = false; }
+}
+
+function cloudInit(){
+  if (!window.firebase || FB_CONFIG.apiKey === 'HIER_EINTRAGEN'){
+    ERR_MSG = !window.firebase ? 'Keine Internetverbindung. Beim ersten Start braucht die App Internet.' : 'Die App ist noch nicht mit Firebase verbunden (siehe SETUP.md).';
+    MODE = 'error'; render(); return;
+  }
+  fb.app = firebase.initializeApp(FB_CONFIG);
+  fb.auth = fb.app.auth(); fb.auth.languageCode = 'de';
+  fb.db = fb.app.firestore();
+  fb.db.enablePersistence({synchronizeTabs: true}).catch(() => {});      // Offline-Cache + Warteschlange
+  fb.FV = firebase.firestore.FieldValue; fb.TS = firebase.firestore.Timestamp;
+  fb.auth.onAuthStateChanged(onAuth);
+}
+function stopListeners(){ unsub.forEach(f => { try { f(); } catch(e){} }); unsub = []; Object.keys(ready).forEach(k => ready[k] = false); }
+async function onAuth(user){
+  if (authHold) return;
+  stopListeners();
+  if (!user){
+    if (MODE === 'locked') return;
+    DEV = null; S = blank();
+    if (MODE === 'welcome' && OUT_VIEWS[view.name] && view.name !== 'actpick'){ render(); return; }   // z. B. Fehler bei der Registrierung
+    MODE = 'welcome';
+    const code = new URLSearchParams(location.search).get('code');
+    view = code ? {name:'register', code: normCode(code)} : {name:'welcome'}; render(); return;
+  }
+  if (user.isAnonymous){                         // Kinderhandy
+    const c = readCache();
+    if (c && c.dev){ startChild(c.dev); return; }
+    try {
+      const s = await fb.db.collection('devices').doc(user.uid).get();
+      if (s.exists){ startChild({fid: s.data().fid, cid: s.data().cid}); return; }
+    } catch(e){
+      if (e && e.code === 'unavailable'){ ERR_MSG = 'Keine Internetverbindung.'; MODE = 'error'; render(); return; }
+    }
+    fb.auth.signOut(); return;                   // Gerät ohne Freischaltung → Startseite
+  }
+  startParent(user);
+}
+
+// --- Kind-Modus ---
+function startChild(dev){
+  DEV = dev; MODE = 'child';
+  const c = readCache();
+  S = c && c.S && c.dev && c.dev.cid === dev.cid ? c.S : blank();
+  S.active = dev.cid; S.profiles = (S.profiles || []).filter(p => p.id === dev.cid);
+  if (!S.profiles.length) S.profiles = [{id: dev.cid, name: '', emoji: '🧑', xp: 0}];
+  S.progress = S.progress || {}; S.stats = S.stats || {};
+  DECKS.child = (S.decks || []).filter(d => d.src === 'child'); DECKS.family = (S.decks || []).filter(d => d.src === 'family');
+  base.decks.child = mapJSON(DECKS.child);
+  rebuildDecks();
+  if (!CHILD_VIEWS[view.name] || view.name === 'session' || view.name === 'result') view = {name:'home'};
+  render(); listenChild();
+}
+function dataChanged(){
+  if (MODE === 'child'){ try { localStorage.setItem(CACHE_KEY, JSON.stringify({dev:DEV, S})); } catch(e){} }
+  if (view.name === 'session' || $('#sheet').classList.contains('open')) pendingRender = true; else render();
+}
+function listenChild(){
+  const {fid, cid} = DEV, me = fb.auth.currentUser.uid, cr = childRef(fid, cid);
+  const onErr = e => { if (e && e.code === 'permission-denied') lockDevice(); };
+  const L = (ref, fn) => unsub.push(ref.onSnapshot(fn, onErr));
+  L(fb.db.collection('devices').doc(me), s => { if (!s.exists && !s.metadata.fromCache) lockDevice(); });
+  L(cr, s => {
+    if (!s.exists){ if (!s.metadata.fromCache) lockDevice(); return; }
+    const d = s.data(), p = {id: cid, name: d.name, emoji: d.emoji || '🧑', xp: d.xp || 0, ...(d.settings || {})};
+    S.profiles = [p]; base.xp = p.xp; base.settings = JSON.stringify(settingsOf(p)); base.emoji = p.emoji; ready.child = true; dataChanged();
+  });
+  L(cr.collection('state').doc('progress'), s => {
+    if (!s.exists && s.metadata.fromCache) return;
+    const c = (s.exists && s.data().cards) || {}; S.progress = {[cid]: clone(c)}; base.cards = clone(c); ready.progress = true; dataChanged();
+  });
+  L(cr.collection('state').doc('stats'), s => {
+    if (!s.exists && s.metadata.fromCache) return;
+    const d = (s.exists && s.data().days) || {}; S.stats = {[cid]: {days: clone(d)}}; base.days = clone(d); ready.stats = true; dataChanged();
+  });
+  L(cr.collection('decks'), q => {
+    if (q.empty && q.metadata.fromCache) return;
+    DECKS.child = q.docs.map(x => ({...x.data(), id: x.id, src: 'child'})); base.decks.child = mapJSON(DECKS.child); ready.cdecks = true; rebuildDecks(); dataChanged();
+  });
+  L(famRef(fid).collection('decks'), q => {
+    if (q.empty && q.metadata.fromCache) return;
+    DECKS.family = q.docs.map(x => ({...x.data(), id: x.id, src: 'family'})); rebuildDecks(); dataChanged();
+  });
+  setTimeout(() => pushSummary(false), 4000);
+}
+function lockDevice(){
+  if (MODE !== 'child') return;
+  stopListeners(); stopEvents(); sess = null;
+  try { localStorage.removeItem(CACHE_KEY); } catch(e){}
+  DEV = null; S = blank(); MODE = 'locked'; closeSheet(); render();
+  fb.auth.signOut().catch(() => {});
+}
+function onWriteErr(e){
+  if (e && e.code === 'permission-denied'){
+    if (MODE === 'child') fb.db.collection('devices').doc(fb.auth.currentUser.uid).get().then(s => { if (!s.exists) lockDevice(); }).catch(() => {});
+    else toast('Keine Berechtigung – bitte neu anmelden');
+  } else toast('Speichern in der Cloud fehlgeschlagen');
+}
+// Änderungen gegen den letzten Cloud-Stand vergleichen und nur das Geänderte schreiben
+function push(){
+  if (!fb.db || !fb.auth.currentUser) return;
+  if (MODE === 'child' && DEV) pushChild();
+  if (MODE === 'parent' && P.fid) pushDecks('family', famRef(P.fid).collection('decks'), P.decksReady);
+}
+function pushChild(){
+  const {fid, cid} = DEV, cr = childRef(fid, cid), FV = fb.FV;
+  if (ready.progress){
+    const cur = S.progress[cid] || {}, upd = {}; let n = 0;
+    for (const id in cur) if (JSON.stringify(cur[id]) !== JSON.stringify(base.cards[id])){ upd[id] = cur[id]; n++; }
+    for (const id in base.cards) if (!(id in cur)){ upd[id] = FV.delete(); n++; }
+    if (n){ base.cards = clone(cur); cr.collection('state').doc('progress').set({cards: upd}, {merge: true}).catch(onWriteErr); }
+  }
+  if (ready.stats){
+    const cur = (S.stats[cid] || {days:{}}).days, upd = {}; let n = 0;
+    for (const k in cur){ const a = cur[k], b = base.days[k] || {};
+      const dn = (a.n || 0) - (b.n || 0), dok = (a.ok || 0) - (b.ok || 0), ds = (a.sec || 0) - (b.sec || 0);
+      if (dn || dok || ds){ upd[k] = {n: FV.increment(dn), ok: FV.increment(dok), sec: FV.increment(ds)}; n++; } }
+    if (n){ base.days = clone(cur); cr.collection('state').doc('stats').set({days: upd}, {merge: true}).catch(onWriteErr); }
+  }
+  if (ready.child){
+    const p = profile(), upd = {}, st = JSON.stringify(settingsOf(p));
+    if ((p.xp || 0) !== base.xp){ upd.xp = FV.increment((p.xp || 0) - base.xp); base.xp = p.xp || 0; }
+    if (st !== base.settings){ upd.settings = settingsOf(p); base.settings = st; }
+    if (p.emoji !== base.emoji){ upd.emoji = p.emoji; base.emoji = p.emoji; }
+    if (Object.keys(upd).length) cr.update(upd).catch(onWriteErr);
+  }
+  pushDecks('child', cr.collection('decks'), ready.cdecks);
+}
+function pushDecks(src, col, canDelete){
+  const b = base.decks[src], now = {};
+  S.decks.filter(d => d.src === src).forEach(d => { const j = JSON.stringify(deckDoc(d)); now[d.id] = j; if (b[d.id] !== j) col.doc(d.id).set(deckDoc(d)).catch(onWriteErr); });
+  if (canDelete) for (const id in b) if (!(id in now)) col.doc(id).delete().catch(onWriteErr);
+  base.decks[src] = canDelete ? now : {...b, ...now};
+}
+// Kurzfassung für die Eltern-Übersicht (am Rundenende und beim Öffnen)
+function pushSummary(learned){
+  if (MODE !== 'child' || !DEV || !ready.child || !ready.progress || !ready.stats) return;
+  const all = [0,0,0,0,0,0]; let due = 0, total = 0;
+  S.decks.forEach(d => { const c = deckCounts(d); c.boxes.forEach((n, i) => all[i] += n); due += c.due; total += c.total; });
+  const td = ((S.stats[S.active] || {}).days || {})[dayKey()] || {n:0, ok:0};
+  const upd = {'summary.level': levelInfo(profile().xp || 0).L, 'summary.streak': streak(), 'summary.boxes': all, 'summary.total': total,
+    'summary.due': due, 'summary.todayN': td.n, 'summary.todayOk': td.ok, 'summary.day': dayKey()};
+  if (learned) upd['summary.lastLearn'] = Date.now();
+  childRef(DEV.fid, DEV.cid).update(upd).catch(onWriteErr);
+  fb.db.collection('devices').doc(fb.auth.currentUser.uid).update({lastSeen: Date.now()}).catch(() => {});
+}
+function offerLegacy(){
+  let L; try { L = JSON.parse(localStorage.getItem(LEGACY_KEY)); } catch(e){ return; }
+  if (!L || !Array.isArray(L.profiles) || !L.profiles.length) return;
+  openSheet(`<h2 style="margin-top:0">Alten Spielstand übernehmen?</h2>
+    <p class="muted small" style="margin-top:0">Auf diesem Handy gibt es noch einen Spielstand aus der alten Version. Soll ein Spieler davon übernommen werden (Erze, XP, eigene Vokabeln)?</p>
+    <div class="stack">${L.profiles.map(p => `<button class="btn w" data-act="adoptLegacy" data-id="${esc(p.id)}">${esc(p.emoji)} ${esc(p.name)} · Level ${levelInfo(p.xp || 0).L}</button>`).join('')}
+    <button class="btn danger w" data-act="dropLegacy">Nein, nicht übernehmen</button></div>`);
+}
+function dropLegacyData(){ try { const raw = localStorage.getItem(LEGACY_KEY); if (raw) localStorage.setItem(LEGACY_KEY + '-alt', raw); localStorage.removeItem(LEGACY_KEY); } catch(e){} }
+
+// --- Eltern-Modus ---
+async function startParent(user){
+  stopListeners();
+  MODE = 'parent'; Object.assign(P, {uid: user.uid, fid: null, fam: null, children: [], detail: null, loading: true, err: '', decksReady: false});
+  S = blank(); DECKS.family = []; base.decks.family = {};
+  if (!PARENT_VIEWS[view.name]) view = {name:'home'};
+  render();
+  let q;
+  try { q = await fb.db.collection('families').where('parents', 'array-contains', user.uid).limit(1).get(); }
+  catch(e){ P.loading = false; P.err = 'Familie konnte nicht geladen werden: ' + errText(e); render(); return; }
+  P.loading = false;
+  if (q.empty){ render(); return; }
+  P.fid = q.docs[0].id; P.fam = q.docs[0].data();
+  listenParent(); render();
+}
+function listenParent(){
+  const fr = famRef(P.fid), onErr = e => toast('Verbindung: ' + errText(e));
+  unsub.push(fr.onSnapshot(s => { if (s.exists){ P.fam = s.data(); dataChanged(); } }, onErr));
+  unsub.push(fr.collection('children').onSnapshot(q => {
+    P.children = q.docs.map(x => ({...x.data(), id: x.id})).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); dataChanged(); }, onErr));
+  unsub.push(fr.collection('decks').onSnapshot(q => {
+    DECKS.family = q.docs.map(x => ({...x.data(), id: x.id, src: 'family'})); base.decks.family = mapJSON(DECKS.family); P.decksReady = true; rebuildDecks(); dataChanged(); }, onErr));
+}
+async function loadDetail(cid){
+  P.detail = {cid, loading: true};
+  const cr = childRef(P.fid, cid);
+  try {
+    const [pr, st, dk, dv] = await Promise.all([cr.collection('state').doc('progress').get(), cr.collection('state').doc('stats').get(),
+      cr.collection('decks').get(), cr.collection('devices').get()]);
+    S.progress[cid] = (pr.exists && pr.data().cards) || {};
+    S.stats[cid] = {days: (st.exists && st.data().days) || {}};
+    const own = dk.docs.map(x => ({...x.data(), id: x.id, src: 'child'}));
+    P.detail = {cid, decks: [...own, ...DECKS.family, ...builtinDecks()], ownIds: own.map(d => d.id), devices: dv.docs.map(x => ({...x.data(), id: x.id}))};
+  } catch(e){ P.detail = {cid, loading: true, err: 'Konnte nicht geladen werden: ' + errText(e)}; }
+  if (MODE === 'parent' && view.name === 'child' && view.id === cid) render();
+}
+async function createChild(db, fid, name, emoji, by){
+  const ref = famRef(fid, db).collection('children').doc();
+  await ref.set({name, emoji, createdBy: by, createdAt: Date.now(), settings: {auto: true, rate: 0.9, events: true, sound: true}, xp: 0, summary: {}});
+  return ref.id;
+}
+async function checkInvite(code){
+  if (!code) throw {message: 'Bitte den Einladungscode eingeben.'};
+  const s = await fb.db.collection('invites').doc(code).get();
+  if (!s.exists) throw {message: 'Diesen Einladungscode gibt es nicht.'};
+  const d = s.data();
+  if (d.usedBy) throw {message: 'Dieser Code wurde schon benutzt.'};
+  if (d.expires && d.expires.toMillis() < Date.now()) throw {message: 'Dieser Code ist abgelaufen – bitte einen neuen erzeugen lassen.'};
+  return d;
+}
+async function redeem(code, name){
+  const inv = await checkInvite(code), me = fb.auth.currentUser.uid, ir = fb.db.collection('invites').doc(code), b = fb.db.batch(), now = Date.now();
+  if (inv.type === 'family'){
+    const fr = fb.db.collection('families').doc();
+    b.set(fr, {parents: [me], parentNames: {[me]: name}, invite: code, createdAt: now});
+    b.update(ir, {usedBy: me, usedAt: now, usedFid: fr.id});
+  } else if (inv.type === 'parent' && inv.fid){
+    b.update(famRef(inv.fid), {parents: fb.FV.arrayUnion(me), ['parentNames.' + me]: name, lastInvite: code});
+    b.update(ir, {usedBy: me, usedAt: now, usedFid: inv.fid});
+  } else throw {message: 'Ungültiger Code.'};
+  await b.commit();
+}
+async function makeInvite(type){
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let code = '';
+  crypto.getRandomValues(new Uint32Array(8)).forEach(x => code += A[x % A.length]);
+  const d = {type, createdBy: P.uid, createdAt: Date.now(), expires: fb.TS.fromMillis(Date.now() + 7 * DAY), usedBy: null};
+  if (type === 'parent') d.fid = P.fid;
+  await fb.db.collection('invites').doc(code).set(d);
+  return code;
+}
+async function activateLogin(mail, pw){
+  const app = firebase.initializeApp(FB_CONFIG, 'eltern-' + Date.now()), auth = app.auth();
+  try {
+    await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);       // Eltern-Login bleibt nicht auf dem Kinderhandy
+    const cred = await auth.signInWithEmailAndPassword(mail, pw), db = app.firestore();
+    const q = await db.collection('families').where('parents', 'array-contains', cred.user.uid).limit(1).get();
+    if (q.empty) throw {message: 'Dieses Konto gehört zu keiner Familie.'};
+    const fid = q.docs[0].id, ks = await famRef(fid, db).collection('children').get();
+    ACTV = {app, auth, db, uid: cred.user.uid, fid, children: ks.docs.map(x => ({...x.data(), id: x.id}))};
+    go('actpick');
+  } catch(e){ app.delete().catch(() => {}); throw e; }
+}
+async function endActivation(){
+  const a = ACTV; ACTV = null; if (!a) return;
+  await a.auth.signOut().catch(() => {}); await a.app.delete().catch(() => {});
+}
+
+// ---------- Views: Start ----------
+function viewHome(){
+  let due = 0, neu = 0; S.decks.forEach(d => { const c = deckCounts(d); due += c.due; neu += c.neu; });
+  const today = (S.stats[S.active]?.days || {})[dayKey()] || {n:0, ok:0};
+  return topBar() + `
+  <div class="plank stack">
+    <div class="row between"><div><div style="font-size:15px">Tages-Quest</div><div style="font-size:44px;font-weight:700;line-height:1">${due}</div><div>Wörter fällig</div></div>
+      <div style="text-align:right"><div style="font-size:28px;font-weight:700">${today.n}</div><div class="small">heute geübt</div></div></div>
+    <div class="small">${neu} neue Wörter warten${today.n ? ` · heute ${Math.round(today.ok / today.n * 100)} % richtig` : ''}</div>
+    <button class="btn primary big" data-act="setup" data-v="all" ${S.decks.length ? '' : 'disabled'}>${img(T.pick)} ${due ? 'Fällige abbauen!' : 'Neue Wörter abbauen!'}</button>
+  </div>
+  <button class="btn wood big" data-act="quickAdd" style="margin-top:12px">✏️ Eigene Vokabeln eintragen</button>
+  <h2>Deine Truhen</h2>
+  <div class="stack">${S.decks.length ? S.decks.map(d => { const c = deckCounts(d);
+    return `<div class="panel deck" data-act="setup" data-v="${d.id}"><div class="emo slot">${esc(d.emoji)}</div>
+      <div class="grow"><div class="row between"><b>${esc(d.name)}</b>${c.due ? `<span class="tag due">${c.due} fällig</span>` : c.total && c.boxes[5] === c.total ? '<span class="tag done">fertig</span>' : c.total && c.neu === c.total ? '<span class="tag new">neu</span>' : ''}</div>
+      <div class="muted small">${c.total} Wörter · ${c.boxes[5]} Diamanten</div>${boxBar(c.boxes, c.total)}</div></div>`; }).join('')
+    : `<div class="panel empty">Noch keine Truhen. Trag oben deine eigenen Vokabeln ein!</div>`}</div>`;
+}
+
+// ---------- Runden-Einstellungen ----------
+let setupState = null;
+function openSetup(target){
+  const deckIds = target === 'all' ? S.decks.map(d => d.id) : [target];
+  setupState = {mode:'mc', dir:'f2b', size:10, scope:'due', ...(profile().opts || {}), deckIds};
+  renderSetup();
+}
+function setupPool(){
+  const {deckIds, scope} = setupState, p = prog(), now = Date.now(), items = [];
+  deckIds.forEach(id => { const d = deckById(id); if (d) d.cards.forEach(c => items.push({card:c, deck:d, st:p[c.id]})); });
+  if (scope === 'due'){
+    const due = items.filter(i => i.st && i.st.due <= now).sort((a, b) => a.st.box - b.st.box || a.st.due - b.st.due);
+    const neu = items.filter(i => !i.st);
+    return {due, neu, list: due.concat(neu)};
+  }
+  if (scope === 'hard') return {list: items.filter(i => i.st && (i.st.box <= 2 || i.st.bad > i.st.ok))};
+  return {list: items};
+}
+function renderSetup(){
+  const s = setupState, decks = s.deckIds.map(deckById).filter(Boolean);
+  const langs = [...new Set(decks.map(d => d.lang))];
+  const [fl, bl] = langs.length === 1 ? sideLabels(decks[0]) : ['Fremdsprache', 'Deutsch'];
+  const pool = setupPool(), n = s.size === 0 ? pool.list.length : Math.min(s.size, pool.list.length);
+  const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button class="${s[k] === v ? 'on' : ''}" data-act="seg" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const title = decks.length === 1 ? `${esc(decks[0].emoji)} ${esc(decks[0].name)}` : 'Alle Truhen';
+  openSheet(`<h2 style="margin-top:0">${title}</h2>
+    <div class="field"><span>Was lernen?</span>${seg('scope', [['due','Fällige & Neue'],['all','Freies Üben'],['hard','Schwierige']])}
+      <div class="muted small" style="margin-top:6px">${s.scope === 'due' ? `${pool.due.length} fällig · ${pool.neu.length} neu – Wörter steigen bis zum Diamanten auf` : s.scope === 'all' ? 'Alle Wörter gemischt – die Erz-Stufen ändern sich nicht' : `${pool.list.length} Wörter, die noch Stein/Eisen sind oder oft falsch waren`}</div></div>
+    <div class="field"><span>Spielmodus</span>${seg('mode', [['flip','🃏 Karte'],['mc','🔘 Auswahl'],['type','⌨️ Tippen']])}</div>
+    <div class="field"><span>Richtung</span>${seg('dir', [['f2b', `${fl} → ${bl}`],['b2f', `${bl} → ${fl}`],['mix','Gemischt']])}</div>
+    <div class="field"><span>Anzahl</span>${seg('size', [[10,'10'],[15,'15'],[25,'25'],[0,'Alle']])}</div>
+    ${decks.length === 1 ? `<button class="btn w" data-act="openDeck" data-id="${decks[0].id}" style="margin-bottom:10px">Truhe öffnen (Wörter ansehen)</button>` : ''}
+    <button class="btn primary big" data-act="start" ${n ? '' : 'disabled'}>${n ? `Los geht's · ${n} Wörter` : 'Keine Wörter in dieser Auswahl'}</button>`);
+}
+
+// ---------- Lernrunde ----------
+function startSession(){
+  const s = setupState;
+  profile().opts = {mode:s.mode, dir:s.dir, size:s.size, scope:s.scope}; save();
+  const pool = setupPool(), lim = s.size || Infinity;
+  let list;
+  if (s.scope === 'due'){ list = pool.due.slice(0, lim); list = shuffle(list.concat(pool.neu.slice(0, Math.max(0, lim - list.length)))); }
+  else list = shuffle(pool.list).slice(0, lim);
+  beginSession(list.map(i => ({card:i.card, deck:i.deck, isNew:!i.st})), {mode:s.mode, dir:s.dir, graded: s.scope === 'due'});
+}
+function beginSession(items, o){
+  closeSheet();
+  sess = {o, t0:Date.now(), i:0, ok:0, bad:0, xp:0, diamonds:0, combo:0, found:{}, wrong:[], phase:'ask', pending:null, token:0,
+    queue: items.map(it => ({...it, retry:0, dir: o.dir === 'mix' ? (Math.random() < .5 ? 'f2b' : 'b2f') : o.dir}))};
+  prepareItem(); go('session'); startEvents();
+}
+function qa(it){
+  const f2b = it.dir === 'f2b', [fl, bl] = sideLabels(it.deck);
+  return {q: f2b ? it.card.front : it.card.back, a: f2b ? it.card.back : it.card.front,
+    qLang: f2b ? it.deck.lang : '', aLang: f2b ? '' : it.deck.lang, qLabel: f2b ? fl : bl, aLabel: f2b ? bl : fl};
+}
+function prepareItem(){
+  const it = sess.queue[sess.i]; if (!it) return;
+  sess.phase = 'ask'; sess.pending = null; sess.choice = null; sess.typed = ''; sess.fb = null;
+  if (sess.o.mode === 'mc'){
+    const x = qa(it), field = it.dir === 'f2b' ? 'back' : 'front';
+    let pool = it.deck.cards.filter(c => c.id !== it.card.id && norm(c[field]) !== norm(x.a));
+    if (pool.length < 3) pool = pool.concat(S.decks.filter(d => d.id !== it.deck.id && d.lang === it.deck.lang).flatMap(d => d.cards).filter(c => norm(c[field]) !== norm(x.a)));
+    const seen = new Set([norm(x.a)]), opts = [];
+    for (const c of shuffle(pool)){ const k = norm(c[field]); if (!seen.has(k)){ seen.add(k); opts.push(c[field]); } if (opts.length === 3) break; }
+    sess.options = shuffle([x.a, ...opts]);
+  }
+}
+function viewSession(){
+  const it = sess.queue[sess.i], x = qa(it), m = sess.o.mode, ph = sess.phase;
+  const pct = Math.round(sess.i / sess.queue.length * 100);
+  const spk = (t, l) => l && canSpeak ? `<button class="icon-btn speak" data-act="speak" data-t="${esc(t)}" data-l="${l}" aria-label="Vorlesen">🔊</button>` : '';
+  const st = prog()[it.card.id], box = st ? st.box : 0;
+  const note = it.card.note ? `<div class="note">${esc(it.card.note)}</div>` : '';
+  let body = `<div class="panel qcard ${ph === 'answered' && m === 'flip' ? 'flip-in' : ''}">
+    <span class="label">${esc(x.qLabel)}</span>
+    <span class="newb">${it.retry ? '<span class="tag due">nochmal</span>' : it.isNew ? '<span class="tag new">NEU</span>' : oreImg(box)}</span>
+    <div class="qtext">${esc(x.q)}</div>${spk(x.q, x.qLang)}
+    ${m === 'flip' && ph === 'answered' ? `<div class="atext">${esc(x.a)}</div>${spk(x.a, x.aLang)}${note}` : ''}
+  </div>`;
+  if (m === 'flip'){
+    body += ph === 'ask'
+      ? `<div class="actions one"><button class="btn primary big" data-act="reveal">Umdrehen</button></div>`
+      : `<div class="actions"><button class="btn bad big" data-act="rate" data-v="0">✗ Nicht gewusst</button><button class="btn ok big" data-act="rate" data-v="1">✓ Gewusst</button></div>`;
+  } else if (m === 'mc'){
+    body += `<div class="opts">${sess.options.map((o, k) => { let c = '';
+      if (ph === 'answered'){ if (o === x.a) c = 'right'; else if (k === sess.choice) c = 'wrong'; else c = 'dim'; }
+      return `<button class="btn big opt ${c}" data-act="choose" data-k="${k}">${esc(o)}</button>`; }).join('')}</div>`;
+    if (ph === 'answered' && !sess.pending) body += `<div class="fb bad">Richtig wäre: <span class="sol">${esc(x.a)}</span>${note}</div><div class="actions one"><button class="btn primary big" data-act="next">Weiter</button></div>`;
+  } else {
+    body += `<form data-form="type" style="margin-top:14px"><input class="inp answer-in" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
+      placeholder="${esc(x.aLabel)} eintippen…" value="${esc(sess.typed)}" ${ph === 'answered' ? 'disabled' : ''}></form>`;
+    if (ph === 'ask') body += `<div class="actions"><button class="btn big" data-act="giveUp">Weiß nicht</button><button class="btn primary big" data-act="check">Prüfen</button></div>`;
+    else { const f = sess.fb;
+      body += f.res === 'ok'
+        ? `<div class="fb ${f.hint ? 'warn' : 'ok'}">${f.hint ? esc(f.hint) : 'Richtig!'}<span class="sol">${esc(x.a)}</span></div>`
+        : `<div class="fb bad">${sess.typed ? 'Leider falsch. Richtig ist:' : 'Kein Problem – merk es dir:'} <span class="sol">${esc(x.a)}</span>${note}</div>`;
+      body += `<div class="actions ${f.res === 'ok' || !sess.typed ? 'one' : ''}">${f.res === 'bad' && sess.typed ? '<button class="btn big" data-act="override">Ich hatte recht</button>' : ''}<button class="btn primary big" data-act="next">Weiter</button></div>`;
+    }
+  }
+  return `<div class="sess-top"><button class="icon-btn" data-act="quit" aria-label="Beenden">✕</button>
+    <div class="xpwrap"><div class="row between"><span class="lvl" style="font-size:16px">+${sess.xp} XP</span><span class="light small">${sess.i + 1} / ${sess.queue.length}</span></div>
+    <div class="xpbar"><span style="width:${pct}%"></span></div></div></div><div class="lane-space"></div>` + body;
+}
+function afterSessionRender(){
+  const it = sess.queue[sess.i], x = qa(it), auto = profile().auto !== false;
+  if (sess.o.mode === 'type' && sess.phase === 'ask'){ const a = $('#ans'); if (a) a.focus(); }
+  const key = sess.phase + sess.i + '-' + sess.token;
+  if (!auto || sess.spokeFor === key) return;
+  sess.spokeFor = key;
+  if (sess.phase === 'ask' && x.qLang) speak(x.q, x.qLang);
+  if (sess.phase === 'answered' && x.aLang) speak(x.a, x.aLang);
+}
+function answer(ok){ sess.pending = ok; sess.phase = 'answered'; beep(ok ? 'ok' : 'bad'); render(); }
+function next(){
+  if (!sess || sess.phase !== 'answered') return;
+  const it = sess.queue[sess.i], ok = !!sess.pending;
+  if (it.retry === 0){
+    const r = sess.o.graded ? updateLeitner(it.card.id, ok) : null;
+    if (ok){ sess.ok++; let g = sess.o.graded ? 10 : 5;
+      if (r && r.after === 5 && r.before < 5){ g += 25; sess.diamonds++; toast('Diamant gefunden! „' + it.card.front + '“ sitzt!', 'gold'); }
+      addXP(g); xpPop('+' + g + ' XP'); }
+    else { sess.bad++; sess.wrong.push(it); addXP(1); }
+  } else if (ok){ addXP(3); xpPop('+3 XP'); if (sess.o.graded){ const st = prog()[it.card.id]; if (st) st.due = startOfDay() + DAY; } }
+  logStat(ok);
+  sess.combo = ok ? sess.combo + 1 : 0;
+  if (sess.combo && sess.combo % 5 === 0 && eventsOn()){                  // Combo-Belohnung: Schatztruhe
+    setTimeout(() => { if (view.name === 'session'){ spawn('chest'); beep('chest'); popAt(window.innerWidth / 2, 60, sess.combo + 'er-Combo! Tipp die Truhe an!'); } }, 300); }
+  if (!ok && it.retry < 2) sess.queue.splice(Math.min(sess.i + 4, sess.queue.length), 0, {...it, retry: it.retry + 1});
+  save();
+  sess.i++; sess.token++;
+  if (sess.i >= sess.queue.length){ go('result'); return; }
+  prepareItem(); render();
+}
+function viewResult(){
+  const n = sess.ok + sess.bad, pct = n ? Math.round(sess.ok / n * 100) : 0;
+  const icon = pct >= 90 ? T.ores[5] : pct >= 70 ? T.ores[3] : pct >= 50 ? T.ores[2] : T.ores[1];
+  const msg = pct >= 90 ? 'Diamant-Runde!' : pct >= 70 ? 'Gold wert!' : pct >= 50 ? 'Stark gebaut!' : 'Weiter abbauen!';
+  if (pct >= 80 && !sess.celebrated){ sess.celebrated = true; setTimeout(blocksFall, 150); }
+  return `${img(icon, 'px result-ico')}<h1 style="text-align:center">${msg}</h1>
+    <div class="tiles"><div class="panel tile"><div class="v" style="color:#1d6b14">${sess.ok}</div><div class="l">gewusst</div></div>
+      <div class="panel tile"><div class="v" style="color:var(--red)">${sess.bad}</div><div class="l">nicht gewusst</div></div>
+      <div class="panel tile"><div class="v" style="color:#2f7d10">+${sess.xp}</div><div class="l">XP</div></div></div>
+    ${sess.diamonds ? `<div class="panel row" style="margin-top:10px">${oreImg(5)}<b>${sess.diamonds === 1 ? 'Ein neuer Diamant!' : sess.diamonds + ' neue Diamanten!'}</b></div>` : ''}
+    ${Object.keys(sess.found).length ? `<div class="panel" style="margin-top:10px"><b>Unterwegs erwischt:</b> ${Object.entries(sess.found).map(([k, n]) => `${n}× ${{chicken:'Huhn', pig:'Schwein', sheep:'Schaf', zombie:'Zombie', bat:'Fledermaus', egg:'Ei', chest:'Schatztruhe'}[k]}`).join(', ')}</div>` : ''}
+    ${sess.wrong.length ? `<h2>Diese baust du nochmal ab</h2><div class="panel" style="padding:4px 14px">${sess.wrong.map(it => `<div class="list-row" style="cursor:default"><div class="grow"><div class="f">${esc(it.card.front)}</div><div class="b">${esc(it.card.back)}</div></div></div>`).join('')}</div>` : ''}
+    <div class="stack" style="margin-top:16px">${sess.wrong.length ? '<button class="btn big" data-act="retryWrong">Fehler nochmal üben</button>' : ''}
+    <button class="btn primary big" data-act="go" data-v="home">Fertig</button></div>`;
+}
+function blocksFall(){
+  const srcs = [T.grass, T.ores[3], T.ores[4], T.ores[5], T.plank, T.stone];
+  for (let i = 0; i < 34; i++){ const s = document.createElement('img'); s.className = 'block-fall'; s.src = srcs[i % srcs.length];
+    s.style.left = Math.random() * 96 + 'vw'; s.style.animationDuration = (1.6 + Math.random() * 1.6) + 's'; s.style.animationDelay = (Math.random() * .6) + 's';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 4200); }
+}
+
+// ---------- Views: Truhen ----------
+function viewDecks(){
+  return topBar('Truhen') + `<div class="stack" style="margin-bottom:14px"><button class="btn wood big" data-act="quickAdd">✏️ Eigene Vokabeln eintragen</button>
+    <div class="row"><button class="btn primary grow" data-act="newDeck">Neue Truhe</button><button class="btn grow" data-act="importDeckNew">Liste importieren</button></div></div>
+  <div class="stack">${S.decks.map(d => { const c = deckCounts(d);
+    return `<div class="panel deck" data-act="openDeck" data-id="${d.id}"><div class="emo slot">${esc(d.emoji)}</div><div class="grow"><b>${esc(d.name)}</b>
+      <div class="muted small">${c.total} Wörter · ${d.lang ? esc(langName(d.lang)) : 'Karteikarten'}${d.builtin ? '' : d.src === 'family' ? ' · von deinen Eltern' : ' · eigene'}</div></div><span style="font-size:26px">›</span></div>`; }).join('') || '<div class="panel empty">Noch keine Truhen.</div>'}</div>`;
+}
+function viewDeck(){
+  const d = deckById(view.id); if (!d){ view = {name:'decks'}; return viewDecks(); }
+  const c = deckCounts(d), p = prog(), q = (view.q || '').toLowerCase();
+  const cards = q ? d.cards.filter(x => (x.front + ' ' + x.back).toLowerCase().includes(q)) : d.cards;
+  return `<div class="top"><button class="btn" data-act="go" data-v="decks">‹ Truhen</button><span class="grow"></span>
+    <button class="icon-btn" data-act="deckMenu" data-id="${d.id}" aria-label="Truhen-Optionen">⋯</button></div>
+  <h1>${esc(d.emoji)} ${esc(d.name)}</h1>
+  <div class="panel"><div class="muted small">${c.total} Wörter · ${c.neu} neu · ${c.due} fällig · ${c.boxes[5]} Diamanten</div>${boxBar(c.boxes, c.total)}${c.total ? boxLegend() : ''}</div>
+  <div class="row" style="margin:12px 0"><button class="btn primary grow" data-act="setup" data-v="${d.id}" ${c.total ? '' : 'disabled'}>${img(T.pick)} Lernen</button>${writable(d) ? `<button class="btn wood grow" data-act="quickAdd" data-id="${d.id}">✏️ Wort dazu</button>` : ''}</div>
+  ${writable(d) ? '' : `<p class="light small" style="margin-top:0">${d.src === 'family' ? 'Diese Truhe kommt von deinen Eltern.' : 'Starter-Truhe'} – die Wörter kannst du hier nicht ändern.</p>`}
+  ${d.cards.length > 12 ? `<input class="inp" id="search" placeholder="Suchen…" value="${esc(view.q || '')}" style="margin-bottom:10px">` : ''}
+  <div class="panel" style="padding:4px 14px">${cards.length ? cards.map(x => { const st = p[x.id], b = st ? st.box : 0;
+    return `<div class="list-row" ${writable(d) ? 'data-act="editCard"' : 'style="cursor:default"'} data-deck="${d.id}" data-id="${x.id}">${oreImg(b)}
+      <div class="grow"><div class="f">${esc(x.front)}</div><div class="b">${esc(x.back)}</div></div></div>`; }).join('')
+    : `<div class="empty">${q ? 'Nichts gefunden.' : 'Die Truhe ist noch leer. Tippe auf „Wort dazu“ oder importiere eine Liste.'}</div>`}</div>`;
+}
+let afterDeckSave = null;                          // z. B. zurück zur Schnell-Eingabe nach "Neue Truhe"
+function deckSheet(d){
+  const isNew = !d; d = d || {name:'', emoji:'📘', lang:'en-GB'};
+  openSheet(`<h2 style="margin-top:0">${isNew ? 'Neue Truhe' : 'Truhe bearbeiten'}</h2>
+    <label class="field"><span>Name</span><input class="inp" id="dName" value="${esc(d.name)}" maxlength="40" placeholder="z. B. Englisch Unit 3"></label>
+    <label class="field"><span>Sprache der Vorderseite (zum Vorlesen)</span><select class="inp" id="dLang">${LANGS.map(l => `<option value="${l.code}" ${l.code === d.lang ? 'selected' : ''}>${l.name}</option>`).join('')}</select></label>
+    <div class="field"><span>Symbol</span><div class="emogrid" id="pEmo">${DECK_EMOJI.map(e => `<button data-act="pickEmo" data-v="${e}" class="${e === d.emoji ? 'on' : ''}">${e}</button>`).join('')}</div></div>
+    <button class="btn primary big" data-act="saveDeck" data-id="${isNew ? '' : d.id}">Speichern</button>`);
+}
+function deckMenu(d){
+  const w = writable(d);
+  openSheet(`<h2 style="margin-top:0">${esc(d.emoji)} ${esc(d.name)}</h2><div class="stack">
+    ${w ? `<button class="btn w" data-act="editDeck" data-id="${d.id}">Name, Sprache & Symbol</button>
+    <button class="btn w" data-act="importDeck" data-id="${d.id}">Liste importieren (Text / CSV)</button>` : ''}
+    <button class="btn w" data-act="exportDeck" data-id="${d.id}">Als CSV exportieren</button>
+    ${w ? `<button class="btn danger w" data-act="deleteDeck" data-id="${d.id}">Truhe löschen</button>` : ''}</div>`);
+}
+function cardSheet(d, card){
+  const [fl, bl] = sideLabels(d);
+  openSheet(`<h2 style="margin-top:0">Wort bearbeiten</h2>
+    <label class="field"><span>${esc(fl)}</span><input class="inp" id="cFront" value="${esc(card.front)}" autocapitalize="off"></label>
+    <label class="field"><span>${esc(bl)} <span class="muted">– mehrere richtige mit / trennen</span></span><input class="inp" id="cBack" value="${esc(card.back)}"></label>
+    <label class="field"><span>Merkhilfe / Beispielsatz (optional)</span><input class="inp" id="cNote" value="${esc(card.note || '')}"></label>
+    <div class="stack"><button class="btn primary big" data-act="saveCard" data-deck="${d.id}" data-id="${card.id}">Speichern</button>
+    <button class="btn danger w" data-act="deleteCard" data-deck="${d.id}" data-id="${card.id}">Wort löschen</button></div>`);
+}
+// Schnell-Eingabe eigener Vokabeln
+let quickRecent = [];
+function ownDeck(){
+  let d = deckById(S.lastQuickDeck);
+  if (!writable(d)) d = S.decks.find(writable);
+  if (!d){ d = {id: uid(), name: MODE === 'parent' ? 'Neue Vokabeln' : 'Meine Vokabeln', emoji:'✏️', lang:'en-GB', src: WSRC(), cards:[], created: Date.now()}; S.decks.unshift(d); save(); }
+  return d;
+}
+function quickAdd(deckId, keep){
+  let d = deckById(deckId); if (!writable(d)) d = ownDeck(); S.lastQuickDeck = d.id;
+  const [fl, bl] = sideLabels(d);
+  openSheet(`<h2 style="margin-top:0">✏️ ${MODE === 'parent' ? 'Vokabeln eintragen' : 'Eigene Vokabeln'}</h2>
+    <label class="field"><span>In welche Truhe?</span><select class="inp" id="qDeck">${S.decks.filter(writable).map(x => `<option value="${x.id}" ${x.id === d.id ? 'selected' : ''}>${esc(x.emoji)} ${esc(x.name)}</option>`).join('')}<option value="__new">➕ Neue Truhe …</option></select></label>
+    <label class="field"><span>${esc(fl)}</span><input class="inp" id="cFront" autocapitalize="off" autocomplete="off" enterkeyhint="next" value="${esc(keep?.f || '')}" placeholder="${d.lang === 'en-GB' ? 'z. B. dog' : ''}"></label>
+    <label class="field"><span>${esc(bl)} <span class="muted">– mehrere richtige mit / trennen</span></span><input class="inp" id="cBack" autocomplete="off" enterkeyhint="done" value="${esc(keep?.b || '')}" placeholder="${d.lang ? 'z. B. der Hund' : ''}"></label>
+    <label class="field"><span>Merkhilfe (optional)</span><input class="inp" id="cNote" autocomplete="off" value="${esc(keep?.n || '')}"></label>
+    <button class="btn primary big" data-act="saveQuick">Speichern & nächstes Wort</button>
+    ${quickRecent.length ? `<div class="recent">Gerade eingetragen: ${quickRecent.slice(-6).reverse().map(r => '<b>' + esc(r) + '</b>').join(', ')}</div>` : ''}
+    <div class="stack" style="margin-top:12px"><button class="btn w" data-act="importDeck" data-id="${d.id}">Viele auf einmal (Liste einfügen)</button>
+    <button class="btn w" data-act="quickDone" data-id="${d.id}">Fertig – Truhe ansehen (${d.cards.length})</button></div>`);
+  setTimeout(() => { const f = $('#cFront'); if (f) f.focus(); }, 50);
+}
+function importSheet(deckId){
+  const d = deckId ? deckById(deckId) : null;
+  openSheet(`<h2 style="margin-top:0">Liste importieren</h2>
+    ${d ? `<p class="muted small" style="margin-top:0">In die Truhe <b>${esc(d.name)}</b></p>` : `<label class="field"><span>Neue Truhe – Name</span><input class="inp" id="dName" placeholder="z. B. Vokabeln Unit 4"></label>
+      <label class="field"><span>Sprache der Vorderseite</span><select class="inp" id="dLang">${LANGS.map(l => `<option value="${l.code}">${l.name}</option>`).join('')}</select></label>`}
+    <label class="field"><span>Ein Wort pro Zeile: <b>Englisch ; Deutsch</b><br><span class="muted small">Trennzeichen ; Tab = oder „ - “ gehen auch. Optional dritte Spalte = Merkhilfe.</span></span>
+    <textarea class="inp" id="impText" placeholder="dog; der Hund&#10;cat; die Katze&#10;to run = rennen"></textarea></label>
+    <label class="btn w" style="margin-bottom:12px">Datei wählen (CSV / TXT)<input type="file" id="impFile" accept=".csv,.txt,text/*" hidden></label>
+    <button class="btn primary big" data-act="doImport" data-id="${deckId || ''}">Importieren</button>`);
+}
+function parseLines(text){
+  const out = [];
+  text.split(/\r?\n/).forEach(line => {
+    line = line.trim(); if (!line || line.startsWith('#')) return;
+    let parts;
+    for (const sep of ['\t', ';', ' = ', '=', ' - ', ' – ', ',']){ if (line.includes(sep)){ parts = line.split(sep); break; } }
+    if (!parts || parts.length < 2) return;
+    parts = parts.map(p => p.trim().replace(/^"(.*)"$/, '$1'));
+    if (parts[0] && parts[1]) out.push({front:parts[0], back:parts[1], note:parts.slice(2).join(' ').trim()});
+  });
+  return out;
+}
+
+// ---------- Views: Erfolge ----------
+function viewStats(){
+  const days = (S.stats[S.active] || {days:{}}).days; let tot = 0, tok = 0;
+  Object.values(days).forEach(d => { tot += d.n || 0; tok += d.ok || 0; });
+  const all = [0,0,0,0,0,0]; let total = 0; S.decks.forEach(d => { const c = deckCounts(d); c.boxes.forEach((n, i) => all[i] += n); total += c.total; });
+  const li = levelInfo(profile().xp || 0);
+  return topBar('Erfolge') + `
+  <div class="tiles"><div class="panel tile"><div class="v">🔥${streak()}</div><div class="l">Tage in Folge</div></div>
+    <div class="panel tile"><div class="v">${li.L}</div><div class="l">Level · ${profile().xp || 0} XP</div></div>
+    <div class="panel tile"><div class="v">${tot ? Math.round(tok / tot * 100) : 0} %</div><div class="l">Trefferquote</div></div></div>
+  <h2>Dein Erz-Lager</h2>
+  <div class="panel"><div class="row" style="flex-wrap:wrap;gap:12px">${all.map((n, i) => `<div class="row" style="gap:6px" title="${BOX_NAMES[i]}">${oreImg(i)}<b>${n}</b></div>`).join('')}</div>
+    ${boxBar(all, total)}${boxLegend()}
+    <div class="muted small" style="margin-top:8px">Jedes Wort startet als Erde. Weißt du es, steigt es auf: Stein → Eisen → Gold → Smaragd → Diamant. Ein Fehler schickt es zurück zu Stein.</div></div>
+  <h2>Geübte Wörter – letzte 14 Tage</h2>
+  <div class="panel">${chartHTML(days)}</div>
+  <h2>Truhen</h2>
+  <div class="panel">${S.decks.map(d => { const c = deckCounts(d); return `<div style="margin-top:8px"><div class="row between small"><b>${esc(d.emoji)} ${esc(d.name)}</b><span class="muted">${c.boxes[5]} / ${c.total} Diamanten</span></div>${boxBar(c.boxes, c.total)}</div>`; }).join('')}</div>`;
+}
+
+// ---------- Views: Mehr ----------
+function viewSettings(){
+  const p = profile();
+  return topBar('Mehr') + `
+  <h2>Einstellungen</h2>
+  <div class="panel" style="padding:4px 16px">
+    <div class="toggle"><div><b>Wörter vorlesen</b><div class="muted small">${canSpeak ? 'Englisch wird automatisch gesprochen' : 'Auf diesem Gerät nicht verfügbar'}</div></div><button class="switch ${p.auto !== false ? 'on' : ''}" data-act="toggleAuto" aria-label="Automatisch vorlesen"></button></div>
+    <div class="toggle"><b>Sprechtempo</b><div class="seg" style="width:200px">${[[0.7,'langsam'],[0.9,'normal']].map(([v, l]) => `<button class="${(p.rate || 0.9) === v ? 'on' : ''}" data-act="setRate" data-v="${v}">${l}</button>`).join('')}</div></div>
+    <div class="toggle"><div><b>Zufalls-Ereignisse</b><div class="muted small">Tiere, Zombies & Schatztruhen beim Lernen</div></div><button class="switch ${p.events !== false ? 'on' : ''}" data-act="toggleOpt" data-k="events" aria-label="Zufalls-Ereignisse"></button></div>
+    <div class="toggle"><div><b>Geräusche</b><div class="muted small">8-Bit-Töne bei richtig/falsch</div></div><button class="switch ${p.sound !== false ? 'on' : ''}" data-act="toggleOpt" data-k="sound" aria-label="Geräusche"></button></div>
+    <div class="toggle"><b>Bild ändern</b><button class="btn" data-act="editProfile">${esc(p.emoji)}</button></div>
+  </div>
+  <h2>Spielstand</h2>
+  <div class="panel"><div class="muted small">Dein Spielstand wird automatisch gespeichert – auch ohne Internet, er wird dann später übertragen. Deine Eltern können sehen, wie gut du vorankommst.</div></div>
+  <p class="light small" style="text-align:center;margin-top:20px">Vokabel-Craft v${APP_VERSION}</p>`;
+}
+function download(name, text, type){
+  const file = new File([text], name, {type});
+  if (navigator.canShare && navigator.canShare({files:[file]}) && /iPhone|iPad|Android/i.test(navigator.userAgent)){
+    navigator.share({files:[file], title:name}).catch(() => {}); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function pickFile(accept, cb){
+  const i = document.createElement('input'); i.type = 'file'; i.accept = accept;
+  i.onchange = () => { const f = i.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => cb(String(r.result)); r.readAsText(f); };
+  i.click();
+}
+
+// ---------- Sheet ----------
+function openSheet(html){ $('#sheetBody').innerHTML = html; $('#sheet').classList.add('open'); }
+function closeSheet(){ $('#sheet').classList.remove('open'); if (pendingRender) render(); }
+const emoChosen = () => $('#pEmo .on')?.dataset.v;
+const shareText = code => `Einladung zu Vokabel-Craft: ${location.origin}${location.pathname}?code=${code} (Code: ${code})`;
+
+// ---------- Aktionen ----------
+const ACT = {
+  go: el => go(el.dataset.v),
+  closeSheet: () => { closeSheet(); afterDeckSave = null; if (quickRecent.length){ quickRecent = []; render(); } },
+  reload: () => location.reload(),
+  pickEmo: el => { el.parentNode.querySelectorAll('.on').forEach(b => b.classList.remove('on')); el.classList.add('on'); },
+  // --- Kind: Profilbild ---
+  editProfile: () => profileSheet(profile()),
+  saveProfile: () => { const p = profile(); p.emoji = emoChosen() || p.emoji; save(); closeSheet(); render(); },
+  // --- Start, Login, Registrierung ---
+  toWelcome: () => { MODE = 'welcome'; go('welcome'); },
+  startActivate: () => go('login', {purpose: 'activate'}),
+  login: el => busy(el, async () => {
+    const mail = $('#lMail').value.trim(), pw = $('#lPw').value; view.mail = mail; view.err = '';
+    if (!mail || !pw){ view.err = 'Bitte E-Mail und Passwort eingeben.'; render(); return; }
+    try {
+      if (view.purpose === 'activate') await activateLogin(mail, pw);
+      else await fb.auth.signInWithEmailAndPassword(mail, pw);         // → onAuth → Eltern-Bereich
+    } catch(e){ view.err = errText(e); render(); }
+  }),
+  resetPw: () => {
+    const mail = ($('#lMail')?.value || '').trim(); if (!mail) return toast('Bitte zuerst die E-Mail eintragen');
+    fb.auth.sendPasswordResetEmail(mail).then(() => toast('E-Mail zum Zurücksetzen ist unterwegs')).catch(e => toast(errText(e)));
+  },
+  register: el => busy(el, async () => {
+    const code = normCode($('#rCode').value), name = $('#rName').value.trim(), mail = $('#rMail').value.trim(), pw = $('#rPw').value;
+    Object.assign(view, {code, rname: name, mail, err: ''});
+    if (!code || !name || !mail || !pw){ view.err = 'Bitte alle Felder ausfüllen.'; render(); return; }
+    authHold = true;
+    try {
+      await checkInvite(code);
+      const cred = await fb.auth.createUserWithEmailAndPassword(mail, pw);
+      try { await redeem(code, name); } catch(e){ await cred.user.delete().catch(() => {}); throw e; }
+      authHold = false;
+      if (history.replaceState) history.replaceState(null, '', location.pathname);
+      await startParent(fb.auth.currentUser); toast('Willkommen, ' + name + '!', 'gold');
+    } catch(e){ authHold = false; view.err = errText(e); render(); }
+  }),
+  redeem: el => busy(el, async () => {
+    const code = normCode($('#nCode').value), name = $('#nName').value.trim();
+    if (!code || !name){ view.err = 'Bitte Code und Namen eingeben.'; render(); return; }
+    try { await redeem(code, name); view.err = ''; await startParent(fb.auth.currentUser); }
+    catch(e){ view.err = errText(e); render(); }
+  }),
+  logout: () => { if (!confirm('Abmelden?')) return; stopListeners(); view = {name: 'welcome'}; MODE = 'welcome'; fb.auth.signOut(); render(); },
+  // --- Aktivierung des Kinderhandys ---
+  cancelActivate: async () => {
+    view = {name: 'welcome'}; await endActivation();
+    authHold = false;
+    if (fb.auth.currentUser) fb.auth.signOut(); else render();
+  },
+  activate: el => busy(el, async () => {
+    const A = ACTV, c = A && A.children.find(x => x.id === el.dataset.id); if (!c) return;
+    if (!confirm(`Dieses Handy für ${c.name} aktivieren?`)) return;
+    authHold = true;                               // Anmeldewechsel selbst steuern
+    try {
+      if (fb.auth.currentUser) await fb.auth.signOut();
+      const anon = await fb.auth.signInAnonymously(), duid = anon.user.uid, label = deviceLabel(), now = Date.now();
+      const b = A.db.batch();
+      b.set(A.db.collection('devices').doc(duid), {fid: A.fid, cid: c.id, label, createdAt: now, lastSeen: now});
+      b.set(childRef(A.fid, c.id, A.db).collection('devices').doc(duid), {label, createdAt: now});
+      await b.commit();
+      await endActivation();
+      authHold = false;
+      try { localStorage.removeItem(CACHE_KEY); } catch(e){}
+      startChild({fid: A.fid, cid: c.id});
+      toast('Aktiviert – viel Spaß, ' + c.name + '!', 'gold');
+      setTimeout(offerLegacy, 800);
+    } catch(e){ view.err = errText(e); render(); }
+  }),
+  // --- Eltern: Kinder ---
+  newChild: () => childSheet(),
+  saveChild: el => busy(el, async () => {
+    const name = $('#kName').value.trim(); if (!name) return toast('Bitte einen Namen eingeben');
+    if (!confirm(`Kind „${name}“ anlegen? Der Name kann danach nicht mehr geändert werden.`)) return;
+    const emoji = emoChosen() || '👦';
+    if (ACTV){ const id = await createChild(ACTV.db, ACTV.fid, name, emoji, ACTV.uid); ACTV.children.push({id, name, emoji, xp: 0}); closeSheet(); render(); }
+    else { await createChild(fb.db, P.fid, name, emoji, P.uid); closeSheet(); toast(name + ' ist angelegt'); }
+  }),
+  openChild: el => { const id = el.dataset.id; go('child', {id}); loadDetail(id); },
+  revokeDevice: el => busy(el, async () => {
+    if (!confirm('Dieses Handy abmelden? Dort geht es erst nach einer neuen Aktivierung weiter. Der Lernstand bleibt erhalten.')) return;
+    const cid = P.detail.cid, id = el.dataset.id, b = fb.db.batch();
+    b.delete(fb.db.collection('devices').doc(id)); b.delete(childRef(P.fid, cid).collection('devices').doc(id));
+    await b.commit(); toast('Handy abgemeldet'); loadDetail(cid);
+  }),
+  resetChild: el => busy(el, async () => {
+    const cid = el.dataset.id, c = P.children.find(x => x.id === cid);
+    if (!confirm(`Den gesamten Lernstand von ${c.name} (Erze, XP, Statistik) zurücksetzen?`)) return;
+    const cr = childRef(P.fid, cid), b = fb.db.batch();
+    b.set(cr.collection('state').doc('progress'), {cards: {}}); b.set(cr.collection('state').doc('stats'), {days: {}});
+    b.update(cr, {xp: 0, summary: {}});
+    await b.commit(); toast('Lernstand zurückgesetzt'); loadDetail(cid);
+  }),
+  deleteChild: el => busy(el, async () => {
+    const cid = el.dataset.id, c = P.children.find(x => x.id === cid), D = P.detail;
+    if (!D || D.cid !== cid || D.loading) return;
+    if (prompt(`Zum Löschen bitte „${c.name}“ eintippen. Der ganze Lernstand ist danach weg.`) !== c.name) return;
+    const cr = childRef(P.fid, cid), b = fb.db.batch();
+    D.devices.forEach(v => { b.delete(fb.db.collection('devices').doc(v.id)); b.delete(cr.collection('devices').doc(v.id)); });
+    D.ownIds.forEach(id => b.delete(cr.collection('decks').doc(id)));
+    b.delete(cr.collection('state').doc('progress')); b.delete(cr.collection('state').doc('stats')); b.delete(cr);
+    await b.commit(); P.detail = null; go('home'); toast(c.name + ' gelöscht');
+  }),
+  // --- Eltern: Familie ---
+  inviteParent: el => busy(el, async () => {
+    const code = await makeInvite('parent');
+    codeSheet(code, 'Schick den Code an das andere Elternteil. Es öffnet die App, tippt auf „Registrieren“ und gibt den Code ein. Gültig 7 Tage, nur einmal nutzbar.');
+  }),
+  inviteFamily: el => busy(el, async () => {
+    const code = await makeInvite('family');
+    codeSheet(code, 'Mit diesem Code legt jemand eine neue, eigene Familie an. Gültig 7 Tage, nur einmal nutzbar.');
+  }),
+  shareCode: el => {
+    const text = shareText(el.dataset.v);
+    if (navigator.share) navigator.share({title: 'Vokabel-Craft', text}).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Einladung kopiert')).catch(() => toast(text));
+    else toast(text);
+  },
+  // --- Altdaten ---
+  adoptLegacy: el => busy(el, async () => {
+    const L = JSON.parse(localStorage.getItem(LEGACY_KEY)), p = L.profiles.find(x => x.id === el.dataset.id), FV = fb.FV;
+    const cr = childRef(DEV.fid, DEV.cid), b = fb.db.batch();
+    const cards = (L.progress || {})[p.id] || {};
+    if (Object.keys(cards).length) b.set(cr.collection('state').doc('progress'), {cards}, {merge: true});
+    const days = ((L.stats || {})[p.id] || {}).days || {}, inc = {};
+    for (const k in days) inc[k] = {n: FV.increment(days[k].n || 0), ok: FV.increment(days[k].ok || 0)};
+    if (Object.keys(inc).length) b.set(cr.collection('state').doc('stats'), {days: inc}, {merge: true});
+    b.update(cr, {xp: FV.increment(p.xp || 0), settings: settingsOf(p)});
+    (L.decks || []).filter(d => !d.builtin).forEach(d => b.set(cr.collection('decks').doc(d.id), deckDoc({...d, created: d.created || Date.now()})));
+    await b.commit();
+    dropLegacyData(); closeSheet(); toast('Alter Spielstand übernommen', 'gold');
+  }),
+  dropLegacy: () => { if (!confirm('Den alten Spielstand nicht übernehmen?')) return; dropLegacyData(); closeSheet(); },
+  // --- Lernen ---
+  setup: el => openSetup(el.dataset.v),
+  seg: el => { const k = el.dataset.k, v = el.dataset.v; setupState[k] = k === 'size' ? Number(v) : v; renderSetup(); },
+  start: startSession,
+  speak: el => speak(el.dataset.t, el.dataset.l),
+  quit: () => { if (sess.i === 0 || confirm('Runde beenden? Was du schon geschafft hast, bleibt gespeichert.')){ if (sess.ok + sess.bad) go('result'); else go('home'); } },
+  reveal: () => { sess.phase = 'answered'; render(); },
+  rate: el => { sess.pending = el.dataset.v === '1'; next(); },
+  choose: el => {
+    if (sess.phase !== 'ask') return;
+    const k = Number(el.dataset.k), x = qa(sess.queue[sess.i]); sess.choice = k;
+    const ok = sess.options[k] === x.a; answer(ok);
+    if (ok){ const tk = sess.token; setTimeout(() => { if (sess && sess.token === tk && view.name === 'session') next(); }, 700); }
+  },
+  check: () => {
+    if (sess.phase !== 'ask') return;
+    const v = ($('#ans')?.value || '').trim(); if (!v){ toast('Tippe deine Antwort ein'); return; }
+    sess.typed = v; sess.fb = checkAnswer(v, qa(sess.queue[sess.i]).a); answer(sess.fb.res === 'ok');
+  },
+  giveUp: () => { if (sess.phase !== 'ask') return; sess.typed = ''; sess.fb = {res:'bad'}; answer(false); },
+  override: () => { sess.fb = {res:'ok'}; sess.pending = true; next(); },
+  next,
+  retryWrong: () => beginSession(sess.wrong.map(it => ({card:it.card, deck:it.deck})), {...sess.o, graded:false}),
+  openDeck: el => { closeSheet(); go('deck', {id: el.dataset.id}); },
+  newDeck: () => deckSheet(null),
+  editDeck: el => { const d = deckById(el.dataset.id); if (writable(d)) deckSheet(d); },
+  deckMenu: el => deckMenu(deckById(el.dataset.id)),
+  saveDeck: el => {
+    const name = $('#dName').value.trim(); if (!name) return toast('Bitte einen Namen eingeben');
+    const id = el.dataset.id; let d;
+    if (id){ d = deckById(id); if (!writable(d)) return; d.name = name; d.lang = $('#dLang').value; d.emoji = emoChosen() || d.emoji; }
+    else { d = {id: uid(), name, lang: $('#dLang').value, emoji: emoChosen() || '📘', src: WSRC(), cards: [], created: Date.now()}; S.decks.unshift(d); }
+    save();
+    if (afterDeckSave){ const f = afterDeckSave; afterDeckSave = null; f(d); return; }
+    closeSheet(); go('deck', {id: d.id});
+  },
+  deleteDeck: el => { const d = deckById(el.dataset.id); if (!writable(d)) return;
+    if (!confirm(`Truhe „${d.name}“ mit ${d.cards.length} Wörtern löschen?${MODE === 'parent' ? ' Sie verschwindet dann auch auf den Kinderhandys.' : ''}`)) return;
+    S.decks = S.decks.filter(x => x !== d); Object.values(S.progress).forEach(p => d.cards.forEach(c => delete p[c.id]));
+    if (S.lastQuickDeck === d.id) S.lastQuickDeck = null;
+    save(); closeSheet(); go('decks'); toast('Truhe gelöscht'); },
+  editCard: el => { const d = deckById(el.dataset.deck); if (!writable(d)) return; cardSheet(d, d.cards.find(c => c.id === el.dataset.id)); },
+  saveCard: el => {
+    const d = deckById(el.dataset.deck), f = $('#cFront').value.trim(), b = $('#cBack').value.trim(), n = $('#cNote').value.trim();
+    if (!writable(d)) return; if (!f || !b) return toast('Beide Seiten ausfüllen');
+    Object.assign(d.cards.find(c => c.id === el.dataset.id), {front:f, back:b, note:n}); save(); closeSheet(); render();
+  },
+  deleteCard: el => { const d = deckById(el.dataset.deck); if (!writable(d) || !confirm('Wort löschen?')) return;
+    d.cards = d.cards.filter(c => c.id !== el.dataset.id); Object.values(S.progress).forEach(p => delete p[el.dataset.id]); save(); closeSheet(); render(); },
+  quickAdd: el => { quickRecent = []; quickAdd(el.dataset.id); },
+  saveQuick: () => {
+    const d = deckById($('#qDeck').value); if (!writable(d)) return; const f = $('#cFront').value.trim(), b = $('#cBack').value.trim(), n = $('#cNote').value.trim();
+    if (!f || !b){ toast('Bitte beide Felder ausfüllen'); (f ? $('#cBack') : $('#cFront')).focus(); return; }
+    if (d.cards.some(c => norm(c.front) === norm(f) && norm(c.back) === norm(b))){ toast('Das Wort ist schon in der Truhe'); return; }
+    d.cards.push({id: uid(), front:f, back:b, note:n}); save(); quickRecent.push(f);
+    toast('✓ „' + f + '“ gespeichert'); quickAdd(d.id);
+  },
+  quickDone: el => { quickRecent = []; closeSheet(); go('deck', {id: el.dataset.id}); },
+  importDeck: el => importSheet(el.dataset.id),
+  importDeckNew: () => importSheet(null),
+  doImport: el => {
+    const rows = parseLines($('#impText').value); if (!rows.length) return toast('Keine Wörter erkannt – Format: Englisch ; Deutsch');
+    let d = el.dataset.id ? deckById(el.dataset.id) : null; if (d && !writable(d)) return;
+    if (!d){ const name = $('#dName').value.trim() || 'Import ' + new Date().toLocaleDateString('de-DE');
+      d = {id: uid(), name, lang: $('#dLang').value, emoji:'📘', src: WSRC(), cards: [], created: Date.now()}; S.decks.unshift(d); }
+    const have = new Set(d.cards.map(c => norm(c.front) + '|' + norm(c.back))); let added = 0;
+    rows.forEach(r => { const k = norm(r.front) + '|' + norm(r.back); if (!have.has(k)){ have.add(k); d.cards.push({id: uid(), ...r}); added++; } });
+    save(); closeSheet(); quickRecent = []; go('deck', {id: d.id}); toast(`✓ ${added} Wörter importiert${rows.length - added ? `, ${rows.length - added} doppelte übersprungen` : ''}`);
+  },
+  exportDeck: el => { const d = deckById(el.dataset.id);
+    download(d.name.replace(/[^\w\-äöüÄÖÜß ]/g, '') + '.csv', BOM + d.cards.map(c => [c.front, c.back, c.note || ''].map(v => v.includes(';') ? `"${v}"` : v).join(';')).join('\r\n'), 'text/csv'); },
+  toggleAuto: () => { const p = profile(); p.auto = p.auto === false; save(); render(); },
+  toggleOpt: el => { const p = profile(), k = el.dataset.k; p[k] = p[k] === false; save(); render(); if (k === 'sound' && p.sound) beep('ok'); },
+  mobTap,
+  setRate: el => { profile().rate = Number(el.dataset.v); save(); render(); speak('Hello, how are you?', 'en-GB'); }
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const fn = ACT[el.dataset.act]; if (fn){ e.preventDefault(); fn(el, e); }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target.dataset.form;
+  if (f === 'type') ACT.check();
+  else if (ACT[f]) ACT[f](e.target.querySelector('[data-act="' + f + '"]'));
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) pushSummary(false); });
+document.addEventListener('input', e => {
+  if (e.target.id === 'search'){ view.q = e.target.value; const pos = e.target.selectionStart; render(); const s = $('#search'); s.focus(); s.setSelectionRange(pos, pos); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'impFile' && e.target.files[0]){ const r = new FileReader(); r.onload = () => { $('#impText').value = String(r.result).split(BOM).join(''); }; r.readAsText(e.target.files[0]); }
+  if (e.target.id === 'qDeck'){
+    const keep = {f: $('#cFront').value, b: $('#cBack').value, n: $('#cNote').value};
+    if (e.target.value === '__new'){ afterDeckSave = d => quickAdd(d.id, keep); deckSheet(null); }
+    else quickAdd(e.target.value, keep);
+  }
+});
+document.addEventListener('keydown', e => {
+  const sheetOpen = $('#sheet').classList.contains('open');
+  if (sheetOpen && $('#qDeck') && e.key === 'Enter'){
+    if (e.target.id === 'cFront'){ e.preventDefault(); $('#cBack').focus(); return; }
+    if (e.target.id === 'cBack' || e.target.id === 'cNote'){ e.preventDefault(); ACT.saveQuick(); return; }
+  }
+  if (view.name !== 'session' || !sess || sheetOpen) return;
+  const inInput = e.target.tagName === 'INPUT';
+  if (e.key === 'Enter' && sess.phase === 'answered' && sess.o.mode !== 'flip'){ e.preventDefault(); next(); return; }
+  if (inInput) return;
+  if (sess.o.mode === 'flip'){
+    if ((e.key === ' ' || e.key === 'Enter') && sess.phase === 'ask'){ e.preventDefault(); ACT.reveal(); }
+    else if (sess.phase === 'answered' && (e.key === '1' || e.key === 'ArrowLeft')){ sess.pending = false; next(); }
+    else if (sess.phase === 'answered' && (e.key === '2' || e.key === 'ArrowRight')){ sess.pending = true; next(); }
+  } else if (sess.o.mode === 'mc' && sess.phase === 'ask' && /^[1-4]$/.test(e.key)){
+    ACT.choose({dataset:{k: String(Number(e.key) - 1)}});
+  }
+});
+
+render();
+cloudInit();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
