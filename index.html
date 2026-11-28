@@ -209,7 +209,7 @@ body.night #veil{opacity:1}
 <div id="veil"></div>
 <script>
 'use strict';
-const APP_VERSION = '3.0.1';
+const APP_VERSION = '3.1.1';
 const CACHE_KEY = 'lernapp-v3';                  // lokaler Zwischenspeicher des Kinderhandys (Cloud = Wahrheit)
 const LEGACY_KEY = 'lernapp-v1';                 // Spielstand aus v2 – wird nur bei der Aktivierung angeboten
 // Firebase-Projekt „vokabel-craft“ – Werte aus der Firebase-Console (Projekteinstellungen → Web-App)
@@ -390,7 +390,17 @@ const STARTER = [
   {id:'en-verbs', name:'Wichtige Verben', emoji:'🏃', cards:
    'to be=sein|to have=haben|to go=gehen|to come=kommen|to eat=essen|to drink=trinken|to sleep=schlafen|to play=spielen|to read=lesen|to write=schreiben|to speak=sprechen|to listen=zuhören|to see=sehen|to run=rennen|to swim=schwimmen|to like=mögen|to want=wollen|to buy=kaufen|to help=helfen|to learn=lernen|to know=wissen|to think=denken|to open=öffnen|to close=schließen|to give=geben'},
   {id:'en-time', name:'Wochentage & Monate', emoji:'📅', cards:
-   'Monday=Montag|Tuesday=Dienstag|Wednesday=Mittwoch|Thursday=Donnerstag|Friday=Freitag|Saturday=Samstag|Sunday=Sonntag|January=Januar|February=Februar|March=März|April=April|May=Mai|June=Juni|July=Juli|August=August|September=September|October=Oktober|November=November|December=Dezember|day=der Tag|week=die Woche|month=der Monat|year=das Jahr|weekend=das Wochenende'}
+   'Monday=Montag|Tuesday=Dienstag|Wednesday=Mittwoch|Thursday=Donnerstag|Friday=Freitag|Saturday=Samstag|Sunday=Sonntag|January=Januar|February=Februar|March=März|April=April|May=Mai|June=Juni|July=Juli|August=August|September=September|October=Oktober|November=November|December=Dezember|day=der Tag|week=die Woche|month=der Monat|year=das Jahr|weekend=das Wochenende'},
+  {id:'en-tobe', name:'to be – sein', emoji:'🧱', cards:
+   "I=ich|you=du / ihr|he=er|she=sie=eine Person: Mädchen oder Frau|it=es|we=wir|they=sie=mehrere Personen oder Dinge|I am / I'm=ich bin=Kurzform: I'm|you are / you're=du bist=Kurzform: you're|he is / he's=er ist=Kurzform: he's|she is / she's=sie ist=Kurzform: she's|it is / it's=es ist=Kurzform: it's|we are / we're=wir sind=Kurzform: we're|you are (Mehrzahl)=ihr seid=Kurzform: you're|they are / they're=sie sind=Kurzform: they're|I am from Austria.=Ich bin aus Österreich.|She is my friend.=Sie ist meine Freundin.|Mr. Miller is my teacher.=Herr Miller ist mein Lehrer.|Sarah and I are happy.=Sarah und ich sind glücklich.|We are at school.=Wir sind in der Schule.|Mum and Dad are at work.=Mama und Papa sind bei der Arbeit.|The car is fast.=Das Auto ist schnell.|I am 10 years old.=Ich bin 10 Jahre alt.|The cat is under the table.=Die Katze ist unter dem Tisch.|Cindy is my best friend.=Cindy ist meine beste Freundin.|The books are over there.=Die Bücher sind da drüben."},
+  {id:'en-havegot', name:'have/has got – haben', emoji:'🎒', cards:
+   "I have got / I've got=ich habe|you have got / you've got=du hast|he has got / he's got=er hat=bei he, she, it immer has!|she has got / she's got=sie hat=bei he, she, it immer has!|it has got / it's got=es hat=bei he, she, it immer has!|we have got / we've got=wir haben|they have got / they've got=sie haben|I haven't got=ich habe nicht / ich habe kein=haven't heißt have not|she hasn't got=sie hat nicht / sie hat kein=hasn't heißt has not|I have got a cat.=Ich habe eine Katze.|She has got a dog.=Sie hat einen Hund.|My father has got grey hair.=Mein Vater hat graue Haare.|The dog has got a bone.=Der Hund hat einen Knochen.|Tom has got many friends.=Tom hat viele Freunde.|I've got a headache.=Ich habe Kopfschmerzen.|They've got no time.=Sie haben keine Zeit.|He's got four children.=Er hat vier Kinder.|The pirate has got a parrot.=Der Pirat hat einen Papagei.|Harry has got glasses.=Harry hat eine Brille.|The spider has got eight legs.=Die Spinne hat acht Beine.|My sister has got no homework.=Meine Schwester hat keine Hausaufgaben.|We haven't got a test.=Wir haben keinen Test.|You have got ten fingers.=Du hast zehn Finger."},
+  {id:'en-sheets', name:'Neue Wörter aus der Schule', emoji:'🦜', cards:
+   "glasses=die Brille|parrot=der Papagei|pirate=der Pirat|wooden leg=das Holzbein|homework=die Hausaufgaben|headache=die Kopfschmerzen|bone=der Knochen|beard=der Bart|hair=die Haare|eyes=die Augen|feet=die Füße=Einzahl: foot|legs=die Beine=Einzahl: leg|children=die Kinder=Einzahl: child|mice=die Mäuse=Einzahl: mouse|pencil=der Bleistift|pen=der Stift / der Kuli|school bag=die Schultasche|exercise book=das Heft|page=die Seite|room=das Zimmer|window=das Fenster|bike=das Fahrrad|playground=der Spielplatz|swimming pool=das Schwimmbad|student=der Schüler / die Schülerin|fast=schnell|many=viele|no time=keine Zeit|at work=bei der Arbeit|at school=in der Schule|under the table=unter dem Tisch|over there=da drüben|best friend=der beste Freund / die beste Freundin|years old=Jahre alt"},
+  {id:'en-same', name:'Wörter wie im Deutschen', emoji:'🍕', cards:
+   "skateboard=das Skateboard|bus=der Bus|park=der Park|hamster=der Hamster|computer=der Computer|pizza=die Pizza|clown=der Clown|ring=der Ring|film=der Film|arm=der Arm|T-shirt=das T-Shirt|band=die Band=Musikgruppe|hand=die Hand|burger=der Burger|laptop=der Laptop|comic=der Comic|test=der Test|finger=der Finger"},
+  {id:'en-colours', name:'Farben', emoji:'🎨', cards:
+   "red=rot|blue=blau|green=grün|yellow=gelb|black=schwarz|white=weiß|orange=orange|pink=rosa / pink|purple=lila|brown=braun|grey=grau=in Amerika: gray|gold (Farbe)=golden|silver=silbern|turquoise=türkis|beige=beige|light blue=hellblau|dark green=dunkelgrün|light=hell|dark=dunkel|colour=die Farbe=in Amerika: color|colourful=bunt|rainbow=der Regenbogen|to colour=anmalen / ausmalen|What colour is it?=Welche Farbe hat es?|It is red.=Es ist rot.|My favourite colour is blue.=Meine Lieblingsfarbe ist blau.|The sky is blue.=Der Himmel ist blau.|The grass is green.=Das Gras ist grün.|red + green=braun=Farben mischen: brown|yellow + blue=grün=Farben mischen: green|blue + pink=lila=Farben mischen: purple|black + white=grau=Farben mischen: grey|yellow + red=orange=Farben mischen: orange"}
 ];
 
 // ---------- Speicher ----------
@@ -403,7 +413,7 @@ let S = blank();
 let BUILTIN = null;
 function builtinDecks(){
   return BUILTIN || (BUILTIN = STARTER.map(d => ({id:d.id, name:d.name, emoji:d.emoji, lang:'en-GB', builtin:true, src:'builtin', created:0,
-    cards:d.cards.split('|').map((p,i) => { const [f,b] = p.split('='); return {id:d.id + '-' + i, front:f, back:b, note:''}; })})));
+    cards:d.cards.split('|').map((p,i) => { const [f,b,n] = p.split('='); return {id:d.id + '-' + i, front:f, back:b, note:n || ''}; })})));
 }
 const DECKS = {child:[], family:[]};             // zuletzt aus der Cloud geladene Truhen
 function rebuildDecks(){
@@ -720,7 +730,7 @@ function viewPChild(){
     <button class="btn danger w" data-act="deleteChild" data-id="${cid}">${esc(c.name)} löschen</button></div>`;
 }
 function viewPDecks(){
-  return pTop('Truhen') + `<p class="light" style="margin-top:0">Truhen, die du hier anlegst, erscheinen auf den Handys aller Kinder der Familie. Die 7 Starter-Truhen haben sie schon.</p>
+  return pTop('Truhen') + `<p class="light" style="margin-top:0">Truhen, die du hier anlegst, erscheinen auf den Handys aller Kinder der Familie. Die ${STARTER.length} Starter-Truhen haben sie schon.</p>
   <div class="stack" style="margin-bottom:14px"><button class="btn wood big" data-act="quickAdd">✏️ Vokabeln eintragen</button>
     <div class="row"><button class="btn primary grow" data-act="newDeck">Neue Truhe</button><button class="btn grow" data-act="importDeckNew">Liste importieren</button></div></div>
   <div class="stack">${S.decks.map(d => `<div class="panel deck" data-act="openDeck" data-id="${d.id}"><div class="emo slot">${esc(d.emoji)}</div><div class="grow"><b>${esc(d.name)}</b>

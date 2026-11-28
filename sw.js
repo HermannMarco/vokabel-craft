@@ -1,5 +1,5 @@
 // Bei jedem Update die Versionsnummer hochzählen → Geräte laden die neue Version
-const CACHE = 'lernapp-v6';
+const CACHE = 'lernapp-v8';
 const FILES = ['./', './index.html', './manifest.json', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './pixelify.woff2'];
 // Firebase-SDK (versioniert, unveränderlich) → mitcachen, damit die App auch offline startet
 const SDK = ['app', 'auth', 'firestore'].map(n => `https://www.gstatic.com/firebasejs/10.12.0/firebase-${n}-compat.js`);
