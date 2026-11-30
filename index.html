@@ -25,7 +25,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
-body{background-color:#5a3d22;background-image:var(--t-dirt);background-size:64px 64px;image-rendering:pixelated;color:var(--ink);font:18px/1.35 var(--font);-webkit-font-smoothing:none}
+body{background-color:var(--bg,#5a3d22);background-image:var(--t-dirt);background-size:64px 64px;image-rendering:pixelated;color:var(--ink);font:18px/1.35 var(--font);-webkit-font-smoothing:none}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 img.px{image-rendering:pixelated;display:inline-block;vertical-align:middle}
@@ -44,7 +44,7 @@ h2{font-size:21px;margin:22px 0 10px;color:#fff;text-shadow:2px 2px 0 #000;font-
 /* Inventar-Panel */
 .panel{background:var(--panel);border:3px solid var(--edge);box-shadow:inset 3px 3px 0 var(--hi),inset -3px -3px 0 var(--mid);padding:14px 16px}
 .slot{background:#8b8b8b;border:2px solid;border-color:#373737 #fff #fff #373737}
-.plank{background-color:#a37c4c;background-image:var(--t-plank);background-size:64px 64px;border:3px solid var(--edge);box-shadow:inset 3px 3px 0 rgba(255,255,255,.25),inset -3px -3px 0 rgba(0,0,0,.35);color:#fff;text-shadow:2px 2px 0 #3a2410;padding:16px}
+.plank{background-color:#a37c4c;background-image:var(--t-plank);background-size:64px 64px;border:3px solid var(--edge);box-shadow:inset 3px 3px 0 rgba(255,255,255,.25),inset -3px -3px 0 rgba(0,0,0,.35);color:#fff;text-shadow:2px 2px 0 var(--plank-sh,#3a2410);padding:16px}
 /* Knöpfe */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;min-height:52px;background-color:#7d7d7d;background-image:var(--t-stone);background-size:48px 48px;border:3px solid var(--edge);box-shadow:inset 3px 3px 0 rgba(255,255,255,.5),inset -3px -3px 0 rgba(0,0,0,.45);color:#fff;text-shadow:2px 2px 0 #333;font-size:19px;font-weight:600;text-align:center}
 .btn:active{box-shadow:inset -3px -3px 0 rgba(255,255,255,.4),inset 3px 3px 0 rgba(0,0,0,.5);transform:translateY(1px)}
@@ -128,6 +128,10 @@ select.inp{padding:10px}
 .forpick{display:flex;flex-wrap:wrap;gap:6px}
 .forpick button{flex:1 1 auto;padding:8px 10px;min-height:44px;font-size:16px;font-weight:600;background:#8b8b8b;color:#fff;text-shadow:1px 1px 0 #333;border:3px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.4)}
 .forpick button.on{background:var(--green);box-shadow:inset -2px -2px 0 rgba(255,255,255,.35),inset 2px 2px 0 rgba(0,0,0,.45)}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.themes button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;font-size:15px;font-weight:600;background:#8b8b8b;color:#fff;text-shadow:1px 1px 0 #333;border:3px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.4)}
+.themes button .e{font-size:30px;line-height:1.1}
+.themes button.on{background:var(--green);box-shadow:inset -2px -2px 0 rgba(255,255,255,.35),inset 2px 2px 0 rgba(0,0,0,.45)}
 .seg button.on{background:var(--green);box-shadow:inset -2px -2px 0 rgba(255,255,255,.35),inset 2px 2px 0 rgba(0,0,0,.45)}
 .emogrid{display:flex;flex-wrap:wrap;gap:4px}
 .emogrid button{width:48px;height:48px;font-size:26px;background:#8b8b8b;border:2px solid;border-color:#373737 #fff #fff #373737}
@@ -217,7 +221,7 @@ body.night #veil{opacity:1}
 <div id="veil"></div>
 <script>
 'use strict';
-const APP_VERSION = '3.3.1';
+const APP_VERSION = '3.4.0';
 const CACHE_KEY = 'lernapp-v3';                  // lokaler Zwischenspeicher des Kinderhandys (Cloud = Wahrheit)
 const LEGACY_KEY = 'lernapp-v1';                 // Spielstand aus v2 – wird nur bei der Aktivierung angeboten
 // Firebase-Projekt „vokabel-craft“ – Werte aus der Firebase-Console (Projekteinstellungen → Web-App)
@@ -233,7 +237,7 @@ const ADMIN_UID = 'IHDUCdIUAYgAGkUCByhWa5KcsWk2';                            // 
 const DAY = 86400000;
 const BOM = String.fromCharCode(0xFEFF);
 const INTERVAL = [0, 0, 1, 3, 7, 21];             // Tage bis zur nächsten Abfrage je Stufe (Index = Stufe)
-const BOX_NAMES = ['Erde', 'Stein', 'Eisen', 'Gold', 'Smaragd', 'Diamant'];
+let BOX_NAMES = ['Erde', 'Stein', 'Eisen', 'Gold', 'Smaragd', 'Diamant'];   // je Welt anders (applyTheme)
 const LANGS = [
   {code:'en-GB', name:'Englisch'}, {code:'fr-FR', name:'Französisch'}, {code:'es-ES', name:'Spanisch'},
   {code:'it-IT', name:'Italienisch'}, {code:'de-DE', name:'Deutsch'}, {code:'', name:'Keine Sprache (Karteikarten)'}
@@ -261,7 +265,7 @@ function oreFn(c1, c2, seed){
 }
 const PICKAXE = ['....cccccc......','...cddddddc.....','..c.....dddc....','.........hddc...','........h..dc...','.......h....dc..','......h......c..','.....h..........','....h...........','...h............','..h.............','.h..............'];
 const T = {};
-function buildTextures(){
+function craftTextures(){
   T.dirt = tex((x,y,r) => pick(DIRT, r), 7);
   T.grasstop = tex((x,y,r) => { const edge = 4 + ((x*7 + 3) % 3); return y < edge ? pick(GRASS, r) : pick(DIRT, r); }, 11);
   T.grass = T.grasstop;
@@ -284,10 +288,7 @@ function buildTextures(){
   ];
   T.pick = tex((x,y) => { const row = PICKAXE[y - 2]; if (!row) return null; const ch = row[x];
     return ch === 'c' ? '#2a4e4e' : ch === 'd' ? '#4de0e0' : ch === 'h' ? '#7a5230' : null; }, 1);
-  const root = document.documentElement.style;
-  ['dirt','grasstop','stone','plank'].forEach(k => root.setProperty('--t-' + k, `url("${T[k]}")`));
 }
-buildTextures();
 
 // ---------- Pixel-Figuren (eigene Entwürfe, je 2 Bilder für die Lauf-Animation) ----------
 function sheet(frames, pal){
@@ -304,19 +305,146 @@ const ZOMBIE_BODY = ['.....hhhhhh.....', '.....gggggg.....', '.....gkggkg.....',
 const BAT_UP = [E, E, E, '.b............b.', '.bb..........bb.', '.bbb..bbbb..bbb.', '..bbbbbrbrbbbb..', '....bbbbbbbb....', '......bbbb......', E, E, E, E, E, E, E];
 const BAT_DOWN = [E, E, E, E, E, '......bbbb......', '....bbbrbrbb....', '..bbbbbbbbbbbb..', '.bbb..bbbb..bbb.', '.bb..........bb.', '.b............b.', E, E, E, E, E];
 const EGG = [E, E, E, E, '.......ee.......', '......eeee......', '.....eeeeee.....', '.....eeeeee.....', '.....eeeeef.....', '......eeff......', E, E, E, E, E, E];
-const MOBS = {
+const craftMobs = () => ({
   chicken: {src: sheet([CHICKEN_BODY.concat(['......y..y......', '......y..y......', '.....yy.yy......']), CHICKEN_BODY.concat(['.......y.y......', '......y...y.....', '.....yy...yy....'])],
-             {w:'#f4f4f4', g:'#c9c9c9', r:'#d23a2a', y:'#f0b21b', k:'#111'}), dur:6, w:40, sound:'Gack!', xp:1},
+             {w:'#f4f4f4', g:'#c9c9c9', r:'#d23a2a', y:'#f0b21b', k:'#111'}), dur:6, w:40, sound:'Gack!', xp:1, label:'Huhn', drop:['egg', .6]},
   pig:     {src: sheet([PIG_BODY.concat(['..pp......pp....', '..pp......pp....', '..dd......dd....']), PIG_BODY.concat(['....pp..pp......', '....pp..pp......', '....dd..dd......'])],
-             {p:'#f0a3b0', d:'#d4808f', k:'#222', s:'#e0798b'}), dur:8, sound:'Oink!', xp:1},
+             {p:'#f0a3b0', d:'#d4808f', k:'#222', s:'#e0798b'}), dur:8, sound:'Oink!', xp:1, label:'Schwein'},
   sheep:   {src: sheet([SHEEP_BODY.concat(['...ll.....ll....', '...ll.....ll....', '...ll.....ll....']), SHEEP_BODY.concat(['....ll...ll.....', '....ll...ll.....', '....ll...ll.....'])],
-             {w:'#ececec', f:'#c9b59a', k:'#222', l:'#4a4a4a'}), dur:9, sound:'Mäh!', xp:1},
+             {w:'#ececec', f:'#c9b59a', k:'#222', l:'#4a4a4a'}), dur:9, sound:'Mäh!', xp:1, label:'Schaf'},
   zombie:  {src: sheet([ZOMBIE_BODY.concat(['.....pp..pp.....', '.....pp..pp.....', '.....kk..kk.....']), ZOMBIE_BODY.concat(['......pppp......', '......pppp......', '......kkkk......'])],
-             {h:'#2e3b22', g:'#6f9a5a', G:'#3e5a32', k:'#111', s:'#8a6a44', S:'#5e4529', p:'#3d3d4a'}), dur:11, sound:'Zombie verjagt!', xp:5},
-  bat:     {src: sheet([BAT_UP, BAT_DOWN], {b:'#3a2c22', r:'#ff4040'}), dur:5, fly:true, sound:'Fledermaus gefangen!', xp:3},
-  egg:     {src: sheet([EGG], {e:'#f5ecd2', f:'#d9c9a0'}), still:true, life:10, sound:'Ei gesammelt!', xp:2},
-  chest:   {src: T.chest, still:true, life:12, sound:'Schatz!', xp:15}
+             {h:'#2e3b22', g:'#6f9a5a', G:'#3e5a32', k:'#111', s:'#8a6a44', S:'#5e4529', p:'#3d3d4a'}), dur:11, night:true, sound:'Zombie verjagt!', xp:5, label:'Zombie'},
+  bat:     {src: sheet([BAT_UP, BAT_DOWN], {b:'#3a2c22', r:'#ff4040'}), dur:5, fly:true, sound:'Fledermaus gefangen!', xp:3, label:'Fledermaus'},
+  egg:     {src: sheet([EGG], {e:'#f5ecd2', f:'#d9c9a0'}), still:true, small:true, life:10, sound:'Ei gesammelt!', xp:2, label:'Ei'},
+  chest:   {src: T.chest, still:true, life:12, sound:'Schatz!', xp:15, label:'Schatztruhe'}
+});
+
+// ---------- Welten (Themes): Klötzchen-Welt, Rennstrecke, Rettungs-Welpen – alles eigene Entwürfe ----------
+const spr = (rows, pal) => sheet([rows], pal);
+const pad = rows => Array(Math.max(0, 16 - rows.length)).fill(E).concat(rows);
+const flip2 = (fn, pal) => sheet([fn(true), fn(false)], pal);
+// Rennstrecke
+const R_CAR = a => pad(['kkkk............', '.kk.....hh......', '.kk....hhhh.....', 'rrrrrrrrrrrrrr..', 'rrwwwwrrrrrrrrrr', 'rkkkkrrrrrrkkkkr', a ? '.kgkk......kgkk.' : '.kkgk......kkgk.', '..kk........kk..']);
+const R_POLICE = a => pad([a ? '......LLqq......' : '......llQQ......', '....wwwwwwww....', '...wwggwwggww...', '..wwwggwwggwww..', 'wwwwwwwwwwwwwwwy', 'wbbbbbbbbbbbbbbw', 'wwkkkkwwwwkkkkww', a ? '..kgkk....kgkk..' : '..kkgk....kkgk..', '...kk......kk...']);
+const R_TRUCK = a => pad(['oooooooooo......', 'oyyyyyyyyo..ccc.', 'oyyyyyyyyo.cggc.', 'oyyyyyyyyo.cgggc', 'oyyyyyyyyo.ccccc', 'oooooooooo.ccccy', 'kkkkkkkkkkkkkkkk', a ? '.kgk.kgk....kgk.' : '.gkg.gkg....gkg.', '.kkk.kkk....kkk.']);
+const R_HELI = a => [a ? 'kkkkkkkkkkkkkkk.' : '.....kkkkk......', '........k.......', '......rrrrrr....', 't....rrrrrgggg..', 'trrrrrrrrrrggggg', 't....rrrrrrrrrr.', '.......rrrrrrr..', '.......k....k...', '.....kkkkkkkkkk.'];
+const R_TIRE = pad(['.....kkkkkk.....', '....kkkkkkkk....', '...kkkhhhhkkk...', '...kkhhsshhkk...', '...kkhhsshhkk...', '...kkkhhhhkkk...', '....kkkkkkkk....', '.....kkkkkk.....', E, E, E, E]);
+const R_CUP = [E, '..oyyyyyyyyyyo..', 'oooyWyyyyyyyyooo', 'o..yWyyyyyyyyo.o', 'o..yWyyyyyyyyo.o', '.o.yyyyyyyyyyoo.', '..ooyyyyyyyyoo..', '....oyyyyyyoo...', '.....oyyyyoo....', '......oyyoo.....', '.......yyo......', '.......yyo......', '.....oyyyyoo....', '....kkkkkkkk....', '....kwwwwwwk....', '....kkkkkkkk....'];
+const R_MEDAL = ['...rr......bb...', '....rr....bb....', '.....rr..bb.....', '......rrbb......', '.......rb.......', '.....dddddd.....', '....dmmmmmmd....', '...dmMMmmmmmd...', '...dmMmmmmmmd...', '...dmmmmmmmmd...', '...dmmmmmmmmd...', '...dmmmmmmmdd...', '....dmmmmmmd....', '.....dddddd.....', E, E];
+const R_BOX = [E, E, E, '.....kkkkkk.....', '.....k....k.....', '.kkkkkkkkkkkkkk.', '.kRRRRRRRRRRRRk.', '.krrrrrrrrrrrrk.', '.krrrrrrrrrrrrk.', '.kkkkkkkkkkkkkk.', '.krrrrrsssrrrrk.', '.krrrrrrsrrrrrk.', '.krrrrrrrrrrrrk.', '.krrrrrrrrrrrrk.', '.kkkkkkkkkkkkkk.', E];
+const flagFn = (x, y) => { if (x >= 1 && x <= 2 && y >= 1) return x === 1 ? '#c9c9c9' : '#7a7a7a';
+  const yy = y - (x > 8 ? 1 : 0); if (x < 3 || x > 14 || yy < 1 || yy > 9) return null;
+  return ((x - 3 >> 1) + (yy - 1 >> 1)) % 2 ? '#111' : '#fafafa'; };
+const gearFn = (x, y) => { const dx = x - 7.5, dy = y - 7.5, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+  if (d < 2.3) return null; if (d < 5.2) return d < 3.3 ? '#5c6570' : '#a9b3be';
+  if (d < 7.4 && Math.cos(a * 8) > .25) return '#8f99a5'; return null; };
+// Rettungs-Welpen
+const W_PUP = a => pad(['.........bbbb...', '........bbbbbb..', '........EbbkbbN.', '.t......EEbbbbbm', '..t.....EEbbbbm.', '..tbbbbbbccccc..', '..bbbbbbbbbbbb..', '..bbbbbbbbbbbb..', '..lbbbbbbbbbbl..',
+  a ? '..bb......bb....' : '....bb..bb......', a ? '..bb......bb....' : '....bb..bb......', a ? '..kk......kk....' : '....kk..kk......']);
+const W_CAT = a => pad(['..........o...o.', '.t........ooooo.', 't.........okoko.', 't.........oopoo.', '.tooooooooooo...', '..ooOooOooOoo...', '..ooooooooooo...',
+  a ? '..oo.....oo.....' : '....oo.oo.......', a ? '..oo.....oo.....' : '....oo.oo.......']);
+const W_FIRE = a => pad([a ? '...........LLqq.' : '...........llQQ.', 'ssssssssss.rrrr.', 'rrrrrrrrrr.rggrr', 'rrrrrrrrrr.rggrr', 'rwwwwwwwwr.rrrrr', 'rrrrrrrrrrrrrrrr', 'rrrrrrrrrrrrrrry', 'wwwwwwwwwwwwwwww', 'rkkkkrrrrrrkkkkr', a ? '.kgkk......kgkk.' : '.kkgk......kkgk.', '..kk........kk..']);
+const W_BONE = pad(['..ww........ww..', '.wwww......wwww.', '..wwwwwwwwwwww..', '..dddddddddddd..', '.wwdd......ddww.', '..dd........dd..', E, E, E, E]);
+const W_GIFT = [E, '....yy....yy....', '.....yy..yy.....', '......yyyy......', '.kkkkkkkkkkkkkk.', '.kbbbbbyybbbbbk.', '.kbbbbbyybbbbbk.', '.kyyyyyyyyyyyyk.', '.kyyyyyyyyyyyyk.', '.kbbbbbyybbbbbk.', '.kbbbbbyybbbbbk.', '.kbbbbbyybbbbbk.', '.kbbbbbyybbbbbk.', '.kbbbbbyybbbbbk.', '.kkkkkkkkkkkkkk.', E];
+const W_HOUSE = [E, '.......kk.......', '......krrk......', '.....krrrrk.....', '....krrrrrrk....', '...krrrrrrrrk...', '..krrrrrrrrrrk..', '.krrrrrrrrrrrrk.', 'kkkkkkkkkkkkkkkk', '.kwwwwwwwwwwwwk.', '.kwwwwkkkkwwwwk.', '.kwwwkddddkwwwk.', '.kwwwkddddkwwwk.', '.kwwwkddddkwwwk.', '.kwwwkddddkwwwk.', '.kkkkkkkkkkkkkk.'];
+const W_PAW = [E, E, '....pp....pp....', '...pppp..pppp...', '...pppp..pppp...', '....pp....pp....', '.pp..........pp.', 'pppp........pppp', 'pppp..pppp..pppp', '.pp..pppppp..pp.', '....pppppppp....', '...pppppppppp...', '...pppppppppp...', '...pppppppppp...', '....pppppppp....', '.....pp..pp.....'];
+const W_HEART = [E, E, '..rrrr....rrrr..', '.rrWWrr..rrrrrr.', 'rrrWrrrrrrrrrrrr', 'rrrrrrrrrrrrrrrr', 'rrrrrrrrrrrrrrrr', '.rrrrrrrrrrrrrr.', '..rrrrrrrrrrrr..', '...rrrrrrrrrr...', '....rrrrrrrr....', '.....rrrrrr.....', '......rrrr......', '.......rr.......', E, E];
+const W_STAR = [E, '.......yy.......', '.......yy.......', '......yyyy......', '......yyyy......', 'yyyyyyyyyyyyyyyy', '.yyyyyyyyyyyyyy.', '...yyyyyyyyyy...', '....yyyyyyyy....', '....yyyyyyyy....', '...yyyyyyyyyy...', '...yyyy..yyyy...', '..yyy......yyy..', '..yy........yy..', E, E];
+const W_SHIELD = [E, '.kkkkkkkkkkkkkk.', '.kbbbbbbbbbbbbk.', '.kbbbbbyybbbbbk.', '.kbbbbbyybbbbbk.', '.kbbyyyyyyyybbk.', '.kbbbyyyyyybbbk.', '.kbbbbyyyybbbbk.', '.kbbbyybbyybbbk.', '.kbbbbbbbbbbbbk.', '..kbbbbbbbbbbk..', '...kbbbbbbbbk...', '....kbbbbbbk....', '.....kbbbbk.....', '......kbbk......', '.......kk.......'];
+const W_CROWN = [E, E, E, 'y......yy......y', 'yy....yyyy....yy', 'yyy..yyyyyy..yyy', 'yyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyy', 'yyrryyybbyyyrryy', 'yyrryyybbyyyrryy', 'yyyyyyyyyyyyyyyy', 'oooooooooooooooo', E, E, E, E];
+const W_FACE = [E, E, '..EE........EE..', '.EEEbbbbbbbbEEE.', '.EEbbbbbbbbbbEE.', '.EEbbkbbbbkbbEE.', '.EEbbkbbbbkbbEE.', '..EbbbbbbbbbbE..', '...bbbmmmmbbb...', '...bbmmNNmmbb...', '...bbmmmmmmbb...', '....bbmmmmbb....', '.....bbbbbb.....', '....cccccccc....', '.......yy.......', E];
+const PAW5 = ['.x.x.', 'x...x', '.xxx.', '.xxx.'];
+const pawAt = (x, y, ox, oy) => { const row = PAW5[y - oy]; return !!row && row[x - ox] === 'x'; };
+
+const THEMES = {
+  craft: {name:'Klötzchen-Welt', emoji:'⛏️', bg:'#5a3d22', plankSh:'#3a2410',
+    css:{'--panel':'#c6c6c6', '--hi':'#ffffff', '--mid':'#8b8b8b', '--b0':'#8b5a2b', '--b1':'#8a8a8a', '--b2':'#d8af93', '--b3':'#f2c037', '--b4':'#17c45c', '--b5':'#4de0e0'},
+    boxes:['Erde', 'Stein', 'Eisen', 'Gold', 'Smaragd', 'Diamant'], top:['Diamant', 'Diamanten'],
+    t:{due:'Fällige abbauen!', neu:'Neue Wörter abbauen!', go:'Lernen', found:'Diamant gefunden!', newTop:n => n === 1 ? 'Ein neuer Diamant!' : n + ' neue Diamanten!', stages:'Erz-Stufen', store:'Erz-Lager',
+      ladder:'Jedes Wort startet als Erde. Weißt du es, steigt es auf: Stein → Eisen → Gold → Smaragd → Diamant. Ein Fehler schickt es zurück zu Stein.',
+      res:['Diamant-Runde!', 'Gold wert!', 'Stark gebaut!', 'Weiter abbauen!'], retry:'Diese baust du nochmal ab', events:'Tiere, Zombies & Schatztruhen beim Lernen',
+      combo:'Tipp die Truhe an!', upTo:'Wörter steigen bis zum Diamanten auf', weak:'Stein/Eisen'},
+    spawn:[['chicken', .27], ['pig', .2], ['sheep', .17], ['zombie', .23], ['bat', .13]],
+    build(){ craftTextures(); return craftMobs(); }},
+  race: {name:'Rennstrecke', emoji:'🏎️', bg:'#353538', plankSh:'#000',
+    css:{'--panel':'#d3d7dd', '--hi':'#ffffff', '--mid':'#8b94a1', '--b0':'#5a5a5a', '--b1':'#cd7f32', '--b2':'#c9ced6', '--b3':'#f2c037', '--b4':'#ff8a1e', '--b5':'#ffffff'},
+    boxes:['Start', 'Bronze', 'Silber', 'Gold', 'Pokal', 'Zielflagge'], top:['Zielflagge', 'Zielflaggen'],
+    t:{due:'Fällige – Vollgas!', neu:'Neue Wörter – Vollgas!', go:'Losfahren', found:'Zielflagge!', newTop:n => n === 1 ? 'Eine neue Zielflagge!' : n + ' neue Zielflaggen!', stages:'Renn-Stufen', store:'Pokal-Regal',
+      ladder:'Jedes Wort steht erst in der Garage. Weißt du es, fährt es weiter: Bronze → Silber → Gold → Pokal → Zielflagge. Ein Fehler schickt es zurück zu Bronze.',
+      res:['Sieger-Runde!', 'Aufs Treppchen!', 'Gute Fahrt!', 'Weiter trainieren!'], retry:'Diese fährst du nochmal', events:'Rennautos, Polizei & Pokale beim Lernen',
+      combo:'Tipp den Pokal an!', upTo:'Wörter fahren bis zur Zielflagge', weak:'Bronze/Silber'},
+    spawn:[['red', .25], ['blue', .2], ['truck', .15], ['police', .25], ['heli', .15]],
+    build(){
+      const ASPH = ['#3a3a3d', '#343437', '#404044', '#2f2f32', '#38383b'];
+      T.dirt = tex((x, y, r) => r() < .05 ? '#58585e' : pick(ASPH, r), 7);
+      T.grasstop = tex((x, y, r) => y === 15 ? '#5a1010' : (x % 16 < 8) ? pick(['#d8312a', '#cc2c25', '#e03a30'], r) : pick(['#f4f4f4', '#e9e9e9', '#ffffff'], r), 11);
+      T.grass = tex(flagFn, 1);
+      T.stone = tex((x, y, r) => pick(y % 4 === 0 ? ['#6f8093', '#74869a'] : ['#5b6b7d', '#607184', '#566576', '#5f6f81'], r), 23);
+      T.plank = tex((x, y, r) => ((x >> 1) + (y >> 1)) % 2 ? pick(['#2a2a2e', '#2d2d31'], r) : pick(['#404046', '#3c3c42'], r), 31);
+      T.gold = spr(R_CUP, {y:'#f2c037', W:'#fff3a6', o:'#c2901c', k:'#3a2a10', w:'#e8e0c8'});
+      T.chest = spr(R_BOX, {k:'#1a1a1a', R:'#ff6b5e', r:'#d8312a', s:'#c6c6c6'});
+      T.book = tex(gearFn, 1);
+      const medal = (m, M, d) => spr(R_MEDAL, {r:'#d8312a', b:'#2f6fd0', m, M, d});
+      T.ores = [spr(R_TIRE, {k:'#1d1d1d', h:'#8a8a8a', s:'#cfcfcf'}), medal('#cd7f32', '#f0b07a', '#7a4a1c'), medal('#c9ced6', '#ffffff', '#7d838c'),
+        medal('#f2c037', '#fff3a6', '#a8801c'), T.gold, tex(flagFn, 2)];
+      T.pick = spr(R_CAR(true), {k:'#1a1a1a', r:'#e2231a', w:'#ffffff', h:'#ffd21f', g:'#9a9a9a'});
+      const car = (r, h) => ({k:'#1a1a1a', r, w:'#ffffff', h, g:'#9a9a9a'});
+      return {
+        red:    {src: flip2(R_CAR, car('#e2231a', '#ffd21f')), dur:3.5, sound:'Brumm!', xp:1, label:'rotes Rennauto', drop:['tire', .5]},
+        blue:   {src: flip2(R_CAR, car('#2f6fd0', '#ffffff')), dur:3, sound:'Wrooom!', xp:1, label:'blaues Rennauto'},
+        truck:  {src: flip2(R_TRUCK, {o:'#c45a12', y:'#f08a24', c:'#2f6fd0', g:'#bfe6ff', k:'#1a1a1a'}), dur:9, sound:'Tuut tuut!', xp:1, label:'Laster'},
+        police: {src: flip2(R_POLICE, {L:'#3f8cff', l:'#16356b', Q:'#ff3a3a', q:'#6b1616', w:'#e9edf2', g:'#9fd0ff', b:'#1f5fbf', k:'#1a1a1a', y:'#ffe066'}), dur:5, night:true, sound:'Polizei-Einsatz!', xp:5, label:'Polizeiauto'},
+        heli:   {src: flip2(R_HELI, {k:'#222', r:'#2f6fd0', g:'#bfe6ff', t:'#1f4f9f'}), dur:5, fly:true, sound:'Hubschrauber!', xp:3, label:'Hubschrauber'},
+        tire:   {src: spr(R_TIRE, {k:'#1d1d1d', h:'#8a8a8a', s:'#cfcfcf'}), still:true, small:true, life:10, sound:'Reifen eingesammelt!', xp:2, label:'Reifen'},
+        chest:  {src: T.gold, still:true, life:12, sound:'Pokal!', xp:15, label:'Pokal'}
+      };
+    }},
+  pups: {name:'Rettungs-Welpen', emoji:'🐶', bg:'#58a6e4', plankSh:'#4a120c',
+    css:{'--panel':'#f3e9d2', '--hi':'#fffaf0', '--mid':'#cdb991', '--b0':'#9a9a9a', '--b1':'#e8dcc0', '--b2':'#e0443a', '--b3':'#f7d23a', '--b4':'#2f6fd0', '--b5':'#ff9d00'},
+    boxes:['Pfote', 'Knochen', 'Herz', 'Stern', 'Abzeichen', 'Krone'], top:['Krone', 'Kronen'],
+    t:{due:'Fällige – auf zur Rettung!', neu:'Neue Wörter – auf zur Rettung!', go:'Los', found:'Krone verdient!', newTop:n => n === 1 ? 'Eine neue Krone!' : n + ' neue Kronen!', stages:'Welpen-Stufen', store:'Abzeichen-Sammlung',
+      ladder:'Jedes Wort startet als kleine Pfote. Weißt du es, steigt es auf: Knochen → Herz → Stern → Abzeichen → Krone. Ein Fehler schickt es zurück zum Knochen.',
+      res:['Super-Rettung!', 'Toll gemacht!', 'Gut geschnüffelt!', 'Weiter üben!'], retry:'Diese übst du nochmal', events:'Welpen, Feuerwehr & Geschenke beim Lernen',
+      combo:'Tipp das Geschenk an!', upTo:'Wörter steigen bis zur Krone auf', weak:'Knochen/Herz'},
+    spawn:[['pup', .27], ['gold', .2], ['cat', .18], ['fire', .22], ['heli', .13]],
+    build(){
+      const SKY = ['#5aa8e6', '#56a3e1', '#5eadea', '#58a6e4'];
+      T.dirt = tex((x, y, r) => (pawAt(x, y, 2, 2) || pawAt(x, y, 10, 10)) ? '#86c4f2' : pick(SKY, r), 7);
+      T.grasstop = tex((x, y, r) => { const edge = 4 + ((x*7 + 3) % 3); return y < edge ? pick(['#6cc23a', '#62b832', '#78cc44'], r) : pick(['#a8743f', '#9c6a38', '#b07c46'], r); }, 11);
+      T.grass = spr(W_PAW, {p:'#d98a3a'});
+      T.stone = tex((x, y, r) => pick(['#2a5a9e', '#2f62a8', '#285494', '#3268ae'], r), 23);
+      T.plank = tex((x, y, r) => { const band = Math.floor(y/4), seam = (band % 2 ? 4 : 12);
+        if (y % 4 === 3) return '#8a2a20'; if (x === seam) return '#a3352a'; return pick(['#c94236', '#d24a3c', '#bd3a2f', '#cc4538'], r); }, 31);
+      T.gold = spr(W_STAR, {y:'#f7d23a'});
+      T.chest = spr(W_HOUSE, {k:'#2a1a10', r:'#d8312a', w:'#f2d9a0', d:'#4a2a14'});
+      T.book = spr(W_BONE, {w:'#fff6e0', d:'#d9c9a0'});
+      T.ores = [spr(W_PAW, {p:'#8f8f8f'}), T.book, spr(W_HEART, {r:'#e0443a', W:'#ffb3ad'}),
+        T.gold, spr(W_SHIELD, {k:'#14284a', b:'#2f6fd0', y:'#f7d23a'}), spr(W_CROWN, {y:'#ffbf1f', o:'#c2861c', r:'#e0443a', b:'#3f8cff'})];
+      T.pick = spr(W_FACE, {E:'#6b3d1e', b:'#c98a4b', k:'#111', m:'#f2d9b0', N:'#222', c:'#d8312a', y:'#f7d23a'});
+      const pup = (b, E2) => ({b, E:E2, k:'#111', N:'#222', m:'#f2d9b0', t:b, c:'#d8312a', l:b});
+      return {
+        pup:  {src: flip2(W_PUP, pup('#c98a4b', '#6b3d1e')), dur:6, sound:'Wuff!', xp:1, label:'Welpe', drop:['bone', .6]},
+        gold: {src: flip2(W_PUP, {...pup('#f2c46a', '#c98a3a'), c:'#2f6fd0'}), dur:5, sound:'Wuff wuff!', xp:1, label:'goldener Welpe'},
+        cat:  {src: flip2(W_CAT, {o:'#f08a24', O:'#c4620e', k:'#111', p:'#ff8fa3', g:'#7cff7c', t:'#f08a24'}), dur:7, sound:'Kätzchen gerettet!', xp:1, label:'Kätzchen'},
+        fire: {src: flip2(W_FIRE, {L:'#3f8cff', l:'#16356b', Q:'#ff3a3a', q:'#6b1616', s:'#d0d0d0', r:'#d8312a', g:'#bfe6ff', w:'#f2f2f2', k:'#1a1a1a', y:'#ffe066'}), dur:9, sound:'Feuerwehr-Einsatz!', xp:5, label:'Feuerwehrauto'},
+        heli: {src: flip2(R_HELI, {k:'#222', r:'#ff7a1a', g:'#bfe6ff', t:'#c45a12'}), dur:5, fly:true, sound:'Rettungs-Hubschrauber!', xp:3, label:'Hubschrauber'},
+        bone: {src: spr(W_BONE, {w:'#fff6e0', d:'#d9c9a0'}), still:true, small:true, life:10, sound:'Knochen gefunden!', xp:2, label:'Knochen'},
+        chest:{src: spr(W_GIFT, {k:'#14284a', b:'#2f6fd0', y:'#f7d23a'}), still:true, life:12, sound:'Leckerli-Geschenk!', xp:15, label:'Geschenk'}
+      };
+    }}
 };
+let TH = THEMES.craft, MOBS = {};
+const themeOf = id => THEMES[id] ? id : 'craft';
+function applyTheme(id){
+  id = themeOf(id); TH = THEMES[id]; TH.id = id;
+  MOBS = TH.build(); BOX_NAMES = TH.boxes;
+  const root = document.documentElement.style;
+  ['dirt', 'grasstop', 'stone', 'plank'].forEach(k => root.setProperty('--t-' + k, `url("${T[k]}")`));
+  Object.entries(TH.css).forEach(([k, v]) => root.setProperty(k, v));
+  root.setProperty('--bg', TH.bg); root.setProperty('--plank-sh', TH.plankSh);
+  try { localStorage.setItem('lernapp-theme', id); } catch(e) {}
+}
+applyTheme((() => { try { return localStorage.getItem('lernapp-theme'); } catch(e) { return ''; } })());
 
 // ---------- 8-Bit-Töne ----------
 let AC = null;
@@ -343,13 +471,13 @@ function scheduleEvent(ms){ clearTimeout(evTimer); evTimer = setTimeout(() => { 
 function stopEvents(){ clearTimeout(evTimer); evTimer = null; $('#lane').innerHTML = ''; $('#lane').classList.remove('on'); document.body.classList.remove('night'); }
 function randomEvent(){
   if ($('#lane .mob:not(.egg)')) return;                 // immer nur ein Besucher gleichzeitig
-  const r = Math.random();
-  spawn(r < .27 ? 'chicken' : r < .47 ? 'pig' : r < .64 ? 'sheep' : r < .87 ? 'zombie' : 'bat');
+  let r = Math.random(); const w = TH.spawn.find(([, p]) => (r -= p) < 0) || TH.spawn[0];
+  spawn(w[0]);
 }
 function spawn(kind, x){
   const lane = $('#lane'), m = MOBS[kind]; if (!lane || !m) return;
   const el = document.createElement('div'), W = window.innerWidth;
-  el.className = 'mob ' + kind + (m.fly ? ' fly' : '') + (m.still ? ' still' : '');
+  el.className = 'mob ' + kind + (m.fly ? ' fly' : '') + (m.still ? ' still' : '') + (m.small ? ' egg' : '');
   el.dataset.act = 'mobTap'; el.dataset.kind = kind;
   el.innerHTML = `<i style="background-image:url('${m.src}')"></i>`;
   if (m.still){
@@ -361,11 +489,11 @@ function spawn(kind, x){
   el.style.setProperty('--dur', m.dur + 's');
   if (!ltr) el.classList.add('flip');
   lane.appendChild(el);
-  if (kind === 'zombie' && Math.random() < .5){ document.body.classList.add('night'); setTimeout(() => document.body.classList.remove('night'), m.dur * 1000); }
-  if (kind === 'chicken' && Math.random() < .6) setTimeout(() => {           // Huhn legt unterwegs ein Ei
+  if (m.night && Math.random() < .5){ document.body.classList.add('night'); setTimeout(() => document.body.classList.remove('night'), m.dur * 1000); }
+  if (m.drop && Math.random() < m.drop[1]) setTimeout(() => {           // z. B. Huhn legt unterwegs ein Ei
     if (!el.isConnected) return;
     const hx = el.getBoundingClientRect().left + 12;
-    if (hx > 4 && hx < W - 30) spawn('egg', hx);
+    if (hx > 4 && hx < W - 30) spawn(m.drop[0], hx);
   }, (1.5 + Math.random() * 3) * 1000);
   setTimeout(() => el.remove(), m.dur * 1000 + 100);
   return el;
@@ -373,8 +501,8 @@ function spawn(kind, x){
 function popAt(x, y, text){ const s = document.createElement('div'); s.className = 'pop-at'; s.style.left = x + 'px'; s.style.top = y + 'px'; s.textContent = text; document.body.appendChild(s); setTimeout(() => s.remove(), 2900); }
 function mobTap(el){
   const kind = el.dataset.kind, m = MOBS[kind], b = el.getBoundingClientRect();
-  el.remove();
-  if (kind === 'zombie') document.body.classList.remove('night');
+  el.remove(); if (!m) return;
+  if (m.night) document.body.classList.remove('night');
   addXP(m.xp); beep(kind === 'chest' ? 'chest' : 'pop');
   popAt(b.left + b.width / 2, b.top - 10, `${m.sound} +${m.xp} XP`);
   if (sess){ sess.found[kind] = (sess.found[kind] || 0) + 1; const x = $('.sess-top .lvl'); if (x) x.textContent = '+' + sess.xp + ' XP'; }
@@ -464,7 +592,7 @@ function deckCounts(deck, pid = S.active){
 }
 function boxBar(boxes, total){
   if (!total) return '';
-  return `<div class="boxbar" role="img" aria-label="Verteilung auf die Erz-Stufen">${boxes.map((n,i) => n ? `<span title="${BOX_NAMES[i]}: ${n}" style="width:${n/total*100}%;background:var(--b${i})"></span>` : '').join('')}</div>`;
+  return `<div class="boxbar" role="img" aria-label="Verteilung auf die ${TH.t.stages}">${boxes.map((n,i) => n ? `<span title="${BOX_NAMES[i]}: ${n}" style="width:${n/total*100}%;background:var(--b${i})"></span>` : '').join('')}</div>`;
 }
 const boxLegend = () => `<div class="legend">${BOX_NAMES.map((l,i) => `<span>${oreImg(i, 'px')}${i ? l : 'Neu'}</span>`).join('')}</div>`;
 
@@ -573,6 +701,7 @@ function render(){
     app.className = ''; app.innerHTML = (PARENT_VIEWS[view.name] || viewPHome)() + pTabs(); return;
   }
   if (!profile() || (!profile().name && !ready.child)){ app.className = 'full'; app.innerHTML = viewLoading(); return; }
+  if (themeOf(profile().theme) !== TH.id) applyTheme(profile().theme);
   const V = CHILD_VIEWS[view.name] || viewHome;
   const full = view.name === 'session' || view.name === 'result';
   app.className = full ? 'full' : '';
@@ -718,8 +847,8 @@ function viewPChild(){
   const tile = (v, l) => `<div class="panel tile"><div class="v">${v}</div><div class="l">${l}</div></div>`;
   return head + `
   <div class="tiles">${tile('🔥' + streak(cid), 'Tage in Folge')}${tile(li.L, 'Level · ' + (c.xp || 0) + ' XP')}${tile((tot ? Math.round(tok / tot * 100) : 0) + ' %', 'Trefferquote')}</div>
-  <div class="tiles" style="margin-top:8px">${tile(td.n, 'heute geübt')}${tile(due, 'gerade fällig')}${tile(all[5], 'Diamanten')}</div>
-  <h2>Erz-Lager</h2>
+  <div class="tiles" style="margin-top:8px">${tile(td.n, 'heute geübt')}${tile(due, 'gerade fällig')}${tile(all[5], TH.top[1])}</div>
+  <h2>${TH.t.store}</h2>
   <div class="panel"><div class="row" style="flex-wrap:wrap;gap:12px">${all.map((n, i) => `<div class="row" style="gap:6px" title="${BOX_NAMES[i]}">${oreImg(i)}<b>${n}</b></div>`).join('')}</div>
     ${boxBar(all, total)}${boxLegend()}</div>
   <h2>Letzte 14 Tage</h2>
@@ -730,7 +859,7 @@ function viewPChild(){
     : '<div class="empty">Noch keine Wörter, die öfter falsch waren.</div>'}</div>
   <h2>Truhen</h2>
   <div class="panel">${D.decks.map(d => { const k = deckCounts(d, cid); if (k.neu === k.total && d.src === 'builtin') return '';
-      return `<div style="margin-top:8px"><div class="row between small"><b>${esc(d.emoji)} ${esc(d.name)}</b><span class="muted">${k.boxes[5]} / ${k.total} Diamanten</span></div>${boxBar(k.boxes, k.total)}</div>`; }).join('')
+      return `<div style="margin-top:8px"><div class="row between small"><b>${esc(d.emoji)} ${esc(d.name)}</b><span class="muted">${k.boxes[5]} / ${k.total} ${TH.top[1]}</span></div>${boxBar(k.boxes, k.total)}</div>`; }).join('')
     || '<div class="muted small">Noch keine Truhe angefangen.</div>'}</div>
   <h2>Handys</h2>
   <div class="panel" style="padding:4px 14px">${D.devices.length ? D.devices.map(v => `<div class="list-row" style="cursor:default"><span class="avatar">📱</span>
@@ -739,6 +868,8 @@ function viewPChild(){
     : '<div class="empty">Noch kein Handy aktiviert.</div>'}</div>
   <h2>Einstellungen für ${esc(c.name)}</h2>
   <div class="panel stack">
+    <div><b>Welt</b><div class="muted small">So sieht die App auf dem Handy von ${esc(c.name)} aus. ${esc(c.name)} kann sie auch selbst unter „Mehr“ ändern.</div>
+      <div style="margin-top:8px"><div class="themes">${Object.entries(THEMES).map(([id, w]) => `<button class="${themeOf((c.settings || {}).theme) === id ? 'on' : ''}" data-act="setChildTheme" data-v="${id}" data-id="${cid}"><span class="e">${w.emoji}</span>${w.name}</button>`).join('')}</div></div></div>
     <div class="row between" style="gap:12px"><div class="grow"><b>🧸 Vorschul-Modus</b><div class="muted small">Für Kinder, die noch nicht lesen: Bild ansehen und Wort anhören, oder das Wort hören und das passende Bild antippen. Kein Tippen, keine eigenen Vokabeln. Braucht Wörter mit einem Emoji als Merkhilfe.</div></div>
       <button class="btn ${(c.cfg || {}).pre ? 'primary' : ''}" data-act="toggleCfg" data-id="${cid}" data-k="pre">${(c.cfg || {}).pre ? 'An' : 'Aus'}</button></div>
     <div><b>Starter-Truhen</b><div class="muted small">Grün = ${esc(c.name)} sieht die Truhe. Ausblenden löscht keinen Lernstand.</div>
@@ -806,7 +937,7 @@ const base = {cards:{}, days:{}, xp:0, settings:'', emoji:'', decks:{child:{}, f
 const clone = o => JSON.parse(JSON.stringify(o || {}));
 const famRef = (fid, db = fb.db) => db.collection('families').doc(fid);
 const childRef = (fid, cid, db = fb.db) => famRef(fid, db).collection('children').doc(cid);
-const SETTING_KEYS = ['auto', 'rate', 'events', 'sound', 'opts'];
+const SETTING_KEYS = ['auto', 'rate', 'events', 'sound', 'opts', 'theme'];
 const settingsOf = p => { const o = {}; SETTING_KEYS.forEach(k => { if (p[k] !== undefined) o[k] = p[k]; }); return o; };
 const deckDoc = d => ({name:d.name, emoji:d.emoji, lang:d.lang || '', created:d.created || 0, ...(d.for && d.for.length ? {for:d.for.slice()} : {}), cards:d.cards.map(c => ({id:c.id, front:c.front, back:c.back, note:c.note || ''}))});
 const mapJSON = list => { const o = {}; list.forEach(d => o[d.id] = JSON.stringify(deckDoc(d))); return o; };
@@ -1088,14 +1219,14 @@ function viewHome(){
     <div class="row between"><div><div style="font-size:15px">Tages-Quest</div><div style="font-size:44px;font-weight:700;line-height:1">${due}</div><div>Wörter fällig</div></div>
       <div style="text-align:right"><div style="font-size:28px;font-weight:700">${today.n}</div><div class="small">heute geübt</div></div></div>
     <div class="small">${neu} neue Wörter warten${today.n ? ` · heute ${Math.round(today.ok / today.n * 100)} % richtig` : ''}</div>
-    <button class="btn primary big" data-act="setup" data-v="all" ${S.decks.length ? '' : 'disabled'}>${img(T.pick)} ${due ? 'Fällige abbauen!' : 'Neue Wörter abbauen!'}</button>
+    <button class="btn primary big" data-act="setup" data-v="all" ${S.decks.length ? '' : 'disabled'}>${img(T.pick)} ${due ? TH.t.due : TH.t.neu}</button>
   </div>
   ${isPre() ? '' : '<button class="btn wood big" data-act="quickAdd" style="margin-top:12px">✏️ Eigene Vokabeln eintragen</button>'}
   <h2>Deine Truhen</h2>
   <div class="stack">${S.decks.length ? S.decks.map(d => { const c = deckCounts(d);
     return `<div class="panel deck" data-act="setup" data-v="${d.id}"><div class="emo slot">${esc(d.emoji)}</div>
       <div class="grow"><div class="row between"><b>${esc(d.name)}</b>${c.due ? `<span class="tag due">${c.due} fällig</span>` : c.total && c.boxes[5] === c.total ? '<span class="tag done">fertig</span>' : c.total && c.neu === c.total ? '<span class="tag new">neu</span>' : ''}</div>
-      <div class="muted small">${c.total} Wörter · ${c.boxes[5]} Diamanten</div>${boxBar(c.boxes, c.total)}</div></div>`; }).join('')
+      <div class="muted small">${c.total} Wörter · ${c.boxes[5]} ${TH.top[1]}</div>${boxBar(c.boxes, c.total)}</div></div>`; }).join('')
     : `<div class="panel empty">Noch keine Truhen. Trag oben deine eigenen Vokabeln ein!</div>`}</div>`;
 }
 
@@ -1127,7 +1258,7 @@ function renderSetup(){
   const title = decks.length === 1 ? `${esc(decks[0].emoji)} ${esc(decks[0].name)}` : 'Alle Truhen';
   openSheet(`<h2 style="margin-top:0">${title}</h2>
     <div class="field"><span>Was lernen?</span>${seg('scope', [['due','Fällige & Neue'],['all','Freies Üben'],['hard','Schwierige']])}
-      <div class="muted small" style="margin-top:6px">${s.scope === 'due' ? `${pool.due.length} fällig · ${pool.neu.length} neu – Wörter steigen bis zum Diamanten auf` : s.scope === 'all' ? 'Alle Wörter gemischt – die Erz-Stufen ändern sich nicht' : `${pool.list.length} Wörter, die noch Stein/Eisen sind oder oft falsch waren`}</div></div>
+      <div class="muted small" style="margin-top:6px">${s.scope === 'due' ? `${pool.due.length} fällig · ${pool.neu.length} neu – ${TH.t.upTo}` : s.scope === 'all' ? 'Alle Wörter gemischt – die ' + TH.t.stages + ' ändern sich nicht' : `${pool.list.length} Wörter, die noch ${TH.t.weak} sind oder oft falsch waren`}</div></div>
 ${isPre() ? `<div class="field"><span>Spielmodus</span>${seg('mode', [['flip','🃏 Bildkarte'],['pic','🖼️ Bilder suchen']])}
       <div class="muted small" style="margin-top:6px">${s.mode === 'pic' ? 'Das Wort wird vorgelesen – tipp auf das passende Bild.' : 'Bild ansehen, Wort anhören und nachsprechen.'}</div></div>
     <div class="field"><span>Anzahl</span>${seg('size', [[5,'5'],[10,'10']])}</div>`
@@ -1236,14 +1367,14 @@ function next(){
   if (it.retry === 0){
     const r = sess.o.graded ? updateLeitner(it.card.id, ok) : null;
     if (ok){ sess.ok++; let g = sess.o.graded ? 10 : 5;
-      if (r && r.after === 5 && r.before < 5){ g += 25; sess.diamonds++; toast('Diamant gefunden! „' + it.card.front + '“ sitzt!', 'gold'); }
+      if (r && r.after === 5 && r.before < 5){ g += 25; sess.diamonds++; toast(TH.t.found + ' „' + it.card.front + '“ sitzt!', 'gold'); }
       addXP(g); xpPop('+' + g + ' XP'); }
     else { sess.bad++; sess.wrong.push(it); addXP(1); }
   } else if (ok){ addXP(3); xpPop('+3 XP'); if (sess.o.graded){ const st = prog()[it.card.id]; if (st) st.due = startOfDay() + DAY; } }
   logStat(ok);
   sess.combo = ok ? sess.combo + 1 : 0;
   if (sess.combo && sess.combo % 5 === 0 && eventsOn()){                  // Combo-Belohnung: Schatztruhe
-    setTimeout(() => { if (view.name === 'session'){ spawn('chest'); beep('chest'); popAt(window.innerWidth / 2, 60, sess.combo + 'er-Combo! Tipp die Truhe an!'); } }, 300); }
+    setTimeout(() => { if (view.name === 'session'){ spawn('chest'); beep('chest'); popAt(window.innerWidth / 2, 60, sess.combo + 'er-Combo! ' + TH.t.combo); } }, 300); }
   if (!ok && it.retry < 2) sess.queue.splice(Math.min(sess.i + 4, sess.queue.length), 0, {...it, retry: it.retry + 1});
   save();
   sess.i++; sess.token++;
@@ -1253,15 +1384,15 @@ function next(){
 function viewResult(){
   const n = sess.ok + sess.bad, pct = n ? Math.round(sess.ok / n * 100) : 0;
   const icon = pct >= 90 ? T.ores[5] : pct >= 70 ? T.ores[3] : pct >= 50 ? T.ores[2] : T.ores[1];
-  const msg = pct >= 90 ? 'Diamant-Runde!' : pct >= 70 ? 'Gold wert!' : pct >= 50 ? 'Stark gebaut!' : 'Weiter abbauen!';
+  const msg = TH.t.res[pct >= 90 ? 0 : pct >= 70 ? 1 : pct >= 50 ? 2 : 3];
   if (pct >= 80 && !sess.celebrated){ sess.celebrated = true; setTimeout(blocksFall, 150); }
   return `${img(icon, 'px result-ico')}<h1 style="text-align:center">${msg}</h1>
     <div class="tiles"><div class="panel tile"><div class="v" style="color:#1d6b14">${sess.ok}</div><div class="l">gewusst</div></div>
       <div class="panel tile"><div class="v" style="color:var(--red)">${sess.bad}</div><div class="l">nicht gewusst</div></div>
       <div class="panel tile"><div class="v" style="color:#2f7d10">+${sess.xp}</div><div class="l">XP</div></div></div>
-    ${sess.diamonds ? `<div class="panel row" style="margin-top:10px">${oreImg(5)}<b>${sess.diamonds === 1 ? 'Ein neuer Diamant!' : sess.diamonds + ' neue Diamanten!'}</b></div>` : ''}
-    ${Object.keys(sess.found).length ? `<div class="panel" style="margin-top:10px"><b>Unterwegs erwischt:</b> ${Object.entries(sess.found).map(([k, n]) => `${n}× ${{chicken:'Huhn', pig:'Schwein', sheep:'Schaf', zombie:'Zombie', bat:'Fledermaus', egg:'Ei', chest:'Schatztruhe'}[k]}`).join(', ')}</div>` : ''}
-    ${sess.wrong.length ? `<h2>Diese baust du nochmal ab</h2><div class="panel" style="padding:4px 14px">${sess.wrong.map(it => `<div class="list-row" style="cursor:default">${isPre() && picOf(it.card) ? `<span style="font-size:34px">${esc(picOf(it.card))}</span>` : ''}<div class="grow"><div class="f">${esc(it.card.front)}</div><div class="b">${esc(it.card.back)}</div></div></div>`).join('')}</div>` : ''}
+    ${sess.diamonds ? `<div class="panel row" style="margin-top:10px">${oreImg(5)}<b>${TH.t.newTop(sess.diamonds)}</b></div>` : ''}
+    ${Object.keys(sess.found).length ? `<div class="panel" style="margin-top:10px"><b>Unterwegs erwischt:</b> ${Object.entries(sess.found).map(([k, n]) => `${n}× ${esc((MOBS[k] || {}).label || k)}`).join(', ')}</div>` : ''}
+    ${sess.wrong.length ? `<h2>${TH.t.retry}</h2><div class="panel" style="padding:4px 14px">${sess.wrong.map(it => `<div class="list-row" style="cursor:default">${isPre() && picOf(it.card) ? `<span style="font-size:34px">${esc(picOf(it.card))}</span>` : ''}<div class="grow"><div class="f">${esc(it.card.front)}</div><div class="b">${esc(it.card.back)}</div></div></div>`).join('')}</div>` : ''}
     <div class="stack" style="margin-top:16px">${sess.wrong.length ? '<button class="btn big" data-act="retryWrong">Fehler nochmal üben</button>' : ''}
     <button class="btn primary big" data-act="go" data-v="home">Fertig</button></div>`;
 }
@@ -1287,7 +1418,7 @@ function viewDeck(){
   return `<div class="top"><button class="btn" data-act="go" data-v="decks">‹ Truhen</button><span class="grow"></span>
     <button class="icon-btn" data-act="deckMenu" data-id="${d.id}" aria-label="Truhen-Optionen">⋯</button></div>
   <h1>${esc(d.emoji)} ${esc(d.name)}</h1>
-  <div class="panel"><div class="muted small">${c.total} Wörter · ${c.neu} neu · ${c.due} fällig · ${c.boxes[5]} Diamanten</div>${boxBar(c.boxes, c.total)}${c.total ? boxLegend() : ''}</div>
+  <div class="panel"><div class="muted small">${c.total} Wörter · ${c.neu} neu · ${c.due} fällig · ${c.boxes[5]} ${TH.top[1]}</div>${boxBar(c.boxes, c.total)}${c.total ? boxLegend() : ''}</div>
   <div class="row" style="margin:12px 0"><button class="btn primary grow" data-act="setup" data-v="${d.id}" ${c.total ? '' : 'disabled'}>${img(T.pick)} Lernen</button>${writable(d) ? `<button class="btn wood grow" data-act="quickAdd" data-id="${d.id}">✏️ Wort dazu</button>` : ''}</div>
   ${writable(d) ? '' : `<p class="light small" style="margin-top:0">${d.src === 'family' ? 'Diese Truhe kommt von deinen Eltern.' : 'Starter-Truhe'} – die Wörter kannst du hier nicht ändern.</p>`}
   ${d.cards.length > 12 ? `<input class="inp" id="search" placeholder="Suchen…" value="${esc(view.q || '')}" style="margin-bottom:10px">` : ''}
@@ -1396,25 +1527,27 @@ function viewStats(){
   <div class="tiles"><div class="panel tile"><div class="v">🔥${streak()}</div><div class="l">Tage in Folge</div></div>
     <div class="panel tile"><div class="v">${li.L}</div><div class="l">Level · ${profile().xp || 0} XP</div></div>
     <div class="panel tile"><div class="v">${tot ? Math.round(tok / tot * 100) : 0} %</div><div class="l">Trefferquote</div></div></div>
-  <h2>Dein Erz-Lager</h2>
+  <h2>${TH.t.store}</h2>
   <div class="panel"><div class="row" style="flex-wrap:wrap;gap:12px">${all.map((n, i) => `<div class="row" style="gap:6px" title="${BOX_NAMES[i]}">${oreImg(i)}<b>${n}</b></div>`).join('')}</div>
     ${boxBar(all, total)}${boxLegend()}
-    <div class="muted small" style="margin-top:8px">Jedes Wort startet als Erde. Weißt du es, steigt es auf: Stein → Eisen → Gold → Smaragd → Diamant. Ein Fehler schickt es zurück zu Stein.</div></div>
+    <div class="muted small" style="margin-top:8px">${TH.t.ladder}</div></div>
   <h2>Geübte Wörter – letzte 14 Tage</h2>
   <div class="panel">${chartHTML(days)}</div>
   <h2>Truhen</h2>
-  <div class="panel">${S.decks.map(d => { const c = deckCounts(d); return `<div style="margin-top:8px"><div class="row between small"><b>${esc(d.emoji)} ${esc(d.name)}</b><span class="muted">${c.boxes[5]} / ${c.total} Diamanten</span></div>${boxBar(c.boxes, c.total)}</div>`; }).join('')}</div>`;
+  <div class="panel">${S.decks.map(d => { const c = deckCounts(d); return `<div style="margin-top:8px"><div class="row between small"><b>${esc(d.emoji)} ${esc(d.name)}</b><span class="muted">${c.boxes[5]} / ${c.total} ${TH.top[1]}</span></div>${boxBar(c.boxes, c.total)}</div>`; }).join('')}</div>`;
 }
 
 // ---------- Views: Mehr ----------
 function viewSettings(){
   const p = profile();
   return topBar('Mehr') + `
+  <h2>Deine Welt</h2>
+  <div class="panel"><div class="themes">${Object.entries(THEMES).map(([id, w]) => `<button class="${themeOf(p.theme) === id ? 'on' : ''}" data-act="setTheme" data-v="${id}"><span class="e">${w.emoji}</span>${w.name}</button>`).join('')}</div></div>
   <h2>Einstellungen</h2>
   <div class="panel" style="padding:4px 16px">
     <div class="toggle"><div><b>Wörter vorlesen</b><div class="muted small">${canSpeak ? 'Englisch wird automatisch gesprochen' : 'Auf diesem Gerät nicht verfügbar'}</div></div><button class="switch ${p.auto !== false ? 'on' : ''}" data-act="toggleAuto" aria-label="Automatisch vorlesen"></button></div>
     <div class="toggle"><b>Sprechtempo</b><div class="seg" style="width:200px">${[[0.7,'langsam'],[0.9,'normal']].map(([v, l]) => `<button class="${(p.rate || 0.9) === v ? 'on' : ''}" data-act="setRate" data-v="${v}">${l}</button>`).join('')}</div></div>
-    <div class="toggle"><div><b>Zufalls-Ereignisse</b><div class="muted small">Tiere, Zombies & Schatztruhen beim Lernen</div></div><button class="switch ${p.events !== false ? 'on' : ''}" data-act="toggleOpt" data-k="events" aria-label="Zufalls-Ereignisse"></button></div>
+    <div class="toggle"><div><b>Zufalls-Ereignisse</b><div class="muted small">${TH.t.events}</div></div><button class="switch ${p.events !== false ? 'on' : ''}" data-act="toggleOpt" data-k="events" aria-label="Zufalls-Ereignisse"></button></div>
     <div class="toggle"><div><b>Geräusche</b><div class="muted small">8-Bit-Töne bei richtig/falsch</div></div><button class="switch ${p.sound !== false ? 'on' : ''}" data-act="toggleOpt" data-k="sound" aria-label="Geräusche"></button></div>
     <div class="toggle"><b>Bild ändern</b><button class="btn" data-act="editProfile">${esc(p.emoji)}</button></div>
   </div>
@@ -1663,6 +1796,10 @@ const ACT = {
   toggleAuto: () => { const p = profile(); p.auto = p.auto === false; save(); render(); },
   toggleOpt: el => { const p = profile(), k = el.dataset.k; p[k] = p[k] === false; save(); render(); if (k === 'sound' && p.sound) beep('ok'); },
   mobTap,
+  setTheme: el => { const p = profile(); p.theme = themeOf(el.dataset.v); applyTheme(p.theme); save(); render(); beep('pop'); },
+  setChildTheme: el => { const c = P.children.find(x => x.id === el.dataset.id); if (!c) return;
+    const v = themeOf(el.dataset.v); c.settings = {...(c.settings || {}), theme: v}; render();
+    childRef(P.fid, c.id).update({'settings.theme': v}).catch(onWriteErr); },
   setRate: el => { profile().rate = Number(el.dataset.v); save(); render(); speak('Hello, how are you?', 'en-GB'); }
 };
 
