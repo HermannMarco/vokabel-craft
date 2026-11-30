@@ -217,7 +217,7 @@ body.night #veil{opacity:1}
 <div id="veil"></div>
 <script>
 'use strict';
-const APP_VERSION = '3.3.0';
+const APP_VERSION = '3.3.1';
 const CACHE_KEY = 'lernapp-v3';                  // lokaler Zwischenspeicher des Kinderhandys (Cloud = Wahrheit)
 const LEGACY_KEY = 'lernapp-v1';                 // Spielstand aus v2 – wird nur bei der Aktivierung angeboten
 // Firebase-Projekt „vokabel-craft“ – Werte aus der Firebase-Console (Projekteinstellungen → Web-App)
@@ -891,16 +891,24 @@ function listenChild(){
     const d = s.data(), p = {id: cid, name: d.name, emoji: d.emoji || '🧑', xp: d.xp || 0, ...(d.settings || {}), cfg: d.cfg || {}};
     S.profiles = [p]; base.xp = p.xp; base.settings = JSON.stringify(settingsOf(p)); base.emoji = p.emoji; ready.child = true; rebuildDecks(); dataChanged();
   });
-  L(cr.collection('state').doc('progress'), s => {
-    if (!s.exists && s.metadata.fromCache) return;
+  // „Gibt’s nicht“ aus dem Offline-Cache: Firestore meldet die Bestätigung vom Server NICHT nach, wenn sich nichts ändert
+  // (neues Kind ohne state-Dokumente) → einmal beim Server nachfragen. Ist es dort auch leer, gilt die Cloud als leer und
+  // der lokale Stand auf dem Handy wird komplett hochgeladen (Bug 30.11.: Lernstand/Statistik/Kurzfassung kamen nie an).
+  const confirmEmpty = (ref, isEmpty, key, done) => ref.get({source: 'server'}).then(x => {
+    if (!isEmpty(x) || ready[key]) return;
+    done(); ready[key] = true; push(); dataChanged(); pushSummary(false);
+  }).catch(() => {});
+  const progRef = cr.collection('state').doc('progress'), statRef = cr.collection('state').doc('stats'), deckCol = cr.collection('decks');
+  L(progRef, s => {
+    if (!s.exists && s.metadata.fromCache){ if (!ready.progress) confirmEmpty(progRef, x => !x.exists, 'progress', () => { S.progress = {[cid]: (S.progress || {})[cid] || {}}; base.cards = {}; }); return; }
     const c = (s.exists && s.data().cards) || {}; S.progress = {[cid]: clone(c)}; base.cards = clone(c); ready.progress = true; dataChanged();
   });
-  L(cr.collection('state').doc('stats'), s => {
-    if (!s.exists && s.metadata.fromCache) return;
+  L(statRef, s => {
+    if (!s.exists && s.metadata.fromCache){ if (!ready.stats) confirmEmpty(statRef, x => !x.exists, 'stats', () => { S.stats = {[cid]: (S.stats || {})[cid] || {days: {}}}; base.days = {}; }); return; }
     const d = (s.exists && s.data().days) || {}; S.stats = {[cid]: {days: clone(d)}}; base.days = clone(d); ready.stats = true; dataChanged();
   });
-  L(cr.collection('decks'), q => {
-    if (q.empty && q.metadata.fromCache) return;
+  L(deckCol, q => {
+    if (q.empty && q.metadata.fromCache){ if (!ready.cdecks) confirmEmpty(deckCol, x => x.empty, 'cdecks', () => { base.decks.child = {}; }); return; }
     DECKS.child = q.docs.map(x => ({...x.data(), id: x.id, src: 'child'})); base.decks.child = mapJSON(DECKS.child); ready.cdecks = true; rebuildDecks(); dataChanged();
   });
   L(famRef(fid).collection('decks'), q => {
