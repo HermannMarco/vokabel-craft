@@ -97,6 +97,11 @@ nav.tabs button.on img{filter:none}
 .flip-in{animation:flipin .3s steps(4)}
 @keyframes flipin{from{transform:scaleX(.1)}to{transform:none}}
 .opts{display:grid;gap:10px;margin-top:14px}
+.opts.pics{grid-template-columns:1fr 1fr}
+.opts.pics .opt{font-size:56px;min-height:110px;line-height:1}
+.bigpic{font-size:84px;line-height:1.1;margin:6px 0}
+.qcard.pre .qtext{font-size:42px}
+.qcard.pre .speak{transform:scale(1.4);margin-top:20px}
 .opt.right{background-image:none;background:linear-gradient(#4caf50,#2e7d32)}
 .opt.wrong{background-image:none;background:linear-gradient(#c94a3d,var(--red-d))}
 .opt.dim{filter:brightness(.7)}
@@ -120,6 +125,9 @@ select.inp{padding:10px}
 .field>span{display:block;font-size:16px;font-weight:600;color:var(--ink2);margin-bottom:6px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{flex:1 1 auto;padding:8px 10px;min-height:44px;font-size:16px;font-weight:600;background:#8b8b8b;color:#fff;text-shadow:1px 1px 0 #333;border:3px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.4)}
+.forpick{display:flex;flex-wrap:wrap;gap:6px}
+.forpick button{flex:1 1 auto;padding:8px 10px;min-height:44px;font-size:16px;font-weight:600;background:#8b8b8b;color:#fff;text-shadow:1px 1px 0 #333;border:3px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.4)}
+.forpick button.on{background:var(--green);box-shadow:inset -2px -2px 0 rgba(255,255,255,.35),inset 2px 2px 0 rgba(0,0,0,.45)}
 .seg button.on{background:var(--green);box-shadow:inset -2px -2px 0 rgba(255,255,255,.35),inset 2px 2px 0 rgba(0,0,0,.45)}
 .emogrid{display:flex;flex-wrap:wrap;gap:4px}
 .emogrid button{width:48px;height:48px;font-size:26px;background:#8b8b8b;border:2px solid;border-color:#373737 #fff #fff #373737}
@@ -209,7 +217,7 @@ body.night #veil{opacity:1}
 <div id="veil"></div>
 <script>
 'use strict';
-const APP_VERSION = '3.1.1';
+const APP_VERSION = '3.3.0';
 const CACHE_KEY = 'lernapp-v3';                  // lokaler Zwischenspeicher des Kinderhandys (Cloud = Wahrheit)
 const LEGACY_KEY = 'lernapp-v1';                 // Spielstand aus v2 – wird nur bei der Aktivierung angeboten
 // Firebase-Projekt „vokabel-craft“ – Werte aus der Firebase-Console (Projekteinstellungen → Web-App)
@@ -416,9 +424,10 @@ function builtinDecks(){
     cards:d.cards.split('|').map((p,i) => { const [f,b,n] = p.split('='); return {id:d.id + '-' + i, front:f, back:b, note:n || ''}; })})));
 }
 const DECKS = {child:[], family:[]};             // zuletzt aus der Cloud geladene Truhen
+const forChild = (d, cid) => !d.for || !d.for.length || d.for.includes(cid);   // Familien-Truhe für dieses Kind sichtbar?
 function rebuildDecks(){
   const byNew = a => a.slice().sort((x, y) => (y.created || 0) - (x.created || 0));
-  S.decks = MODE === 'parent' ? byNew(DECKS.family) : [...byNew(DECKS.child), ...byNew(DECKS.family), ...builtinDecks()];
+  S.decks = MODE === 'parent' ? byNew(DECKS.family) : [...byNew(DECKS.child), ...byNew(DECKS.family.filter(d => !DEV || forChild(d, DEV.cid))), ...builtinDecks().filter(d => !(CFG().hide || []).includes(d.id))];
 }
 const WSRC = () => MODE === 'parent' ? 'family' : 'child';     // welche Truhen auf diesem Gerät bearbeitet werden dürfen
 const writable = d => !!d && d.src === WSRC();
@@ -438,6 +447,9 @@ const dayKey = (t = Date.now()) => { const d = new Date(t); return d.getFullYear
 const shuffle = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
 const langName = code => (LANGS.find(l => l.code === code) || {name:'Fremdsprache'}).name;
 const profile = () => S.profiles.find(p => p.id === S.active);
+const CFG = () => (MODE === 'child' && profile() && profile().cfg) || {};          // von den Eltern gesetzt: {hide:[…], pre:bool}
+const isPre = () => !!CFG().pre;                                                    // Vorschul-Modus
+const picOf = c => c && c.note && !/[A-Za-zÄÖÜäöüß]/.test(c.note) ? c.note.trim() : '';   // Merkhilfe ist ein Bild (Emoji)?
 const deckById = id => S.decks.find(d => d.id === id);
 function prog(pid = S.active){ return S.progress[pid] || (S.progress[pid] = {}); }
 function toast(msg, cls = ''){ const t = $('#toast'); t.textContent = msg; t.className = 'show ' + cls; clearTimeout(toast.h); toast.h = setTimeout(() => t.className = '', 3800); }
@@ -725,16 +737,24 @@ function viewPChild(){
       <div class="grow"><div class="f">${esc(v.label || 'Gerät')}</div><div class="b">aktiviert ${new Date(v.createdAt || 0).toLocaleDateString('de-DE')}</div></div>
       <button class="btn danger" data-act="revokeDevice" data-id="${v.id}">Entfernen</button></div>`).join('')
     : '<div class="empty">Noch kein Handy aktiviert.</div>'}</div>
+  <h2>Einstellungen für ${esc(c.name)}</h2>
+  <div class="panel stack">
+    <div class="row between" style="gap:12px"><div class="grow"><b>🧸 Vorschul-Modus</b><div class="muted small">Für Kinder, die noch nicht lesen: Bild ansehen und Wort anhören, oder das Wort hören und das passende Bild antippen. Kein Tippen, keine eigenen Vokabeln. Braucht Wörter mit einem Emoji als Merkhilfe.</div></div>
+      <button class="btn ${(c.cfg || {}).pre ? 'primary' : ''}" data-act="toggleCfg" data-id="${cid}" data-k="pre">${(c.cfg || {}).pre ? 'An' : 'Aus'}</button></div>
+    <div><b>Starter-Truhen</b><div class="muted small">Grün = ${esc(c.name)} sieht die Truhe. Ausblenden löscht keinen Lernstand.</div>
+      <div class="forpick" style="margin-top:8px">${STARTER.map(t => `<button data-act="toggleStarter" data-id="${cid}" data-v="${t.id}" class="${((c.cfg || {}).hide || []).includes(t.id) ? '' : 'on'}">${esc(t.emoji)} ${esc(t.name)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:8px"><button class="btn grow" data-act="starterAll" data-id="${cid}" data-v="show">Alle zeigen</button><button class="btn grow" data-act="starterAll" data-id="${cid}" data-v="hide">Alle ausblenden</button></div></div>
+  </div>
   <h2>Verwalten</h2>
   <div class="panel stack"><button class="btn w" data-act="resetChild" data-id="${cid}">Lernstand zurücksetzen</button>
     <button class="btn danger w" data-act="deleteChild" data-id="${cid}">${esc(c.name)} löschen</button></div>`;
 }
 function viewPDecks(){
-  return pTop('Truhen') + `<p class="light" style="margin-top:0">Truhen, die du hier anlegst, erscheinen auf den Handys aller Kinder der Familie. Die ${STARTER.length} Starter-Truhen haben sie schon.</p>
+  return pTop('Truhen') + `<p class="light" style="margin-top:0">Truhen, die du hier anlegst, erscheinen auf den Handys der Kinder, die du unter „Für wen?“ auswählst (Standard: alle). Die ${STARTER.length} Starter-Truhen haben alle schon.</p>
   <div class="stack" style="margin-bottom:14px"><button class="btn wood big" data-act="quickAdd">✏️ Vokabeln eintragen</button>
     <div class="row"><button class="btn primary grow" data-act="newDeck">Neue Truhe</button><button class="btn grow" data-act="importDeckNew">Liste importieren</button></div></div>
   <div class="stack">${S.decks.map(d => `<div class="panel deck" data-act="openDeck" data-id="${d.id}"><div class="emo slot">${esc(d.emoji)}</div><div class="grow"><b>${esc(d.name)}</b>
-      <div class="muted small">${d.cards.length} Wörter · ${d.lang ? esc(langName(d.lang)) : 'Karteikarten'}</div></div><span style="font-size:26px">›</span></div>`).join('')
+      <div class="muted small">${d.cards.length} Wörter · ${d.lang ? esc(langName(d.lang)) : 'Karteikarten'} · ${esc(forLabel(d))}</div></div><span style="font-size:26px">›</span></div>`).join('')
     || '<div class="panel empty">Noch keine eigenen Truhen.</div>'}</div>`;
 }
 function viewPDeck(){
@@ -743,6 +763,7 @@ function viewPDeck(){
   return `<div class="top"><button class="btn" data-act="go" data-v="decks">‹ Truhen</button><span class="grow"></span>
     <button class="icon-btn" data-act="deckMenu" data-id="${d.id}" aria-label="Truhen-Optionen">⋯</button></div>
   <h1>${esc(d.emoji)} ${esc(d.name)}</h1>
+  <div class="muted small">${esc(forLabel(d))}</div>
   <div class="row" style="margin:12px 0"><button class="btn wood grow" data-act="quickAdd" data-id="${d.id}">✏️ Wort dazu</button></div>
   ${d.cards.length > 12 ? `<input class="inp" id="search" placeholder="Suchen…" value="${esc(view.q || '')}" style="margin-bottom:10px">` : ''}
   <div class="panel" style="padding:4px 14px">${cards.length ? cards.map(x => `<div class="list-row" data-act="editCard" data-deck="${d.id}" data-id="${x.id}">
@@ -787,7 +808,7 @@ const famRef = (fid, db = fb.db) => db.collection('families').doc(fid);
 const childRef = (fid, cid, db = fb.db) => famRef(fid, db).collection('children').doc(cid);
 const SETTING_KEYS = ['auto', 'rate', 'events', 'sound', 'opts'];
 const settingsOf = p => { const o = {}; SETTING_KEYS.forEach(k => { if (p[k] !== undefined) o[k] = p[k]; }); return o; };
-const deckDoc = d => ({name:d.name, emoji:d.emoji, lang:d.lang || '', created:d.created || 0, cards:d.cards.map(c => ({id:c.id, front:c.front, back:c.back, note:c.note || ''}))});
+const deckDoc = d => ({name:d.name, emoji:d.emoji, lang:d.lang || '', created:d.created || 0, ...(d.for && d.for.length ? {for:d.for.slice()} : {}), cards:d.cards.map(c => ({id:c.id, front:c.front, back:c.back, note:c.note || ''}))});
 const mapJSON = list => { const o = {}; list.forEach(d => o[d.id] = JSON.stringify(deckDoc(d))); return o; };
 const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 const deviceLabel = () => { const u = navigator.userAgent;
@@ -867,8 +888,8 @@ function listenChild(){
   L(fb.db.collection('devices').doc(me), s => { if (!s.exists && !s.metadata.fromCache) lockDevice(); });
   L(cr, s => {
     if (!s.exists){ if (!s.metadata.fromCache) lockDevice(); return; }
-    const d = s.data(), p = {id: cid, name: d.name, emoji: d.emoji || '🧑', xp: d.xp || 0, ...(d.settings || {})};
-    S.profiles = [p]; base.xp = p.xp; base.settings = JSON.stringify(settingsOf(p)); base.emoji = p.emoji; ready.child = true; dataChanged();
+    const d = s.data(), p = {id: cid, name: d.name, emoji: d.emoji || '🧑', xp: d.xp || 0, ...(d.settings || {}), cfg: d.cfg || {}};
+    S.profiles = [p]; base.xp = p.xp; base.settings = JSON.stringify(settingsOf(p)); base.emoji = p.emoji; ready.child = true; rebuildDecks(); dataChanged();
   });
   L(cr.collection('state').doc('progress'), s => {
     if (!s.exists && s.metadata.fromCache) return;
@@ -982,6 +1003,10 @@ function listenParent(){
   unsub.push(fr.collection('decks').onSnapshot(q => {
     DECKS.family = q.docs.map(x => ({...x.data(), id: x.id, src: 'family'})); base.decks.family = mapJSON(DECKS.family); P.decksReady = true; rebuildDecks(); dataChanged(); }, onErr));
 }
+function setCfg(c, cfg){                          // Eltern: Einstellungen eines Kindes speichern (das Kinderhandy übernimmt sie live)
+  c.cfg = cfg; render();
+  childRef(P.fid, c.id).update({cfg}).catch(onWriteErr);
+}
 async function loadDetail(cid){
   P.detail = {cid, loading: true};
   const cr = childRef(P.fid, cid);
@@ -991,7 +1016,7 @@ async function loadDetail(cid){
     S.progress[cid] = (pr.exists && pr.data().cards) || {};
     S.stats[cid] = {days: (st.exists && st.data().days) || {}};
     const own = dk.docs.map(x => ({...x.data(), id: x.id, src: 'child'}));
-    P.detail = {cid, decks: [...own, ...DECKS.family, ...builtinDecks()], ownIds: own.map(d => d.id), devices: dv.docs.map(x => ({...x.data(), id: x.id}))};
+    P.detail = {cid, decks: [...own, ...DECKS.family.filter(d => forChild(d, cid)), ...builtinDecks()], ownIds: own.map(d => d.id), devices: dv.docs.map(x => ({...x.data(), id: x.id}))};
   } catch(e){ P.detail = {cid, loading: true, err: 'Konnte nicht geladen werden: ' + errText(e)}; }
   if (MODE === 'parent' && view.name === 'child' && view.id === cid) render();
 }
@@ -1057,7 +1082,7 @@ function viewHome(){
     <div class="small">${neu} neue Wörter warten${today.n ? ` · heute ${Math.round(today.ok / today.n * 100)} % richtig` : ''}</div>
     <button class="btn primary big" data-act="setup" data-v="all" ${S.decks.length ? '' : 'disabled'}>${img(T.pick)} ${due ? 'Fällige abbauen!' : 'Neue Wörter abbauen!'}</button>
   </div>
-  <button class="btn wood big" data-act="quickAdd" style="margin-top:12px">✏️ Eigene Vokabeln eintragen</button>
+  ${isPre() ? '' : '<button class="btn wood big" data-act="quickAdd" style="margin-top:12px">✏️ Eigene Vokabeln eintragen</button>'}
   <h2>Deine Truhen</h2>
   <div class="stack">${S.decks.length ? S.decks.map(d => { const c = deckCounts(d);
     return `<div class="panel deck" data-act="setup" data-v="${d.id}"><div class="emo slot">${esc(d.emoji)}</div>
@@ -1071,6 +1096,7 @@ let setupState = null;
 function openSetup(target){
   const deckIds = target === 'all' ? S.decks.map(d => d.id) : [target];
   setupState = {mode:'mc', dir:'f2b', size:10, scope:'due', ...(profile().opts || {}), deckIds};
+  if (isPre()){ if (!['flip', 'pic'].includes(setupState.mode)) setupState.mode = 'pic'; setupState.dir = 'f2b'; if (![5, 10].includes(setupState.size)) setupState.size = 5; }
   renderSetup();
 }
 function setupPool(){
@@ -1094,9 +1120,12 @@ function renderSetup(){
   openSheet(`<h2 style="margin-top:0">${title}</h2>
     <div class="field"><span>Was lernen?</span>${seg('scope', [['due','Fällige & Neue'],['all','Freies Üben'],['hard','Schwierige']])}
       <div class="muted small" style="margin-top:6px">${s.scope === 'due' ? `${pool.due.length} fällig · ${pool.neu.length} neu – Wörter steigen bis zum Diamanten auf` : s.scope === 'all' ? 'Alle Wörter gemischt – die Erz-Stufen ändern sich nicht' : `${pool.list.length} Wörter, die noch Stein/Eisen sind oder oft falsch waren`}</div></div>
-    <div class="field"><span>Spielmodus</span>${seg('mode', [['flip','🃏 Karte'],['mc','🔘 Auswahl'],['type','⌨️ Tippen']])}</div>
+${isPre() ? `<div class="field"><span>Spielmodus</span>${seg('mode', [['flip','🃏 Bildkarte'],['pic','🖼️ Bilder suchen']])}
+      <div class="muted small" style="margin-top:6px">${s.mode === 'pic' ? 'Das Wort wird vorgelesen – tipp auf das passende Bild.' : 'Bild ansehen, Wort anhören und nachsprechen.'}</div></div>
+    <div class="field"><span>Anzahl</span>${seg('size', [[5,'5'],[10,'10']])}</div>`
+    : `<div class="field"><span>Spielmodus</span>${seg('mode', [['flip','🃏 Karte'],['mc','🔘 Auswahl'],['type','⌨️ Tippen']])}</div>
     <div class="field"><span>Richtung</span>${seg('dir', [['f2b', `${fl} → ${bl}`],['b2f', `${bl} → ${fl}`],['mix','Gemischt']])}</div>
-    <div class="field"><span>Anzahl</span>${seg('size', [[10,'10'],[15,'15'],[25,'25'],[0,'Alle']])}</div>
+    <div class="field"><span>Anzahl</span>${seg('size', [[10,'10'],[15,'15'],[25,'25'],[0,'Alle']])}</div>`}
     ${decks.length === 1 ? `<button class="btn w" data-act="openDeck" data-id="${decks[0].id}" style="margin-bottom:10px">Truhe öffnen (Wörter ansehen)</button>` : ''}
     <button class="btn primary big" data-act="start" ${n ? '' : 'disabled'}>${n ? `Los geht's · ${n} Wörter` : 'Keine Wörter in dieser Auswahl'}</button>`);
 }
@@ -1125,13 +1154,22 @@ function qa(it){
 function prepareItem(){
   const it = sess.queue[sess.i]; if (!it) return;
   sess.phase = 'ask'; sess.pending = null; sess.choice = null; sess.typed = ''; sess.fb = null;
-  if (sess.o.mode === 'mc'){
+  sess.optPic = false; sess.target = null;
+  if (sess.o.mode === 'pic'){
+    const me = picOf(it.card);
+    let pool = it.deck.cards.filter(c => c.id !== it.card.id && picOf(c) && picOf(c) !== me);
+    if (pool.length < 3) pool = pool.concat(S.decks.filter(d => d.id !== it.deck.id).flatMap(d => d.cards).filter(c => picOf(c) && picOf(c) !== me));
+    const seen = new Set([me]), opts = [];
+    for (const c of shuffle(pool)){ const k = picOf(c); if (!seen.has(k)){ seen.add(k); opts.push(k); } if (opts.length === 3) break; }
+    if (me && opts.length === 3){ sess.optPic = true; sess.target = me; sess.options = shuffle([me, ...opts]); return; }
+  }
+  if (sess.o.mode === 'mc' || sess.o.mode === 'pic'){              // „pic“ ohne Bild → Wort-Auswahl
     const x = qa(it), field = it.dir === 'f2b' ? 'back' : 'front';
     let pool = it.deck.cards.filter(c => c.id !== it.card.id && norm(c[field]) !== norm(x.a));
     if (pool.length < 3) pool = pool.concat(S.decks.filter(d => d.id !== it.deck.id && d.lang === it.deck.lang).flatMap(d => d.cards).filter(c => norm(c[field]) !== norm(x.a)));
     const seen = new Set([norm(x.a)]), opts = [];
     for (const c of shuffle(pool)){ const k = norm(c[field]); if (!seen.has(k)){ seen.add(k); opts.push(c[field]); } if (opts.length === 3) break; }
-    sess.options = shuffle([x.a, ...opts]);
+    sess.options = shuffle([x.a, ...opts]); sess.target = x.a;
   }
 }
 function viewSession(){
@@ -1139,22 +1177,26 @@ function viewSession(){
   const pct = Math.round(sess.i / sess.queue.length * 100);
   const spk = (t, l) => l && canSpeak ? `<button class="icon-btn speak" data-act="speak" data-t="${esc(t)}" data-l="${l}" aria-label="Vorlesen">🔊</button>` : '';
   const st = prog()[it.card.id], box = st ? st.box : 0;
-  const note = it.card.note ? `<div class="note">${esc(it.card.note)}</div>` : '';
-  let body = `<div class="panel qcard ${ph === 'answered' && m === 'flip' ? 'flip-in' : ''}">
+  const pre = isPre(), pic = picOf(it.card);
+  const note = it.card.note && !(pre && pic) ? `<div class="note">${esc(it.card.note)}</div>` : '';
+  const showPic = pre && pic && (m === 'flip' || (sess.optPic && ph === 'answered'));      // Bildkarte: Bild sofort; Bilder suchen: erst nach der Antwort
+  let body = `<div class="panel qcard ${pre ? 'pre' : ''} ${ph === 'answered' && m === 'flip' ? 'flip-in' : ''}">
     <span class="label">${esc(x.qLabel)}</span>
     <span class="newb">${it.retry ? '<span class="tag due">nochmal</span>' : it.isNew ? '<span class="tag new">NEU</span>' : oreImg(box)}</span>
+    ${showPic ? `<div class="bigpic">${esc(pic)}</div>` : ''}
     <div class="qtext">${esc(x.q)}</div>${spk(x.q, x.qLang)}
-    ${m === 'flip' && ph === 'answered' ? `<div class="atext">${esc(x.a)}</div>${spk(x.a, x.aLang)}${note}` : ''}
+    ${(m === 'flip' || (pre && sess.optPic)) && ph === 'answered' ? `<div class="atext">${esc(x.a)}</div>${spk(x.a, x.aLang)}${note}` : ''}
   </div>`;
   if (m === 'flip'){
     body += ph === 'ask'
       ? `<div class="actions one"><button class="btn primary big" data-act="reveal">Umdrehen</button></div>`
       : `<div class="actions"><button class="btn bad big" data-act="rate" data-v="0">✗ Nicht gewusst</button><button class="btn ok big" data-act="rate" data-v="1">✓ Gewusst</button></div>`;
-  } else if (m === 'mc'){
-    body += `<div class="opts">${sess.options.map((o, k) => { let c = '';
-      if (ph === 'answered'){ if (o === x.a) c = 'right'; else if (k === sess.choice) c = 'wrong'; else c = 'dim'; }
-      return `<button class="btn big opt ${c}" data-act="choose" data-k="${k}">${esc(o)}</button>`; }).join('')}</div>`;
-    if (ph === 'answered' && !sess.pending) body += `<div class="fb bad">Richtig wäre: <span class="sol">${esc(x.a)}</span>${note}</div><div class="actions one"><button class="btn primary big" data-act="next">Weiter</button></div>`;
+  } else if (m === 'mc' || m === 'pic'){
+    const tg = sess.target ?? x.a;
+    body += `<div class="opts ${sess.optPic ? 'pics' : ''}">${sess.options.map((o, k) => { let c = '';
+      if (ph === 'answered'){ if (o === tg) c = 'right'; else if (k === sess.choice) c = 'wrong'; else c = 'dim'; }
+      return `<button class="btn big opt ${c}" data-act="choose" data-k="${k}"${sess.optPic ? ' aria-label="Bild"' : ''}>${esc(o)}</button>`; }).join('')}</div>`;
+    if (ph === 'answered' && !sess.pending) body += `<div class="fb bad">${sess.optPic ? 'Das war es:' : 'Richtig wäre:'} <span class="sol">${esc(tg)}</span>${note}</div><div class="actions one"><button class="btn primary big" data-act="next">Weiter</button></div>`;
   } else {
     body += `<form data-form="type" style="margin-top:14px"><input class="inp answer-in" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
       placeholder="${esc(x.aLabel)} eintippen…" value="${esc(sess.typed)}" ${ph === 'answered' ? 'disabled' : ''}></form>`;
@@ -1171,7 +1213,7 @@ function viewSession(){
     <div class="xpbar"><span style="width:${pct}%"></span></div></div></div><div class="lane-space"></div>` + body;
 }
 function afterSessionRender(){
-  const it = sess.queue[sess.i], x = qa(it), auto = profile().auto !== false;
+  const it = sess.queue[sess.i], x = qa(it), auto = profile().auto !== false || isPre();   // Vorschule: immer vorlesen
   if (sess.o.mode === 'type' && sess.phase === 'ask'){ const a = $('#ans'); if (a) a.focus(); }
   const key = sess.phase + sess.i + '-' + sess.token;
   if (!auto || sess.spokeFor === key) return;
@@ -1211,7 +1253,7 @@ function viewResult(){
       <div class="panel tile"><div class="v" style="color:#2f7d10">+${sess.xp}</div><div class="l">XP</div></div></div>
     ${sess.diamonds ? `<div class="panel row" style="margin-top:10px">${oreImg(5)}<b>${sess.diamonds === 1 ? 'Ein neuer Diamant!' : sess.diamonds + ' neue Diamanten!'}</b></div>` : ''}
     ${Object.keys(sess.found).length ? `<div class="panel" style="margin-top:10px"><b>Unterwegs erwischt:</b> ${Object.entries(sess.found).map(([k, n]) => `${n}× ${{chicken:'Huhn', pig:'Schwein', sheep:'Schaf', zombie:'Zombie', bat:'Fledermaus', egg:'Ei', chest:'Schatztruhe'}[k]}`).join(', ')}</div>` : ''}
-    ${sess.wrong.length ? `<h2>Diese baust du nochmal ab</h2><div class="panel" style="padding:4px 14px">${sess.wrong.map(it => `<div class="list-row" style="cursor:default"><div class="grow"><div class="f">${esc(it.card.front)}</div><div class="b">${esc(it.card.back)}</div></div></div>`).join('')}</div>` : ''}
+    ${sess.wrong.length ? `<h2>Diese baust du nochmal ab</h2><div class="panel" style="padding:4px 14px">${sess.wrong.map(it => `<div class="list-row" style="cursor:default">${isPre() && picOf(it.card) ? `<span style="font-size:34px">${esc(picOf(it.card))}</span>` : ''}<div class="grow"><div class="f">${esc(it.card.front)}</div><div class="b">${esc(it.card.back)}</div></div></div>`).join('')}</div>` : ''}
     <div class="stack" style="margin-top:16px">${sess.wrong.length ? '<button class="btn big" data-act="retryWrong">Fehler nochmal üben</button>' : ''}
     <button class="btn primary big" data-act="go" data-v="home">Fertig</button></div>`;
 }
@@ -1247,18 +1289,37 @@ function viewDeck(){
     : `<div class="empty">${q ? 'Nichts gefunden.' : 'Die Truhe ist noch leer. Tippe auf „Wort dazu“ oder importiere eine Liste.'}</div>`}</div>`;
 }
 let afterDeckSave = null;                          // z. B. zurück zur Schnell-Eingabe nach "Neue Truhe"
+// „Für wen?“ – nur Eltern; keine Auswahl / alle ausgewählt = alle Kinder (auch später hinzugefügte)
+function forLabel(d){
+  if (!d.for || !d.for.length) return 'für alle Kinder';
+  const names = d.for.map(id => (P.children.find(c => c.id === id) || {}).name).filter(Boolean);
+  return 'nur für ' + (names.length ? names.join(', ') : '(gelöschtes Kind)');
+}
+function forPicker(d){
+  if (MODE !== 'parent' || !P.children || !P.children.length) return '';
+  const sel = d && d.for && d.for.length ? d.for : [];
+  return `<div class="field"><span>Für wen?</span><div class="forpick" id="dFor">
+    <button data-act="pickFor" data-v="" class="${sel.length ? '' : 'on'}">Alle Kinder</button>
+    ${P.children.map(c => `<button data-act="pickFor" data-v="${c.id}" class="${sel.includes(c.id) ? 'on' : ''}">${esc(c.emoji || '🧑')} ${esc(c.name)}</button>`).join('')}</div></div>`;
+}
+function forChosen(){
+  const box = $('#dFor'); if (!box) return null;
+  const ids = [...box.querySelectorAll('button.on')].map(b => b.dataset.v).filter(Boolean);
+  return ids.length && ids.length < P.children.length ? ids : [];
+}
 function deckSheet(d){
   const isNew = !d; d = d || {name:'', emoji:'📘', lang:'en-GB'};
   openSheet(`<h2 style="margin-top:0">${isNew ? 'Neue Truhe' : 'Truhe bearbeiten'}</h2>
     <label class="field"><span>Name</span><input class="inp" id="dName" value="${esc(d.name)}" maxlength="40" placeholder="z. B. Englisch Unit 3"></label>
     <label class="field"><span>Sprache der Vorderseite (zum Vorlesen)</span><select class="inp" id="dLang">${LANGS.map(l => `<option value="${l.code}" ${l.code === d.lang ? 'selected' : ''}>${l.name}</option>`).join('')}</select></label>
     <div class="field"><span>Symbol</span><div class="emogrid" id="pEmo">${DECK_EMOJI.map(e => `<button data-act="pickEmo" data-v="${e}" class="${e === d.emoji ? 'on' : ''}">${e}</button>`).join('')}</div></div>
+    ${forPicker(isNew ? null : d)}
     <button class="btn primary big" data-act="saveDeck" data-id="${isNew ? '' : d.id}">Speichern</button>`);
 }
 function deckMenu(d){
   const w = writable(d);
   openSheet(`<h2 style="margin-top:0">${esc(d.emoji)} ${esc(d.name)}</h2><div class="stack">
-    ${w ? `<button class="btn w" data-act="editDeck" data-id="${d.id}">Name, Sprache & Symbol</button>
+    ${w ? `<button class="btn w" data-act="editDeck" data-id="${d.id}">Name, Sprache & Symbol${MODE === 'parent' ? ' · Für wen?' : ''}</button>
     <button class="btn w" data-act="importDeck" data-id="${d.id}">Liste importieren (Text / CSV)</button>` : ''}
     <button class="btn w" data-act="exportDeck" data-id="${d.id}">Als CSV exportieren</button>
     ${w ? `<button class="btn danger w" data-act="deleteDeck" data-id="${d.id}">Truhe löschen</button>` : ''}</div>`);
@@ -1298,7 +1359,7 @@ function importSheet(deckId){
   const d = deckId ? deckById(deckId) : null;
   openSheet(`<h2 style="margin-top:0">Liste importieren</h2>
     ${d ? `<p class="muted small" style="margin-top:0">In die Truhe <b>${esc(d.name)}</b></p>` : `<label class="field"><span>Neue Truhe – Name</span><input class="inp" id="dName" placeholder="z. B. Vokabeln Unit 4"></label>
-      <label class="field"><span>Sprache der Vorderseite</span><select class="inp" id="dLang">${LANGS.map(l => `<option value="${l.code}">${l.name}</option>`).join('')}</select></label>`}
+      <label class="field"><span>Sprache der Vorderseite</span><select class="inp" id="dLang">${LANGS.map(l => `<option value="${l.code}">${l.name}</option>`).join('')}</select></label>${forPicker(null)}`}
     <label class="field"><span>Ein Wort pro Zeile: <b>Englisch ; Deutsch</b><br><span class="muted small">Trennzeichen ; Tab = oder „ - “ gehen auch. Optional dritte Spalte = Merkhilfe.</span></span>
     <textarea class="inp" id="impText" placeholder="dog; der Hund&#10;cat; die Katze&#10;to run = rennen"></textarea></label>
     <label class="btn w" style="margin-bottom:12px">Datei wählen (CSV / TXT)<input type="file" id="impFile" accept=".csv,.txt,text/*" hidden></label>
@@ -1377,6 +1438,12 @@ const ACT = {
   go: el => go(el.dataset.v),
   closeSheet: () => { closeSheet(); afterDeckSave = null; if (quickRecent.length){ quickRecent = []; render(); } },
   reload: () => location.reload(),
+  pickFor: el => {
+    const box = el.parentNode, all = box.querySelector('[data-v=""]');
+    if (!el.dataset.v){ box.querySelectorAll('.on').forEach(b => b.classList.remove('on')); el.classList.add('on'); return; }
+    el.classList.toggle('on'); all.classList.remove('on');
+    if (!box.querySelector('button.on')) all.classList.add('on');
+  },
   pickEmo: el => { el.parentNode.querySelectorAll('.on').forEach(b => b.classList.remove('on')); el.classList.add('on'); },
   // --- Kind: Profilbild ---
   editProfile: () => profileSheet(profile()),
@@ -1452,6 +1519,13 @@ const ACT = {
     else { await createChild(fb.db, P.fid, name, emoji, P.uid); closeSheet(); toast(name + ' ist angelegt'); }
   }),
   openChild: el => { const id = el.dataset.id; go('child', {id}); loadDetail(id); },
+  toggleCfg: el => { const c = P.children.find(x => x.id === el.dataset.id); if (!c) return;
+    setCfg(c, {...(c.cfg || {}), [el.dataset.k]: !(c.cfg || {})[el.dataset.k]}); },
+  toggleStarter: el => { const c = P.children.find(x => x.id === el.dataset.id); if (!c) return;
+    const h = new Set((c.cfg || {}).hide || []); h.has(el.dataset.v) ? h.delete(el.dataset.v) : h.add(el.dataset.v);
+    setCfg(c, {...(c.cfg || {}), hide: STARTER.map(t => t.id).filter(id => h.has(id))}); },
+  starterAll: el => { const c = P.children.find(x => x.id === el.dataset.id); if (!c) return;
+    setCfg(c, {...(c.cfg || {}), hide: el.dataset.v === 'hide' ? STARTER.map(t => t.id) : []}); },
   revokeDevice: el => busy(el, async () => {
     if (!confirm('Dieses Handy abmelden? Dort geht es erst nach einer neuen Aktivierung weiter. Der Lernstand bleibt erhalten.')) return;
     const cid = P.detail.cid, id = el.dataset.id, b = fb.db.batch();
@@ -1517,7 +1591,7 @@ const ACT = {
   choose: el => {
     if (sess.phase !== 'ask') return;
     const k = Number(el.dataset.k), x = qa(sess.queue[sess.i]); sess.choice = k;
-    const ok = sess.options[k] === x.a; answer(ok);
+    const ok = sess.options[k] === (sess.target ?? x.a); answer(ok);
     if (ok){ const tk = sess.token; setTimeout(() => { if (sess && sess.token === tk && view.name === 'session') next(); }, 700); }
   },
   check: () => {
@@ -1536,8 +1610,9 @@ const ACT = {
   saveDeck: el => {
     const name = $('#dName').value.trim(); if (!name) return toast('Bitte einen Namen eingeben');
     const id = el.dataset.id; let d;
-    if (id){ d = deckById(id); if (!writable(d)) return; d.name = name; d.lang = $('#dLang').value; d.emoji = emoChosen() || d.emoji; }
-    else { d = {id: uid(), name, lang: $('#dLang').value, emoji: emoChosen() || '📘', src: WSRC(), cards: [], created: Date.now()}; S.decks.unshift(d); }
+    const fo = forChosen();
+    if (id){ d = deckById(id); if (!writable(d)) return; d.name = name; d.lang = $('#dLang').value; d.emoji = emoChosen() || d.emoji; if (fo) d.for = fo; }
+    else { d = {id: uid(), name, lang: $('#dLang').value, emoji: emoChosen() || '📘', src: WSRC(), cards: [], created: Date.now()}; if (fo) d.for = fo; S.decks.unshift(d); }
     save();
     if (afterDeckSave){ const f = afterDeckSave; afterDeckSave = null; f(d); return; }
     closeSheet(); go('deck', {id: d.id});
@@ -1570,7 +1645,7 @@ const ACT = {
     const rows = parseLines($('#impText').value); if (!rows.length) return toast('Keine Wörter erkannt – Format: Englisch ; Deutsch');
     let d = el.dataset.id ? deckById(el.dataset.id) : null; if (d && !writable(d)) return;
     if (!d){ const name = $('#dName').value.trim() || 'Import ' + new Date().toLocaleDateString('de-DE');
-      d = {id: uid(), name, lang: $('#dLang').value, emoji:'📘', src: WSRC(), cards: [], created: Date.now()}; S.decks.unshift(d); }
+      d = {id: uid(), name, lang: $('#dLang').value, emoji:'📘', src: WSRC(), cards: [], created: Date.now()}; const fo = forChosen(); if (fo) d.for = fo; S.decks.unshift(d); }
     const have = new Set(d.cards.map(c => norm(c.front) + '|' + norm(c.back))); let added = 0;
     rows.forEach(r => { const k = norm(r.front) + '|' + norm(r.back); if (!have.has(k)){ have.add(k); d.cards.push({id: uid(), ...r}); added++; } });
     save(); closeSheet(); quickRecent = []; go('deck', {id: d.id}); toast(`✓ ${added} Wörter importiert${rows.length - added ? `, ${rows.length - added} doppelte übersprungen` : ''}`);
