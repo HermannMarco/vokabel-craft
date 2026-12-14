@@ -16,7 +16,7 @@
 <style>
 @font-face{font-family:'Pixelify';src:url(pixelify.woff2) format('woff2');font-weight:400 700;font-display:swap}
 :root{
-  --ink:#2f2f2f; --ink2:#4a4a4a; --muted:#6a6a6a;
+  --ink:#1f1f1f; --ink2:#333333; --muted:#474747;
   --panel:#c6c6c6; --hi:#ffffff; --mid:#8b8b8b; --lo:#555555; --edge:#111111;
   --green:#5fae2f; --green-d:#3b7a1c; --red:#b8322a; --red-d:#7d1d17; --gold:#f2c037; --xp:#80ff20;
   --b0:#8b5a2b; --b1:#8a8a8a; --b2:#d8af93; --b3:#f2c037; --b4:#17c45c; --b5:#4de0e0;
@@ -35,7 +35,12 @@ img.px{image-rendering:pixelated;display:inline-block;vertical-align:middle}
 h1{font-size:30px;margin:6px 0 14px;color:#fff;text-shadow:3px 3px 0 #000;font-weight:700;letter-spacing:.02em}
 h2{font-size:21px;margin:22px 0 10px;color:#fff;text-shadow:2px 2px 0 #000;font-weight:600}
 .panel h2,.panel h1{color:var(--ink);text-shadow:none}
-.muted{color:var(--muted)} .small{font-size:15px}
+.muted{color:var(--muted)} .small{font-size:16px}
+/* gut lesbare Schrift auf Holz/Stein: dunkle Kontur rundum */
+.plank,.btn,.icon-btn{--ol:var(--plank-sh,#2a1a0a)}
+.qnum{display:inline-block;min-width:1.6em;padding:2px 10px 4px;margin:4px 0;background:rgba(0,0,0,.55);border:3px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.18);color:#ffe25a;text-align:center;letter-spacing:.06em;text-shadow:2px 2px 0 #000}
+.qnum.w{color:#fff}
+.qlab{font-size:17px;font-weight:600}
 .light{color:#e8e8e8;text-shadow:2px 2px 0 #000}
 .row{display:flex;align-items:center;gap:10px}
 .between{justify-content:space-between}
@@ -44,14 +49,14 @@ h2{font-size:21px;margin:22px 0 10px;color:#fff;text-shadow:2px 2px 0 #000;font-
 /* Inventar-Panel */
 .panel{background:var(--panel);border:3px solid var(--edge);box-shadow:inset 3px 3px 0 var(--hi),inset -3px -3px 0 var(--mid);padding:14px 16px}
 .slot{background:#8b8b8b;border:2px solid;border-color:#373737 #fff #fff #373737}
-.plank{background-color:#a37c4c;background-image:var(--t-plank);background-size:64px 64px;border:3px solid var(--edge);box-shadow:inset 3px 3px 0 rgba(255,255,255,.25),inset -3px -3px 0 rgba(0,0,0,.35);color:#fff;text-shadow:2px 2px 0 var(--plank-sh,#3a2410);padding:16px}
+.plank{background-color:#a37c4c;background-image:linear-gradient(rgba(0,0,0,.32),rgba(0,0,0,.32)),var(--t-plank);background-size:64px 64px;border:3px solid var(--edge);box-shadow:inset 3px 3px 0 rgba(255,255,255,.25),inset -3px -3px 0 rgba(0,0,0,.35);color:#fff;text-shadow:-1px -1px 0 var(--ol),1px -1px 0 var(--ol),-1px 1px 0 var(--ol),2px 2px 0 var(--ol);padding:16px}
 /* Knöpfe */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;min-height:52px;background-color:#7d7d7d;background-image:var(--t-stone);background-size:48px 48px;border:3px solid var(--edge);box-shadow:inset 3px 3px 0 rgba(255,255,255,.5),inset -3px -3px 0 rgba(0,0,0,.45);color:#fff;text-shadow:2px 2px 0 #333;font-size:19px;font-weight:600;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;min-height:52px;background-color:#6a6a6a;background-image:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)),var(--t-stone);background-size:48px 48px;border:3px solid var(--edge);box-shadow:inset 3px 3px 0 rgba(255,255,255,.5),inset -3px -3px 0 rgba(0,0,0,.45);color:#fff;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,2px 2px 0 #000;font-size:19px;font-weight:600;text-align:center}
 .btn:active{box-shadow:inset -3px -3px 0 rgba(255,255,255,.4),inset 3px 3px 0 rgba(0,0,0,.5);transform:translateY(1px)}
 .btn.primary{background-image:none;background:linear-gradient(var(--green),var(--green-d))}
 .btn.ok{background-image:none;background:linear-gradient(#4caf50,#2e7d32)}
 .btn.bad,.btn.danger{background-image:none;background:linear-gradient(#c94a3d,var(--red-d))}
-.btn.wood{background-color:#a37c4c;background-image:var(--t-plank);background-size:64px 64px}
+.btn.wood{background-color:#a37c4c;background-image:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3)),var(--t-plank);background-size:64px 64px}
 .btn.big{width:100%;font-size:22px;min-height:62px}
 .btn.w{width:100%}
 .btn:disabled{filter:grayscale(1) brightness(.75);cursor:default}
@@ -71,24 +76,24 @@ h2{font-size:21px;margin:22px 0 10px;color:#fff;text-shadow:2px 2px 0 #000;font-
 /* Truhen / Decks */
 .deck{display:flex;align-items:center;gap:12px;cursor:pointer}
 .deck .emo{font-size:30px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;flex:none}
-.tag{display:inline-block;padding:1px 8px;font-size:14px;font-weight:700;border:2px solid #000;color:#fff;text-shadow:1px 1px 0 #000;white-space:nowrap}
-.tag.due{background:#d9822b} .tag.done{background:#2e9e45} .tag.new{background:#3b7bd6}
+.tag{display:inline-block;padding:1px 8px;font-size:15px;font-weight:700;border:2px solid #000;color:#fff;text-shadow:1px 1px 0 #000;white-space:nowrap}
+.tag.due{background:#b85f12} .tag.done{background:#23803a} .tag.new{background:#2c63b8}
 .boxbar{display:flex;gap:2px;height:12px;margin-top:8px;background:#373737;border:2px solid #000}
 .boxbar span{display:block;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;color:var(--ink2);margin-top:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:16px;color:var(--ink2);margin-top:10px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend img{width:18px;height:18px}
 /* Tab-Leiste */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#2b2b2b;border-top:3px solid #000;box-shadow:inset 0 3px 0 #555;display:flex;justify-content:center;padding:4px 4px calc(var(--sb) + 4px);z-index:20;gap:4px}
-nav.tabs button{flex:1;max-width:150px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px;color:#aaa;text-shadow:1px 1px 0 #000;border:3px solid transparent}
-nav.tabs button img{width:30px;height:30px;filter:brightness(.6)}
+nav.tabs button{flex:1;max-width:150px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:15px;color:#d6d6d6;text-shadow:2px 2px 0 #000;border:3px solid transparent}
+nav.tabs button img{width:30px;height:30px;filter:brightness(.75)}
 nav.tabs button.on{color:#fff;background:#8b8b8b;border-color:#000;box-shadow:inset 3px 3px 0 rgba(255,255,255,.4),inset -3px -3px 0 rgba(0,0,0,.4)}
 nav.tabs button.on img{filter:none}
 /* Lernrunde */
 .sess-top{display:flex;align-items:center;gap:12px;margin:0 0 14px}
 .sess-top .xpwrap{text-align:left}
 .qcard{min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 16px;position:relative}
-.qcard .label{position:absolute;top:10px;left:14px;font-size:15px;color:var(--muted);font-weight:600}
+.qcard .label{position:absolute;top:10px;left:14px;font-size:16px;color:var(--muted);font-weight:600}
 .qcard .newb{position:absolute;top:8px;right:12px}
 .qtext{font-size:36px;font-weight:700;line-height:1.15;word-break:break-word;color:var(--ink)}
 .atext{font-size:30px;font-weight:700;color:#1d6b14;margin-top:16px;word-break:break-word}
@@ -124,12 +129,12 @@ select.inp{padding:10px}
 .field{display:block;margin-bottom:14px}
 .field>span{display:block;font-size:16px;font-weight:600;color:var(--ink2);margin-bottom:6px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{flex:1 1 auto;padding:8px 10px;min-height:44px;font-size:16px;font-weight:600;background:#8b8b8b;color:#fff;text-shadow:1px 1px 0 #333;border:3px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.4)}
+.seg button{flex:1 1 auto;padding:8px 10px;min-height:44px;font-size:16px;font-weight:600;background:#6a6a6a;color:#fff;text-shadow:2px 2px 0 #000;border:3px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.4)}
 .forpick{display:flex;flex-wrap:wrap;gap:6px}
-.forpick button{flex:1 1 auto;padding:8px 10px;min-height:44px;font-size:16px;font-weight:600;background:#8b8b8b;color:#fff;text-shadow:1px 1px 0 #333;border:3px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.4)}
+.forpick button{flex:1 1 auto;padding:8px 10px;min-height:44px;font-size:16px;font-weight:600;background:#6a6a6a;color:#fff;text-shadow:2px 2px 0 #000;border:3px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.4)}
 .forpick button.on{background:var(--green);box-shadow:inset -2px -2px 0 rgba(255,255,255,.35),inset 2px 2px 0 rgba(0,0,0,.45)}
 .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.themes button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;font-size:15px;font-weight:600;background:#8b8b8b;color:#fff;text-shadow:1px 1px 0 #333;border:3px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.4)}
+.themes button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;font-size:15px;font-weight:600;background:#6a6a6a;color:#fff;text-shadow:2px 2px 0 #000;border:3px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.4)}
 .themes button .e{font-size:30px;line-height:1.1}
 .themes button.on{background:var(--green);box-shadow:inset -2px -2px 0 rgba(255,255,255,.35),inset 2px 2px 0 rgba(0,0,0,.45)}
 .seg button.on{background:var(--green);box-shadow:inset -2px -2px 0 rgba(255,255,255,.35),inset 2px 2px 0 rgba(0,0,0,.45)}
@@ -156,12 +161,12 @@ select.inp{padding:10px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tile{text-align:center;padding:12px 6px}
 .tile .v{font-size:28px;font-weight:700;line-height:1.1}
-.tile .l{font-size:14px;color:var(--ink2);margin-top:4px}
+.tile .l{font-size:15px;color:var(--ink2);margin-top:4px}
 .chart{display:flex;align-items:flex-end;gap:3px;height:130px;padding-top:6px;border-bottom:3px solid #555}
 .chart .col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative;outline:none}
 .chart .bar{background:var(--green);border:2px solid #000;border-bottom:0;box-shadow:inset 2px 2px 0 rgba(255,255,255,.4)}
 .chart .col:hover .bar,.chart .col:focus .bar{background:#8fe04f}
-.chart-x{display:flex;gap:3px;font-size:13px;color:var(--ink2);margin-top:4px}
+.chart-x{display:flex;gap:3px;font-size:14px;color:var(--ink2);margin-top:4px}
 .chart-x span{flex:1;text-align:center}
 .tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#100010;border:2px solid #2a0a5a;color:#fff;font-size:14px;padding:4px 8px;white-space:nowrap;display:none;z-index:5}
 .chart .col:hover .tip,.chart .col:focus .tip{display:block}
@@ -175,7 +180,7 @@ select.inp{padding:10px}
 .block-fall{position:fixed;top:-30px;width:22px;height:22px;z-index:70;pointer-events:none;image-rendering:pixelated;animation:fall steps(18) forwards}
 @keyframes fall{to{transform:translateY(112vh) rotate(360deg)}}
 .empty{text-align:center;padding:24px 8px;color:var(--ink2)}
-.recent{font-size:15px;color:var(--ink2);margin-top:10px}
+.recent{font-size:16px;color:var(--ink2);margin-top:10px}
 /* Zufalls-Ereignisse: Wiese mit Besuchern */
 .lane-space{height:58px;margin-bottom:8px}
 #lane{position:absolute;left:0;right:0;top:calc(var(--st) + 88px);height:58px;z-index:12;overflow:hidden;pointer-events:none;display:none}
@@ -201,7 +206,7 @@ body.night #veil{opacity:1}
 /* Login, Aktivierung & Eltern-Bereich */
 .linkbtn{background:none;border:0;color:var(--ink2);text-decoration:underline;font-size:16px;padding:8px;cursor:pointer}
 .codebig{font-size:40px;font-weight:700;letter-spacing:6px;text-align:center;background:#000;color:#8fe04f;border:3px solid #a0a0a0;padding:12px;margin:10px 0;user-select:all}
-.hint{font-size:15px;color:var(--ink2);margin:6px 0 0}
+.hint{font-size:16px;color:var(--ink2);margin:6px 0 0}
 .errbox{background:#5a1010;color:#fff;border:3px solid #000;padding:10px 12px;margin-bottom:12px;font-size:16px}
 .kid{display:flex;align-items:center;gap:12px;cursor:pointer}
 .kid .avatar{width:58px;height:58px;font-size:34px;flex:none}
@@ -222,7 +227,7 @@ body.night #veil{opacity:1}
 <div id="veil"></div>
 <script>
 'use strict';
-const APP_VERSION = '3.6.0';
+const APP_VERSION = '3.7.0';
 const CACHE_KEY = 'lernapp-v3';                  // lokaler Zwischenspeicher des Kinderhandys (Cloud = Wahrheit)
 const LEGACY_KEY = 'lernapp-v1';                 // Spielstand aus v2 – wird nur bei der Aktivierung angeboten
 // Firebase-Projekt „vokabel-craft“ – Werte aus der Firebase-Console (Projekteinstellungen → Web-App)
@@ -454,27 +459,46 @@ function beep(name){
   const SEQ = {ok:[[660,.08,0],[990,.12,.08]], bad:[[196,.22,0,'sawtooth']], pop:[[880,.05,0],[1320,.06,.05]],
     level:[[523,.1,0],[659,.1,.1],[784,.1,.2],[1047,.28,.3]], chest:[[784,.07,0],[988,.07,.07],[1175,.07,.14],[1568,.22,.21]]}[name];
   try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === 'suspended') AC.resume();
+    audioCtx();
     const t0 = AC.currentTime + .01;
     SEQ.forEach(([f, d, st, type]) => { const o = AC.createOscillator(), g = AC.createGain();
       o.type = type || 'square'; o.frequency.value = f;
       g.gain.setValueAtTime(.05, t0 + st); g.gain.exponentialRampToValueAtTime(.0001, t0 + st + d);
-      o.connect(g); g.connect(AC.destination); o.start(t0 + st); o.stop(t0 + st + d + .03); });
+      o.connect(g); g.connect(MASTER); o.start(t0 + st); o.stop(t0 + st + d + .03); });
   } catch(e) {}
 }
 
 // ---------- Geräusche der Besucher (alles synthetisch, keine Audiodateien) ----------
 const CRY = {chicken:'gack', pig:'oink', sheep:'maeh', zombie:'growl', bat:'squeak', red:'engine', blue:'engine', truck:'horn',
   police:'siren', fire:'siren', heli:'heli', pup:'bark', gold:'bark2', cat:'meow'};
-function audioCtx(){ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
-['pointerdown', 'touchend'].forEach(ev => document.addEventListener(ev, function unlock(){     // iPhone: Audio erst nach erstem Tippen erlaubt
-  try { audioCtx(); } catch(e) {} document.removeEventListener(ev, unlock); }, {passive:true}));
+// iPhone: (1) Web-Audio ist sonst beim Stummschalter stumm (Vorlesen nicht) → Audio-Sitzung „playback“ (iOS 17+).
+// (2) Nach dem Vorlesen / Sperrbildschirm steht der Kontext auf „interrupted“ oder „suspended“ und lässt sich nur beim Tippen
+//     wieder starten → bei JEDEM Tippen prüfen, nicht nur beim ersten. (3) Lautstärke über Master + Kompressor.
+let MASTER = null, unlocked = false;
+try { if (typeof navigator !== 'undefined' && navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e) {}
+function audioCtx(){
+  if (!AC){
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    MASTER = AC.createGain(); MASTER.gain.value = 1.5;
+    if (AC.createDynamicsCompressor){ const c = AC.createDynamicsCompressor(); MASTER.connect(c); c.connect(AC.destination); }
+    else MASTER.connect(AC.destination);
+  }
+  if (AC.state !== 'running'){ try { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); } catch(e) {} }
+  return AC;
+}
+function wakeAudio(){
+  try {
+    const ac = audioCtx();
+    if (!unlocked){ unlocked = true;                     // ältere iPhones: einmal einen stillen Ton im Tipp-Ereignis abspielen
+      const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); }
+  } catch(e) {}
+}
+['pointerdown', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, wakeAudio, {passive:true, capture:true}));
 function cry(kind, tries = 0){
   const name = CRY[kind]; if (!name || profile()?.sound === false) return;
-  if (canSpeak && spBusy()){ if (tries < 6) setTimeout(() => cry(kind, tries + 1), 400); return; }   // nicht über das Vorlesen legen
+  if (canSpeak && spBusy() && tries < 6){ setTimeout(() => cry(kind, tries + 1), 400); return; }   // nicht über das Vorlesen legen – nach 2,4 s trotzdem
   try {
-    const ac = audioCtx(), t = ac.currentTime + .02, out = ac.createGain(); out.gain.value = 1; out.connect(ac.destination);
+    const ac = audioCtx(), t = ac.currentTime + .02, out = ac.createGain(); out.gain.value = 2.2; out.connect(MASTER);
     const env = (g, at, len, peak) => { g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(peak, at + Math.min(.03, len / 4)); g.gain.exponentialRampToValueAtTime(.0001, at + len); };
     const tone = (type, f0, f1, at, len, peak, filt) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
       o.frequency.setValueAtTime(f0, at); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, at + len);
@@ -491,13 +515,13 @@ function cry(kind, tries = 0){
       bark2: () => [0, .2, .4].forEach(d => { tone('sawtooth', 620, 280, t + d, .12, .08, 1600); noise(t + d, .07, .04, 1100, 2); }),
       meow:  () => { const o = tone('triangle', 560, 480, t, .55, .08); o.frequency.linearRampToValueAtTime(880, t + .2); o.frequency.linearRampToValueAtTime(460, t + .55); wobble(o, 7, 14, t, .55); },
       siren: () => [0, 1, 2, 3].forEach(i => tone('square', i % 2 ? 587 : 784, i % 2 ? 587 : 784, t + i * .34, .32, .045, 2200)),
-      heli:  () => { for (let i = 0; i < 12; i++) noise(t + i * .085, .06, .12, 180, .8, 'lowpass'); tone('sawtooth', 95, 95, t, 1.0, .025, 400); },
-      engine:() => { const o = tone('sawtooth', 70, 230, t, .85, .07, 900); wobble(o, 28, 12, t, .85); },
+      heli:  () => { for (let i = 0; i < 12; i++) noise(t + i * .085, .06, .16, 520, 1.2); tone('sawtooth', 190, 190, t, 1.0, .04, 1200); },
+      engine:() => { const o = tone('sawtooth', 160, 460, t, .85, .08, 2200); wobble(o, 28, 20, t, .85); },
       horn:  () => [0, .32].forEach(d => { tone('square', 311, 311, t + d, .24, .045, 1500); tone('square', 392, 392, t + d, .24, .035, 1500); }),
       gack:  () => [0, .12, .24].forEach((d, i) => tone('square', 900 + i * 120, 1300 + i * 120, t + d, .08, .05, 3000)),
-      oink:  () => [0, .26].forEach(d => { const o = tone('sawtooth', 210, 150, t + d, .2, .09, 900); wobble(o, 35, 25, t + d, .2); }),
+      oink:  () => [0, .26].forEach(d => { const o = tone('sawtooth', 340, 240, t + d, .2, .1, 1600); wobble(o, 35, 30, t + d, .2); }),
       maeh:  () => { const o = tone('sawtooth', 380, 340, t, .7, .07, 1800); wobble(o, 22, 30, t, .7); },
-      growl: () => { const o = tone('sawtooth', 95, 70, t, .9, .09, 500); wobble(o, 9, 18, t, .9); noise(t, .9, .03, 300, 1); },
+      growl: () => { const o = tone('sawtooth', 190, 140, t, .9, .1, 1100); wobble(o, 9, 25, t, .9); noise(t, .9, .05, 600, 1); },
       squeak:() => [0, .1, .2].forEach(d => tone('sine', 2600, 3400, t + d, .06, .05))
     })[name]();
   } catch(e) {}
@@ -1281,8 +1305,8 @@ function viewHome(){
   const today = (S.stats[S.active]?.days || {})[dayKey()] || {n:0, ok:0};
   return topBar() + `
   <div class="plank stack">
-    <div class="row between"><div><div style="font-size:15px">Tages-Quest</div><div style="font-size:44px;font-weight:700;line-height:1">${due}</div><div>Wörter fällig</div></div>
-      <div style="text-align:right"><div style="font-size:28px;font-weight:700">${today.n}</div><div class="small">heute geübt</div></div></div>
+    <div class="row between"><div><div class="qlab">Tages-Quest</div><div class="qnum" style="font-size:46px;font-weight:700;line-height:1.05">${due}</div><div>Wörter fällig</div></div>
+      <div style="text-align:right"><div class="qnum w" style="font-size:30px;font-weight:700;line-height:1.05">${today.n}</div><div class="small">heute geübt</div></div></div>
     <div class="small">${neu} neue Wörter warten${today.n ? ` · heute ${Math.round(today.ok / today.n * 100)} % richtig` : ''}</div>
     <button class="btn primary big" data-act="setup" data-v="all" ${S.decks.length ? '' : 'disabled'}>${img(T.pick)} ${due ? TH.t.due : TH.t.neu}</button>
   </div>
