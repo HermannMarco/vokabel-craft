@@ -140,6 +140,7 @@ select.inp{padding:10px}
 #sheet.open{display:block}
 #sheet .shade{position:absolute;inset:0;background:rgba(0,0,0,.6)}
 #sheet .sheet-panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;max-width:640px;margin:0 auto;padding:16px 16px calc(var(--sb) + 18px);animation:up .2s steps(4)}
+#sheet .sheet-x{position:sticky;top:0;float:right;margin:-6px -6px 4px 10px;z-index:3}
 @keyframes up{from{transform:translateY(60px)}to{transform:none}}
 #toast{position:fixed;left:50%;bottom:calc(var(--sb) + 100px);transform:translateX(-50%);background:rgba(0,0,0,.85);border:3px solid #000;color:#fff;padding:10px 16px;font-size:17px;text-shadow:2px 2px 0 #000;opacity:0;pointer-events:none;transition:opacity .15s;z-index:90;max-width:92vw;text-align:center}
 #toast.show{opacity:1}
@@ -196,7 +197,7 @@ select.inp{padding:10px}
 @keyframes wobble{50%{transform:rotate(-8deg)}}
 #veil{position:fixed;inset:0;background:radial-gradient(circle at 80% 12%,rgba(255,255,230,.35) 0 18px,transparent 19px),rgba(8,10,45,.32);z-index:11;pointer-events:none;opacity:0;transition:opacity 1.2s}
 body.night #veil{opacity:1}
-.pop-at{position:fixed;transform:translateX(-50%);color:#fff;font-size:22px;font-weight:700;text-shadow:2px 2px 0 #000;pointer-events:none;z-index:85;animation:pop 2.8s steps(20) forwards;white-space:nowrap}
+.pop-at{position:fixed;transform:translateX(-50%);color:#fff;font-size:22px;font-weight:700;text-shadow:2px 2px 0 #000;pointer-events:none;z-index:85;animation:pop 2.8s steps(20) forwards;max-width:calc(100vw - 24px);text-align:center;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.35);padding:4px 12px}
 /* Login, Aktivierung & Eltern-Bereich */
 .linkbtn{background:none;border:0;color:var(--ink2);text-decoration:underline;font-size:16px;padding:8px;cursor:pointer}
 .codebig{font-size:40px;font-weight:700;letter-spacing:6px;text-align:center;background:#000;color:#8fe04f;border:3px solid #a0a0a0;padding:12px;margin:10px 0;user-select:all}
@@ -221,7 +222,7 @@ body.night #veil{opacity:1}
 <div id="veil"></div>
 <script>
 'use strict';
-const APP_VERSION = '3.4.0';
+const APP_VERSION = '3.6.0';
 const CACHE_KEY = 'lernapp-v3';                  // lokaler Zwischenspeicher des Kinderhandys (Cloud = Wahrheit)
 const LEGACY_KEY = 'lernapp-v1';                 // Spielstand aus v2 – wird nur bei der Aktivierung angeboten
 // Firebase-Projekt „vokabel-craft“ – Werte aus der Firebase-Console (Projekteinstellungen → Web-App)
@@ -463,11 +464,50 @@ function beep(name){
   } catch(e) {}
 }
 
+// ---------- Geräusche der Besucher (alles synthetisch, keine Audiodateien) ----------
+const CRY = {chicken:'gack', pig:'oink', sheep:'maeh', zombie:'growl', bat:'squeak', red:'engine', blue:'engine', truck:'horn',
+  police:'siren', fire:'siren', heli:'heli', pup:'bark', gold:'bark2', cat:'meow'};
+function audioCtx(){ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+['pointerdown', 'touchend'].forEach(ev => document.addEventListener(ev, function unlock(){     // iPhone: Audio erst nach erstem Tippen erlaubt
+  try { audioCtx(); } catch(e) {} document.removeEventListener(ev, unlock); }, {passive:true}));
+function cry(kind, tries = 0){
+  const name = CRY[kind]; if (!name || profile()?.sound === false) return;
+  if (canSpeak && spBusy()){ if (tries < 6) setTimeout(() => cry(kind, tries + 1), 400); return; }   // nicht über das Vorlesen legen
+  try {
+    const ac = audioCtx(), t = ac.currentTime + .02, out = ac.createGain(); out.gain.value = 1; out.connect(ac.destination);
+    const env = (g, at, len, peak) => { g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(peak, at + Math.min(.03, len / 4)); g.gain.exponentialRampToValueAtTime(.0001, at + len); };
+    const tone = (type, f0, f1, at, len, peak, filt) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+      o.frequency.setValueAtTime(f0, at); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, at + len);
+      let n = o; if (filt){ const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filt; o.connect(f); n = f; }
+      n.connect(g); g.connect(out); env(g, at, len, peak); o.start(at); o.stop(at + len + .05); return o; };
+    const noise = (at, len, peak, freq, q, type = 'bandpass') => { const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * len), ac.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = type; f.frequency.value = freq; f.Q.value = q || 1;
+      s.connect(f); f.connect(g); g.connect(out); env(g, at, len, peak); s.start(at); s.stop(at + len + .02); return g; };
+    const wobble = (osc, rate, depth, at, len) => { const l = ac.createOscillator(), g = ac.createGain(); l.frequency.value = rate; g.gain.value = depth;
+      l.connect(g); g.connect(osc.frequency); l.start(at); l.stop(at + len + .05); };
+    ({
+      bark:  () => [0, .22].forEach(d => { tone('sawtooth', 520, 230, t + d, .14, .09, 1400); noise(t + d, .08, .05, 900, 2); }),
+      bark2: () => [0, .2, .4].forEach(d => { tone('sawtooth', 620, 280, t + d, .12, .08, 1600); noise(t + d, .07, .04, 1100, 2); }),
+      meow:  () => { const o = tone('triangle', 560, 480, t, .55, .08); o.frequency.linearRampToValueAtTime(880, t + .2); o.frequency.linearRampToValueAtTime(460, t + .55); wobble(o, 7, 14, t, .55); },
+      siren: () => [0, 1, 2, 3].forEach(i => tone('square', i % 2 ? 587 : 784, i % 2 ? 587 : 784, t + i * .34, .32, .045, 2200)),
+      heli:  () => { for (let i = 0; i < 12; i++) noise(t + i * .085, .06, .12, 180, .8, 'lowpass'); tone('sawtooth', 95, 95, t, 1.0, .025, 400); },
+      engine:() => { const o = tone('sawtooth', 70, 230, t, .85, .07, 900); wobble(o, 28, 12, t, .85); },
+      horn:  () => [0, .32].forEach(d => { tone('square', 311, 311, t + d, .24, .045, 1500); tone('square', 392, 392, t + d, .24, .035, 1500); }),
+      gack:  () => [0, .12, .24].forEach((d, i) => tone('square', 900 + i * 120, 1300 + i * 120, t + d, .08, .05, 3000)),
+      oink:  () => [0, .26].forEach(d => { const o = tone('sawtooth', 210, 150, t + d, .2, .09, 900); wobble(o, 35, 25, t + d, .2); }),
+      maeh:  () => { const o = tone('sawtooth', 380, 340, t, .7, .07, 1800); wobble(o, 22, 30, t, .7); },
+      growl: () => { const o = tone('sawtooth', 95, 70, t, .9, .09, 500); wobble(o, 9, 18, t, .9); noise(t, .9, .03, 300, 1); },
+      squeak:() => [0, .1, .2].forEach(d => tone('sine', 2600, 3400, t + d, .06, .05))
+    })[name]();
+  } catch(e) {}
+}
+
 // ---------- Zufalls-Ereignisse während der Lernrunde ----------
 let evTimer = null;
 const eventsOn = () => profile()?.events !== false;
-function startEvents(){ stopEvents(); if (!eventsOn()) return; scheduleEvent(12000 + Math.random() * 8000); }
-function scheduleEvent(ms){ clearTimeout(evTimer); evTimer = setTimeout(() => { if (view.name !== 'session') return; randomEvent(); scheduleEvent(25000 + Math.random() * 20000); }, ms); }
+function startEvents(){ stopEvents(); if (!eventsOn()) return; scheduleEvent(20000 + Math.random() * 10000); }
+function scheduleEvent(ms){ clearTimeout(evTimer); evTimer = setTimeout(() => { if (view.name !== 'session') return; randomEvent(); scheduleEvent(40000 + Math.random() * 30000); }, ms); }
 function stopEvents(){ clearTimeout(evTimer); evTimer = null; $('#lane').innerHTML = ''; $('#lane').classList.remove('on'); document.body.classList.remove('night'); }
 function randomEvent(){
   if ($('#lane .mob:not(.egg)')) return;                 // immer nur ein Besucher gleichzeitig
@@ -489,6 +529,7 @@ function spawn(kind, x){
   el.style.setProperty('--dur', m.dur + 's');
   if (!ltr) el.classList.add('flip');
   lane.appendChild(el);
+  setTimeout(() => { if (el.isConnected) cry(kind); }, Math.min(1200, m.dur * 250));     // wenn er im Bild ist, kurz bellen/hupen/…
   if (m.night && Math.random() < .5){ document.body.classList.add('night'); setTimeout(() => document.body.classList.remove('night'), m.dur * 1000); }
   if (m.drop && Math.random() < m.drop[1]) setTimeout(() => {           // z. B. Huhn legt unterwegs ein Ei
     if (!el.isConnected) return;
@@ -498,13 +539,18 @@ function spawn(kind, x){
   setTimeout(() => el.remove(), m.dur * 1000 + 100);
   return el;
 }
-function popAt(x, y, text){ const s = document.createElement('div'); s.className = 'pop-at'; s.style.left = x + 'px'; s.style.top = y + 'px'; s.textContent = text; document.body.appendChild(s); setTimeout(() => s.remove(), 2900); }
+function popAt(x, y, text){                                         // Text Richtung Mitte ziehen und im Bildschirm halten
+  const s = document.createElement('div'), W = window.innerWidth; s.className = 'pop-at'; s.textContent = text;
+  s.style.top = Math.max(8, y) + 'px'; s.style.left = W / 2 + 'px'; document.body.appendChild(s);
+  const half = (s.offsetWidth || 0) / 2, cx = W / 2 + (x - W / 2) * .35;
+  s.style.left = Math.min(Math.max(cx, half + 12), W - half - 12) + 'px';
+  setTimeout(() => s.remove(), 2900); }
 function mobTap(el){
   const kind = el.dataset.kind, m = MOBS[kind], b = el.getBoundingClientRect();
   el.remove(); if (!m) return;
   if (m.night) document.body.classList.remove('night');
   addXP(m.xp); beep(kind === 'chest' ? 'chest' : 'pop');
-  popAt(b.left + b.width / 2, b.top - 10, `${m.sound} +${m.xp} XP`);
+  popAt(b.left + b.width / 2, b.bottom + 14, `${m.sound} +${m.xp} XP`);
   if (sess){ sess.found[kind] = (sess.found[kind] || 0) + 1; const x = $('.sess-top .lvl'); if (x) x.textContent = '+' + sess.xp + ' XP'; }
 }
 
@@ -576,7 +622,9 @@ const shuffle = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--){ cons
 const langName = code => (LANGS.find(l => l.code === code) || {name:'Fremdsprache'}).name;
 const profile = () => S.profiles.find(p => p.id === S.active);
 const CFG = () => (MODE === 'child' && profile() && profile().cfg) || {};          // von den Eltern gesetzt: {hide:[…], pre:bool}
-const isPre = () => !!CFG().pre;                                                    // Vorschul-Modus
+// Vorschul-Modus: steht seit v3.6 in settings.pre (Eltern UND Kinderhandy dürfen es schreiben), cfg.pre nur noch als Altwert
+const preOf = (settings, cfg) => settings && settings.pre !== undefined ? !!settings.pre : !!(cfg || {}).pre;
+const isPre = () => MODE === 'child' && !!profile() && preOf(profile(), profile().cfg);
 const picOf = c => c && c.note && !/[A-Za-zÄÖÜäöüß]/.test(c.note) ? c.note.trim() : '';   // Merkhilfe ist ein Bild (Emoji)?
 const deckById = id => S.decks.find(d => d.id === id);
 function prog(pid = S.active){ return S.progress[pid] || (S.progress[pid] = {}); }
@@ -613,16 +661,33 @@ function xpBlock(){
 
 // ---------- Sprachausgabe ----------
 const canSpeak = 'speechSynthesis' in window;
-function speak(text, lang){
+let spTok = 0;
+const spBusy = () => speechSynthesis.speaking || speechSynthesis.pending;
+// wait = true (automatisches Vorlesen in der Runde): erst das laufende Wort zu Ende sprechen lassen, dann das neue –
+// sonst überlagern sich auf dem iPhone altes und neues Wort (cancel() + speak() direkt hintereinander ist dort unzuverlässig)
+function speak(text, lang, wait){
   if (!canSpeak || !lang || !text) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(String(text).replace(/\(.*?\)/g, '').replace(/…/g, ''));
-  u.lang = lang; u.rate = (profile()?.rate) || 0.9;
-  const vs = speechSynthesis.getVoices();
-  const v = vs.find(v => v.lang === lang) || vs.find(v => v.lang.replace('_','-').startsWith(lang.slice(0,2)));
-  if (v) u.voice = v;
-  speechSynthesis.speak(u);
+  const tok = ++spTok;
+  const say = () => {
+    if (tok !== spTok) return;
+    const u = new SpeechSynthesisUtterance(String(text).replace(/\(.*?\)/g, '').replace(/…/g, ''));
+    u.lang = lang; u.rate = (profile()?.rate) || 0.9;
+    const vs = speechSynthesis.getVoices();
+    const v = vs.find(v => v.lang === lang) || vs.find(v => v.lang.replace('_','-').startsWith(lang.slice(0,2)));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  };
+  if (wait && spBusy()){
+    const t0 = Date.now();
+    const poll = () => { if (tok !== spTok) return;
+      if (!spBusy()) setTimeout(say, 200);
+      else if (Date.now() - t0 > 4000){ speechSynthesis.cancel(); setTimeout(say, 250); }
+      else setTimeout(poll, 100); };
+    poll(); return;
+  }
+  if (spBusy()){ speechSynthesis.cancel(); setTimeout(say, 120); } else say();
 }
+function stopSpeak(){ spTok++; if (canSpeak) speechSynthesis.cancel(); }
 if (canSpeak) speechSynthesis.getVoices();
 
 // ---------- Antwort-Prüfung ----------
@@ -682,7 +747,7 @@ let view = {name:'home'};
 let sess = null;
 let pendingRender = false;                       // Cloud-Daten kamen, während eine Runde oder ein Dialog offen war
 function go(name, extra = {}){
-  view = {name, ...extra}; if (canSpeak) speechSynthesis.cancel(); render(); window.scrollTo(0, 0);
+  view = {name, ...extra}; stopSpeak(); render(); window.scrollTo(0, 0);
   if (MODE === 'child' && name === 'result') pushSummary(true);
 }
 const CHILD_VIEWS = {home:viewHome, decks:viewDecks, deck:viewDeck, stats:viewStats, settings:viewSettings, session:viewSession, result:viewResult};
@@ -871,7 +936,7 @@ function viewPChild(){
     <div><b>Welt</b><div class="muted small">So sieht die App auf dem Handy von ${esc(c.name)} aus. ${esc(c.name)} kann sie auch selbst unter „Mehr“ ändern.</div>
       <div style="margin-top:8px"><div class="themes">${Object.entries(THEMES).map(([id, w]) => `<button class="${themeOf((c.settings || {}).theme) === id ? 'on' : ''}" data-act="setChildTheme" data-v="${id}" data-id="${cid}"><span class="e">${w.emoji}</span>${w.name}</button>`).join('')}</div></div></div>
     <div class="row between" style="gap:12px"><div class="grow"><b>🧸 Vorschul-Modus</b><div class="muted small">Für Kinder, die noch nicht lesen: Bild ansehen und Wort anhören, oder das Wort hören und das passende Bild antippen. Kein Tippen, keine eigenen Vokabeln. Braucht Wörter mit einem Emoji als Merkhilfe.</div></div>
-      <button class="btn ${(c.cfg || {}).pre ? 'primary' : ''}" data-act="toggleCfg" data-id="${cid}" data-k="pre">${(c.cfg || {}).pre ? 'An' : 'Aus'}</button></div>
+      <button class="btn ${preOf(c.settings, c.cfg) ? 'primary' : ''}" data-act="toggleCfg" data-id="${cid}" data-k="pre">${preOf(c.settings, c.cfg) ? 'An' : 'Aus'}</button></div>
     <div><b>Starter-Truhen</b><div class="muted small">Grün = ${esc(c.name)} sieht die Truhe. Ausblenden löscht keinen Lernstand.</div>
       <div class="forpick" style="margin-top:8px">${STARTER.map(t => `<button data-act="toggleStarter" data-id="${cid}" data-v="${t.id}" class="${((c.cfg || {}).hide || []).includes(t.id) ? '' : 'on'}">${esc(t.emoji)} ${esc(t.name)}</button>`).join('')}</div>
       <div class="row" style="margin-top:8px"><button class="btn grow" data-act="starterAll" data-id="${cid}" data-v="show">Alle zeigen</button><button class="btn grow" data-act="starterAll" data-id="${cid}" data-v="hide">Alle ausblenden</button></div></div>
@@ -937,7 +1002,7 @@ const base = {cards:{}, days:{}, xp:0, settings:'', emoji:'', decks:{child:{}, f
 const clone = o => JSON.parse(JSON.stringify(o || {}));
 const famRef = (fid, db = fb.db) => db.collection('families').doc(fid);
 const childRef = (fid, cid, db = fb.db) => famRef(fid, db).collection('children').doc(cid);
-const SETTING_KEYS = ['auto', 'rate', 'events', 'sound', 'opts', 'theme'];
+const SETTING_KEYS = ['auto', 'rate', 'events', 'sound', 'opts', 'theme', 'pre'];
 const settingsOf = p => { const o = {}; SETTING_KEYS.forEach(k => { if (p[k] !== undefined) o[k] = p[k]; }); return o; };
 const deckDoc = d => ({name:d.name, emoji:d.emoji, lang:d.lang || '', created:d.created || 0, ...(d.for && d.for.length ? {for:d.for.slice()} : {}), cards:d.cards.map(c => ({id:c.id, front:c.front, back:c.back, note:c.note || ''}))});
 const mapJSON = list => { const o = {}; list.forEach(d => o[d.id] = JSON.stringify(deckDoc(d))); return o; };
@@ -1357,8 +1422,8 @@ function afterSessionRender(){
   const key = sess.phase + sess.i + '-' + sess.token;
   if (!auto || sess.spokeFor === key) return;
   sess.spokeFor = key;
-  if (sess.phase === 'ask' && x.qLang) speak(x.q, x.qLang);
-  if (sess.phase === 'answered' && x.aLang) speak(x.a, x.aLang);
+  if (sess.phase === 'ask' && x.qLang) speak(x.q, x.qLang, true);
+  if (sess.phase === 'answered' && x.aLang) speak(x.a, x.aLang, true);
 }
 function answer(ok){ sess.pending = ok; sess.phase = 'answered'; beep(ok ? 'ok' : 'bad'); render(); }
 function next(){
@@ -1550,6 +1615,7 @@ function viewSettings(){
     <div class="toggle"><div><b>Zufalls-Ereignisse</b><div class="muted small">${TH.t.events}</div></div><button class="switch ${p.events !== false ? 'on' : ''}" data-act="toggleOpt" data-k="events" aria-label="Zufalls-Ereignisse"></button></div>
     <div class="toggle"><div><b>Geräusche</b><div class="muted small">8-Bit-Töne bei richtig/falsch</div></div><button class="switch ${p.sound !== false ? 'on' : ''}" data-act="toggleOpt" data-k="sound" aria-label="Geräusche"></button></div>
     <div class="toggle"><b>Bild ändern</b><button class="btn" data-act="editProfile">${esc(p.emoji)}</button></div>
+    <div class="toggle"><div><b>🧸 Vorschul-Modus</b><div class="muted small">Bilder statt Lesen – zum Umschalten fragen wir kurz die Eltern</div></div><button class="switch ${isPre() ? 'on' : ''}" data-act="togglePre" aria-label="Vorschul-Modus"></button></div>
   </div>
   <h2>Spielstand</h2>
   <div class="panel"><div class="muted small">Dein Spielstand wird automatisch gespeichert – auch ohne Internet, er wird dann später übertragen. Deine Eltern können sehen, wie gut du vorankommst.</div></div>
@@ -1569,7 +1635,7 @@ function pickFile(accept, cb){
 }
 
 // ---------- Sheet ----------
-function openSheet(html){ $('#sheetBody').innerHTML = html; $('#sheet').classList.add('open'); }
+function openSheet(html){ $('#sheetBody').innerHTML = `<button class="icon-btn sheet-x" data-act="closeSheet" aria-label="Schließen">✕</button>` + html; $('#sheet').classList.add('open'); }
 function closeSheet(){ $('#sheet').classList.remove('open'); if (pendingRender) render(); }
 const emoChosen = () => $('#pEmo .on')?.dataset.v;
 const shareText = code => `Einladung zu Vokabel-Craft: ${location.origin}${location.pathname}?code=${code} (Code: ${code})`;
@@ -1661,7 +1727,16 @@ const ACT = {
   }),
   openChild: el => { const id = el.dataset.id; go('child', {id}); loadDetail(id); },
   toggleCfg: el => { const c = P.children.find(x => x.id === el.dataset.id); if (!c) return;
+    if (el.dataset.k === 'pre'){                                         // Vorschul-Modus: gemeinsames Feld mit dem Kinderhandy
+      const v = !preOf(c.settings, c.cfg); c.settings = {...(c.settings || {}), pre: v}; c.cfg = {...(c.cfg || {}), pre: v}; render();
+      childRef(P.fid, c.id).update({'settings.pre': v, 'cfg.pre': v}).catch(onWriteErr); return; }
     setCfg(c, {...(c.cfg || {}), [el.dataset.k]: !(c.cfg || {})[el.dataset.k]}); },
+  togglePre: () => {                                                     // Kinderhandy: mit kleiner Eltern-Frage gegen versehentliches Umschalten
+    const p = profile(), v = !isPre(), a = 3 + Math.floor(Math.random() * 6), b = 2 + Math.floor(Math.random() * 7);
+    const r = prompt(`Für Eltern: Vorschul-Modus ${v ? 'einschalten' : 'ausschalten'}?\nBitte ausrechnen: ${a} + ${b} = ?`);
+    if (r === null) return;
+    if (Number(String(r).trim()) !== a + b){ toast('Leider falsch – nichts geändert'); return; }
+    p.pre = v; save(); render(); toast(v ? '🧸 Vorschul-Modus ist an' : 'Vorschul-Modus ist aus'); },
   toggleStarter: el => { const c = P.children.find(x => x.id === el.dataset.id); if (!c) return;
     const h = new Set((c.cfg || {}).hide || []); h.has(el.dataset.v) ? h.delete(el.dataset.v) : h.add(el.dataset.v);
     setCfg(c, {...(c.cfg || {}), hide: STARTER.map(t => t.id).filter(id => h.has(id))}); },
