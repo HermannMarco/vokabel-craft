@@ -229,7 +229,7 @@ body.night #veil{opacity:1}
 <div id="veil"></div>
 <script>
 'use strict';
-const APP_VERSION = '3.7.1';
+const APP_VERSION = '3.8.0';
 const CACHE_KEY = 'lernapp-v3';                  // lokaler Zwischenspeicher des Kinderhandys (Cloud = Wahrheit)
 const LEGACY_KEY = 'lernapp-v1';                 // Spielstand aus v2 – wird nur bei der Aktivierung angeboten
 // Firebase-Projekt „vokabel-craft“ – Werte aus der Firebase-Console (Projekteinstellungen → Web-App)
@@ -616,6 +616,10 @@ const STARTER = [
 // und die gerade geladenen Daten eines Kindes (für die Auswertung).
 let MODE = 'loading';                            // loading | welcome | child | parent | locked | error
 let DEV = null;                                  // {fid, cid} – Bindung des Kinderhandys
+// Gast-Kind-Modus (v3.8): Eltern-Gerät spielt für die Dauer der Sitzung als Kind (Eltern-Login bleibt, sessionStorage)
+let GUEST = null; const GUEST_KEY = 'lernapp-gast';
+function guestGet(){ try { return JSON.parse(sessionStorage.getItem(GUEST_KEY)); } catch(e){ return null; } }
+function guestSet(v){ try { v ? sessionStorage.setItem(GUEST_KEY, JSON.stringify(v)) : sessionStorage.removeItem(GUEST_KEY); } catch(e){} }
 function blank(){ return {v:1, profiles:[], active:null, decks:[], progress:{}, stats:{}}; }
 let S = blank();
 let BUILTIN = null;
@@ -632,7 +636,7 @@ function rebuildDecks(){
 const WSRC = () => MODE === 'parent' ? 'family' : 'child';     // welche Truhen auf diesem Gerät bearbeitet werden dürfen
 const writable = d => !!d && d.src === WSRC();
 function save(){
-  if (MODE === 'child'){ try { localStorage.setItem(CACHE_KEY, JSON.stringify({dev:DEV, S})); } catch(e){} }
+  if (MODE === 'child' && !GUEST){ try { localStorage.setItem(CACHE_KEY, JSON.stringify({dev:DEV, S})); } catch(e){} }
   push();
 }
 function readCache(){ try { return JSON.parse(localStorage.getItem(CACHE_KEY)); } catch(e){ return null; } }
@@ -927,7 +931,9 @@ function chartHTML(days){
     <div class="muted small" style="margin-top:8px">14 Tage: ${tot} Abfragen${sec ? ' · ' + mins(sec) + ' Lernzeit' : ''}</div>`;
 }
 function viewPChild(){
-  const c = P.children.find(x => x.id === view.id); if (!c){ view = {name:'home'}; return viewPHome(); }
+  const c = P.children.find(x => x.id === view.id);
+  if (!c && !P.kidsReady) return `<div class="panel empty">Lade …</div>`;              // Kinderliste kommt noch (z. B. nach dem Gast-Modus)
+  if (!c){ view = {name:'home'}; return viewPHome(); }
   const D = P.detail, head = `<div class="top"><button class="btn" data-act="go" data-v="home">‹ Kinder</button></div><h1>${esc(c.emoji)} ${esc(c.name)}</h1>`;
   if (!D || D.cid !== c.id || D.loading) return head + `<div class="panel empty">${D && D.err ? esc(D.err) : 'Lade Lernstand …'}</div>`;
   const cid = c.id, days = S.stats[cid].days, li = levelInfo(c.xp || 0); let tot = 0, tok = 0;
@@ -967,6 +973,9 @@ function viewPChild(){
       <div class="forpick" style="margin-top:8px">${STARTER.map(t => `<button data-act="toggleStarter" data-id="${cid}" data-v="${t.id}" class="${((c.cfg || {}).hide || []).includes(t.id) ? '' : 'on'}">${esc(t.emoji)} ${esc(t.name)}</button>`).join('')}</div>
       <div class="row" style="margin-top:8px"><button class="btn grow" data-act="starterAll" data-id="${cid}" data-v="show">Alle zeigen</button><button class="btn grow" data-act="starterAll" data-id="${cid}" data-v="hide">Alle ausblenden</button></div></div>
   </div>
+  <h2>Auf diesem Gerät spielen</h2>
+  <div class="panel stack"><div class="muted small">Dieses Gerät wird bis zum Schließen der App zum Handy von ${esc(c.name)}. Gelernt wird in ${esc(c.name)}s Lernstand. Zurück geht es unter „Mehr“ mit einer kurzen Eltern-Frage.</div>
+    <button class="btn primary w" data-act="guestStart" data-id="${cid}">📱 Als ${esc(c.name)} spielen</button></div>
   <h2>Verwalten</h2>
   <div class="panel stack"><button class="btn w" data-act="resetChild" data-id="${cid}">Lernstand zurücksetzen</button>
     <button class="btn danger w" data-act="deleteChild" data-id="${cid}">${esc(c.name)} löschen</button></div>`;
@@ -1086,9 +1095,10 @@ async function onAuth(user){
 }
 
 // --- Kind-Modus ---
-function startChild(dev){
+function startChild(dev, guest = false){
+  if (guest){ stopListeners(); $('#sheet').classList.remove('open'); GUEST = dev; view = {name:'home'}; } else GUEST = null;
   DEV = dev; MODE = 'child';
-  const c = readCache();
+  const c = guest ? null : readCache();
   S = c && c.S && c.dev && c.dev.cid === dev.cid ? c.S : blank();
   S.active = dev.cid; S.profiles = (S.profiles || []).filter(p => p.id === dev.cid);
   if (!S.profiles.length) S.profiles = [{id: dev.cid, name: '', emoji: '🧑', xp: 0}];
@@ -1100,14 +1110,14 @@ function startChild(dev){
   render(); listenChild();
 }
 function dataChanged(){
-  if (MODE === 'child'){ try { localStorage.setItem(CACHE_KEY, JSON.stringify({dev:DEV, S})); } catch(e){} }
+  if (MODE === 'child' && !GUEST){ try { localStorage.setItem(CACHE_KEY, JSON.stringify({dev:DEV, S})); } catch(e){} }
   if (view.name === 'session' || $('#sheet').classList.contains('open')) pendingRender = true; else render();
 }
 function listenChild(){
   const {fid, cid} = DEV, me = fb.auth.currentUser.uid, cr = childRef(fid, cid);
   const onErr = e => { if (e && e.code === 'permission-denied') lockDevice(); };
   const L = (ref, fn) => unsub.push(ref.onSnapshot(fn, onErr));
-  L(fb.db.collection('devices').doc(me), s => { if (!s.exists && !s.metadata.fromCache) lockDevice(); });
+  if (!GUEST) L(fb.db.collection('devices').doc(me), s => { if (!s.exists && !s.metadata.fromCache) lockDevice(); });
   L(cr, s => {
     if (!s.exists){ if (!s.metadata.fromCache) lockDevice(); return; }
     const d = s.data(), p = {id: cid, name: d.name, emoji: d.emoji || '🧑', xp: d.xp || 0, ...(d.settings || {}), cfg: d.cfg || {}};
@@ -1141,14 +1151,22 @@ function listenChild(){
 }
 function lockDevice(){
   if (MODE !== 'child') return;
+  if (GUEST){ exitGuest('Das Kind gibt es nicht mehr – zurück im Elternbereich'); return; }
   stopListeners(); stopEvents(); sess = null;
   try { localStorage.removeItem(CACHE_KEY); } catch(e){}
   DEV = null; S = blank(); MODE = 'locked'; closeSheet(); render();
   fb.auth.signOut().catch(() => {});
 }
+function exitGuest(msg){                         // Gast-Kind-Modus beenden → zurück in den Elternbereich
+  const cid = GUEST && GUEST.cid;
+  stopListeners(); stopEvents(); sess = null; closeSheet();
+  GUEST = null; DEV = null; guestSet(null); view = cid && !msg ? {name:'child', id: cid} : {name:'home'};
+  startParent(fb.auth.currentUser).then(() => { if (view.name === 'child' && P.fid) loadDetail(view.id); });
+  if (msg) toast(msg);
+}
 function onWriteErr(e){
   if (e && e.code === 'permission-denied'){
-    if (MODE === 'child') fb.db.collection('devices').doc(fb.auth.currentUser.uid).get().then(s => { if (!s.exists) lockDevice(); }).catch(() => {});
+    if (MODE === 'child' && !GUEST) fb.db.collection('devices').doc(fb.auth.currentUser.uid).get().then(s => { if (!s.exists) lockDevice(); }).catch(() => {});
     else toast('Keine Berechtigung – bitte neu anmelden');
   } else toast('Speichern in der Cloud fehlgeschlagen');
 }
@@ -1198,7 +1216,7 @@ function pushSummary(learned){
     'summary.due': due, 'summary.todayN': td.n, 'summary.todayOk': td.ok, 'summary.day': dayKey()};
   if (learned) upd['summary.lastLearn'] = Date.now();
   childRef(DEV.fid, DEV.cid).update(upd).catch(onWriteErr);
-  fb.db.collection('devices').doc(fb.auth.currentUser.uid).update({lastSeen: Date.now()}).catch(() => {});
+  if (!GUEST) fb.db.collection('devices').doc(fb.auth.currentUser.uid).update({lastSeen: Date.now()}).catch(() => {});
 }
 function offerLegacy(){
   let L; try { L = JSON.parse(localStorage.getItem(LEGACY_KEY)); } catch(e){ return; }
@@ -1213,7 +1231,7 @@ function dropLegacyData(){ try { const raw = localStorage.getItem(LEGACY_KEY); i
 // --- Eltern-Modus ---
 async function startParent(user){
   stopListeners();
-  MODE = 'parent'; Object.assign(P, {uid: user.uid, fid: null, fam: null, children: [], detail: null, loading: true, err: '', decksReady: false});
+  MODE = 'parent'; Object.assign(P, {uid: user.uid, fid: null, fam: null, children: [], kidsReady: false, detail: null, loading: true, err: '', decksReady: false});
   S = blank(); DECKS.family = []; base.decks.family = {};
   if (!PARENT_VIEWS[view.name]) view = {name:'home'};
   render();
@@ -1223,13 +1241,15 @@ async function startParent(user){
   P.loading = false;
   if (q.empty){ render(); return; }
   P.fid = q.docs[0].id; P.fam = q.docs[0].data();
+  const g = guestGet();
+  if (g && g.fid === P.fid && g.cid){ startChild({fid: g.fid, cid: g.cid}, true); return; }
   listenParent(); render();
 }
 function listenParent(){
   const fr = famRef(P.fid), onErr = e => toast('Verbindung: ' + errText(e));
   unsub.push(fr.onSnapshot(s => { if (s.exists){ P.fam = s.data(); dataChanged(); } }, onErr));
   unsub.push(fr.collection('children').onSnapshot(q => {
-    P.children = q.docs.map(x => ({...x.data(), id: x.id})).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); dataChanged(); }, onErr));
+    P.children = q.docs.map(x => ({...x.data(), id: x.id})).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); P.kidsReady = true; dataChanged(); }, onErr));
   unsub.push(fr.collection('decks').onSnapshot(q => {
     DECKS.family = q.docs.map(x => ({...x.data(), id: x.id, src: 'family'})); base.decks.family = mapJSON(DECKS.family); P.decksReady = true; rebuildDecks(); dataChanged(); }, onErr));
 }
@@ -1643,6 +1663,9 @@ function viewSettings(){
     <div class="toggle"><b>Bild ändern</b><button class="btn" data-act="editProfile">${esc(p.emoji)}</button></div>
     <div class="toggle"><div><b>🧸 Vorschul-Modus</b><div class="muted small">Bilder statt Lesen – zum Umschalten fragen wir kurz die Eltern</div></div><button class="switch ${isPre() ? 'on' : ''}" data-act="togglePre" aria-label="Vorschul-Modus"></button></div>
   </div>
+  ${GUEST ? `<h2>Eltern</h2>
+  <div class="panel stack"><div class="muted small">Dieses Gerät ist gerade nur für diese Sitzung ein Kinderhandy. Zurück geht es mit einer kurzen Rechenfrage.</div>
+    <button class="btn w" data-act="guestEnd">👪 Zurück zum Elternbereich</button></div>` : ''}
   <h2>Spielstand</h2>
   <div class="panel"><div class="muted small">Dein Spielstand wird automatisch gespeichert – auch ohne Internet, er wird dann später übertragen. Deine Eltern können sehen, wie gut du vorankommst.</div></div>
   <p class="light small" style="text-align:center;margin-top:20px">Vokabel-Craft v${APP_VERSION}</p>`;
@@ -1751,6 +1774,15 @@ const ACT = {
     if (ACTV){ const id = await createChild(ACTV.db, ACTV.fid, name, emoji, ACTV.uid); ACTV.children.push({id, name, emoji, xp: 0}); closeSheet(); render(); }
     else { await createChild(fb.db, P.fid, name, emoji, P.uid); closeSheet(); toast(name + ' ist angelegt'); }
   }),
+  guestStart: el => { const c = P.children.find(x => x.id === el.dataset.id); if (!c || !P.fid) return;
+    if (!confirm(`Dieses Gerät wird jetzt zum Handy von ${c.name} – bis die App geschlossen wird.\nZurück in den Elternbereich geht es unter „Mehr“.`)) return;
+    guestSet({fid: P.fid, cid: c.id}); startChild({fid: P.fid, cid: c.id}, true); toast('📱 Viel Spaß, ' + c.name + '!', 'gold'); },
+  guestEnd: () => {
+    const a = 3 + Math.floor(Math.random() * 6), b = 2 + Math.floor(Math.random() * 7);
+    const r = prompt(`Für Eltern: zurück zum Elternbereich?\nBitte ausrechnen: ${a} + ${b} = ?`);
+    if (r === null) return;
+    if (Number(String(r).trim()) !== a + b){ toast('Leider falsch'); return; }
+    exitGuest(); },
   openChild: el => { const id = el.dataset.id; go('child', {id}); loadDetail(id); },
   toggleCfg: el => { const c = P.children.find(x => x.id === el.dataset.id); if (!c) return;
     if (el.dataset.k === 'pre'){                                         // Vorschul-Modus: gemeinsames Feld mit dem Kinderhandy
