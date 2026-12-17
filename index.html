@@ -124,7 +124,7 @@ select.inp{padding:10px}
 .fb .note{color:#fff}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .actions.one{grid-template-columns:1fr}
-.xp-pop{position:fixed;left:50%;top:38%;transform:translateX(-50%);color:var(--xp);font-size:34px;font-weight:700;text-shadow:3px 3px 0 #000;pointer-events:none;z-index:80;animation:pop 2s steps(16) forwards}
+.xp-pop{position:fixed;left:50%;top:70px;transform:translateX(-50%);color:var(--xp);font-size:34px;font-weight:700;text-shadow:3px 3px 0 #000;pointer-events:none;z-index:80;animation:pop 2s steps(16) forwards}
 @keyframes pop{0%{opacity:1;transform:translate(-50%,0)}75%{opacity:1;transform:translate(-50%,-28px)}100%{opacity:0;transform:translate(-50%,-48px)}}
 .result-ico{display:block;margin:16px auto 6px;width:96px;height:96px}
 /* Formulare & Sheet */
@@ -229,7 +229,7 @@ body.night #veil{opacity:1}
 <div id="veil"></div>
 <script>
 'use strict';
-const APP_VERSION = '3.8.0';
+const APP_VERSION = '3.9.0';
 const CACHE_KEY = 'lernapp-v3';                  // lokaler Zwischenspeicher des Kinderhandys (Cloud = Wahrheit)
 const LEGACY_KEY = 'lernapp-v1';                 // Spielstand aus v2 – wird nur bei der Aktivierung angeboten
 // Firebase-Projekt „vokabel-craft“ – Werte aus der Firebase-Console (Projekteinstellungen → Web-App)
@@ -631,7 +631,7 @@ const DECKS = {child:[], family:[]};             // zuletzt aus der Cloud gelade
 const forChild = (d, cid) => !d.for || !d.for.length || d.for.includes(cid);   // Familien-Truhe für dieses Kind sichtbar?
 function rebuildDecks(){
   const byNew = a => a.slice().sort((x, y) => (y.created || 0) - (x.created || 0));
-  S.decks = MODE === 'parent' ? byNew(DECKS.family) : [...byNew(DECKS.child), ...byNew(DECKS.family.filter(d => !DEV || forChild(d, DEV.cid))), ...builtinDecks().filter(d => !(CFG().hide || []).includes(d.id))];
+  S.decks = MODE === 'parent' ? byNew(DECKS.family) : [...byNew(DECKS.child), ...byNew(DECKS.family), ...builtinDecks()];   // seit v3.9: alle Truhen für alle Kinder (alte for/hide-Werte werden ignoriert)
 }
 const WSRC = () => MODE === 'parent' ? 'family' : 'child';     // welche Truhen auf diesem Gerät bearbeitet werden dürfen
 const writable = d => !!d && d.src === WSRC();
@@ -655,7 +655,11 @@ const CFG = () => (MODE === 'child' && profile() && profile().cfg) || {};       
 // Vorschul-Modus: steht seit v3.6 in settings.pre (Eltern UND Kinderhandy dürfen es schreiben), cfg.pre nur noch als Altwert
 const preOf = (settings, cfg) => settings && settings.pre !== undefined ? !!settings.pre : !!(cfg || {}).pre;
 const isPre = () => MODE === 'child' && !!profile() && preOf(profile(), profile().cfg);
-const picOf = c => c && c.note && !/[A-Za-zÄÖÜäöüß]/.test(c.note) ? c.note.trim() : '';   // Merkhilfe ist ein Bild (Emoji)?
+// Bild zu einem Wort: Merkhilfe ist ein Emoji – sonst aus dem Bild-Wörterbuch (gilt für alle Truhen, auch eigene)
+const PICS = {"block":"🧱","stone":"🪨","wood":"🪵","tree":"🌳","sword":"🗡️","pickaxe":"⛏️","axe":"🪓","gold":"🪙","diamond":"💎","door":"🚪","bed":"🛏️","night":"🌙","to build":"🏗️","world":"🌍","village":"🏘️","castle":"🏰","dragon":"🐉","zombie":"🧟","skeleton":"💀","treasure":"💰","hello":"👋","goodbye":"👋","thank you":"🙏","yes":"👍","no":"👎","sorry":"😔","good morning":"🌅","good night":"😴","friend":"🧑‍🤝‍🧑","family":"👨‍👩‍👦","mother":"👩","father":"👨","brother":"👦","sister":"👧","child":"🧒","school":"🏫","teacher":"🧑‍🏫","house":"🏠","happy":"😊","one":"1️⃣","two":"2️⃣","three":"3️⃣","four":"4️⃣","five":"5️⃣","six":"6️⃣","seven":"7️⃣","eight":"8️⃣","nine":"9️⃣","ten":"🔟","hundred":"💯","red":"🟥","blue":"🟦","green":"🟩","yellow":"🟨","black":"⬛","white":"⬜","orange":"🟧","pink":"🩷","purple":"🟪","brown":"🟫","grey":"🩶","dog":"🐶","cat":"🐱","horse":"🐴","cow":"🐮","pig":"🐷","sheep":"🐑","bird":"🐦","fish":"🐟","mouse":"🐭","rabbit":"🐰","duck":"🦆","hen":"🐔","lion":"🦁","tiger":"🐯","elephant":"🐘","monkey":"🐵","bear":"🐻","snake":"🐍","frog":"🐸","butterfly":"🦋","bee":"🐝","spider":"🕷️","wolf":"🐺","fox":"🦊","owl":"🦉","apple":"🍎","banana":"🍌","bread":"🍞","butter":"🧈","cheese":"🧀","milk":"🥛","water":"💧","juice":"🧃","egg":"🥚","meat":"🥩","potato":"🥔","tomato":"🍅","carrot":"🥕","strawberry":"🍓","cake":"🍰","ice cream":"🍦","breakfast":"🥣","tea":"🍵","salt":"🧂","rice":"🍚","to go":"🚶","to eat":"🍴","to drink":"🥤","to sleep":"🛌","to play":"⚽","to read":"📖","to write":"✍️","to speak":"🗣️","to listen":"👂","to run":"🏃","to swim":"🏊","to buy":"🛒","to think":"🤔","glasses":"👓","parrot":"🦜","pirate":"🏴‍☠️","homework":"📝","headache":"🤕","bone":"🦴","beard":"🧔","eyes":"👀","feet":"🦶","legs":"🦵","children":"👧👦","mice":"🐁","pencil":"✏️","pen":"🖊️","school bag":"🎒","exercise book":"📓","page":"📄","window":"🪟","bike":"🚲","playground":"🛝","student":"🧑‍🎓","skateboard":"🛹","bus":"🚌","park":"🏞️","hamster":"🐹","computer":"🖥️","pizza":"🍕","clown":"🤡","ring":"💍","film":"🎬","arm":"💪","t-shirt":"👕","band":"🎸","hand":"✋","burger":"🍔","laptop":"💻","finger":"👆","rainbow":"🌈","colour":"🎨","to colour":"🖍️"};
+const picOf = c => !c ? '' : c.note && !/[A-Za-zÄÖÜäöüß]/.test(c.note) ? c.note.trim() : PICS[String(c.front || '').trim().toLowerCase()] || '';
+// Vorschul-Modus: nur Wörter mit Bild, Truhen ohne ein einziges Bild fallen weg
+const shownDecks = () => !isPre() ? S.decks : S.decks.map(d => ({...d, cards: d.cards.filter(c => picOf(c))})).filter(d => d.cards.length);
 const deckById = id => S.decks.find(d => d.id === id);
 function prog(pid = S.active){ return S.progress[pid] || (S.progress[pid] = {}); }
 function toast(msg, cls = ''){ const t = $('#toast'); t.textContent = msg; t.className = 'show ' + cls; clearTimeout(toast.h); toast.h = setTimeout(() => t.className = '', 3800); }
@@ -683,7 +687,9 @@ function addXP(n){
   const after = levelInfo(p.xp).L;
   if (after > before) setTimeout(() => { toast(`LEVEL UP! Du bist jetzt Level ${after}!`, 'gold'); blocksFall(); beep('level'); }, 250);
 }
-function xpPop(text){ const s = document.createElement('div'); s.className = 'xp-pop'; s.textContent = text; document.body.appendChild(s); setTimeout(() => s.remove(), 2900); }
+function xpPop(text){ const s = document.createElement('div'); s.className = 'xp-pop'; s.textContent = text;
+  try { const l = $('.lane-space'); if (l){ const r = l.getBoundingClientRect(); s.style.top = Math.max(8, Math.round(r.top + 8)) + 'px'; } } catch(e){}   // über dem Wort, nicht darauf
+  document.body.appendChild(s); setTimeout(() => s.remove(), 2900); }
 function xpBlock(){
   const li = levelInfo(profile().xp || 0);
   return `<div class="xpwrap"><div class="lvl">Level ${li.L}</div><div class="xpbar" title="${li.cur} / ${li.next} XP"><span style="width:${li.cur/li.next*100}%"></span></div></div>`;
@@ -695,7 +701,7 @@ let spTok = 0;
 const spBusy = () => speechSynthesis.speaking || speechSynthesis.pending;
 // wait = true (automatisches Vorlesen in der Runde): erst das laufende Wort zu Ende sprechen lassen, dann das neue –
 // sonst überlagern sich auf dem iPhone altes und neues Wort (cancel() + speak() direkt hintereinander ist dort unzuverlässig)
-function speak(text, lang, wait){
+function speak(text, lang, wait, then){
   if (!canSpeak || !lang || !text) return;
   const tok = ++spTok;
   const say = () => {
@@ -705,6 +711,7 @@ function speak(text, lang, wait){
     const vs = speechSynthesis.getVoices();
     const v = vs.find(v => v.lang === lang) || vs.find(v => v.lang.replace('_','-').startsWith(lang.slice(0,2)));
     if (v) u.voice = v;
+    if (then){ let done = false; const f = () => { if (done) return; done = true; if (tok === spTok) setTimeout(then, 300); }; u.onend = f; u.onerror = f; }
     speechSynthesis.speak(u);
   };
   if (wait && spBusy()){
@@ -967,11 +974,8 @@ function viewPChild(){
   <div class="panel stack">
     <div><b>Welt</b><div class="muted small">So sieht die App auf dem Handy von ${esc(c.name)} aus. ${esc(c.name)} kann sie auch selbst unter „Mehr“ ändern.</div>
       <div style="margin-top:8px"><div class="themes">${Object.entries(THEMES).map(([id, w]) => `<button class="${themeOf((c.settings || {}).theme) === id ? 'on' : ''}" data-act="setChildTheme" data-v="${id}" data-id="${cid}"><span class="e">${w.emoji}</span>${w.name}</button>`).join('')}</div></div></div>
-    <div class="row between" style="gap:12px"><div class="grow"><b>🧸 Vorschul-Modus</b><div class="muted small">Für Kinder, die noch nicht lesen: Bild ansehen und Wort anhören, oder das Wort hören und das passende Bild antippen. Kein Tippen, keine eigenen Vokabeln. Braucht Wörter mit einem Emoji als Merkhilfe.</div></div>
+    <div class="row between" style="gap:12px"><div class="grow"><b>🧸 Vorschul-Modus</b><div class="muted small">Für Kinder, die noch nicht lesen: Bild ansehen und Wort anhören, oder das Wort hören und das passende Bild antippen. Kein Tippen, keine eigenen Vokabeln. Es kommen alle Wörter dran, zu denen es ein Bild gibt.</div></div>
       <button class="btn ${preOf(c.settings, c.cfg) ? 'primary' : ''}" data-act="toggleCfg" data-id="${cid}" data-k="pre">${preOf(c.settings, c.cfg) ? 'An' : 'Aus'}</button></div>
-    <div><b>Starter-Truhen</b><div class="muted small">Grün = ${esc(c.name)} sieht die Truhe. Ausblenden löscht keinen Lernstand.</div>
-      <div class="forpick" style="margin-top:8px">${STARTER.map(t => `<button data-act="toggleStarter" data-id="${cid}" data-v="${t.id}" class="${((c.cfg || {}).hide || []).includes(t.id) ? '' : 'on'}">${esc(t.emoji)} ${esc(t.name)}</button>`).join('')}</div>
-      <div class="row" style="margin-top:8px"><button class="btn grow" data-act="starterAll" data-id="${cid}" data-v="show">Alle zeigen</button><button class="btn grow" data-act="starterAll" data-id="${cid}" data-v="hide">Alle ausblenden</button></div></div>
   </div>
   <h2>Auf diesem Gerät spielen</h2>
   <div class="panel stack"><div class="muted small">Dieses Gerät wird bis zum Schließen der App zum Handy von ${esc(c.name)}. Gelernt wird in ${esc(c.name)}s Lernstand. Zurück geht es unter „Mehr“ mit einer kurzen Eltern-Frage.</div>
@@ -981,7 +985,7 @@ function viewPChild(){
     <button class="btn danger w" data-act="deleteChild" data-id="${cid}">${esc(c.name)} löschen</button></div>`;
 }
 function viewPDecks(){
-  return pTop('Truhen') + `<p class="light" style="margin-top:0">Truhen, die du hier anlegst, erscheinen auf den Handys der Kinder, die du unter „Für wen?“ auswählst (Standard: alle). Die ${STARTER.length} Starter-Truhen haben alle schon.</p>
+  return pTop('Truhen') + `<p class="light" style="margin-top:0">Truhen, die du hier anlegst, erscheinen auf den Handys aller Kinder. Die ${STARTER.length} Starter-Truhen haben alle schon.</p>
   <div class="stack" style="margin-bottom:14px"><button class="btn wood big" data-act="quickAdd">✏️ Vokabeln eintragen</button>
     <div class="row"><button class="btn primary grow" data-act="newDeck">Neue Truhe</button><button class="btn grow" data-act="importDeckNew">Liste importieren</button></div></div>
   <div class="stack">${S.decks.map(d => `<div class="panel deck" data-act="openDeck" data-id="${d.id}"><div class="emo slot">${esc(d.emoji)}</div><div class="grow"><b>${esc(d.name)}</b>
@@ -1266,7 +1270,7 @@ async function loadDetail(cid){
     S.progress[cid] = (pr.exists && pr.data().cards) || {};
     S.stats[cid] = {days: (st.exists && st.data().days) || {}};
     const own = dk.docs.map(x => ({...x.data(), id: x.id, src: 'child'}));
-    P.detail = {cid, decks: [...own, ...DECKS.family.filter(d => forChild(d, cid)), ...builtinDecks()], ownIds: own.map(d => d.id), devices: dv.docs.map(x => ({...x.data(), id: x.id}))};
+    P.detail = {cid, decks: [...own, ...DECKS.family, ...builtinDecks()], ownIds: own.map(d => d.id), devices: dv.docs.map(x => ({...x.data(), id: x.id}))};
   } catch(e){ P.detail = {cid, loading: true, err: 'Konnte nicht geladen werden: ' + errText(e)}; }
   if (MODE === 'parent' && view.name === 'child' && view.id === cid) render();
 }
@@ -1323,18 +1327,19 @@ async function endActivation(){
 
 // ---------- Views: Start ----------
 function viewHome(){
-  let due = 0, neu = 0; S.decks.forEach(d => { const c = deckCounts(d); due += c.due; neu += c.neu; });
+  const DK = shownDecks();
+  let due = 0, neu = 0; DK.forEach(d => { const c = deckCounts(d); due += c.due; neu += c.neu; });
   const today = (S.stats[S.active]?.days || {})[dayKey()] || {n:0, ok:0};
   return topBar() + `
   <div class="plank stack">
     <div class="row between"><div><div class="qlab">Tages-Quest</div><div class="qnum" style="font-size:46px;font-weight:700;line-height:1.05">${due}</div><div>Wörter fällig</div></div>
       <div style="text-align:right"><div class="qnum w" style="font-size:30px;font-weight:700;line-height:1.05">${today.n}</div><div class="small">heute geübt</div></div></div>
     <div class="small">${neu} neue Wörter warten${today.n ? ` · heute ${Math.round(today.ok / today.n * 100)} % richtig` : ''}</div>
-    <button class="btn primary big" data-act="setup" data-v="all" ${S.decks.length ? '' : 'disabled'}>${img(T.pick)} ${due ? TH.t.due : TH.t.neu}</button>
+    <button class="btn primary big" data-act="setup" data-v="all" ${DK.length ? '' : 'disabled'}>${img(T.pick)} ${due ? TH.t.due : TH.t.neu}</button>
   </div>
   ${isPre() ? '' : '<button class="btn wood big" data-act="quickAdd" style="margin-top:12px">✏️ Eigene Vokabeln eintragen</button>'}
   <h2>Deine Truhen</h2>
-  <div class="stack">${S.decks.length ? S.decks.map(d => { const c = deckCounts(d);
+  <div class="stack">${DK.length ? DK.map(d => { const c = deckCounts(d);
     return `<div class="panel deck" data-act="setup" data-v="${d.id}"><div class="emo slot">${esc(d.emoji)}</div>
       <div class="grow"><div class="row between"><b>${esc(d.name)}</b>${c.due ? `<span class="tag due">${c.due} fällig</span>` : c.total && c.boxes[5] === c.total ? '<span class="tag done">fertig</span>' : c.total && c.neu === c.total ? '<span class="tag new">neu</span>' : ''}</div>
       <div class="muted small">${c.total} Wörter · ${c.boxes[5]} ${TH.top[1]}</div>${boxBar(c.boxes, c.total)}</div></div>`; }).join('')
@@ -1344,14 +1349,15 @@ function viewHome(){
 // ---------- Runden-Einstellungen ----------
 let setupState = null;
 function openSetup(target){
-  const deckIds = target === 'all' ? S.decks.map(d => d.id) : [target];
+  const deckIds = target === 'all' ? shownDecks().map(d => d.id) : [target];
   setupState = {mode:'mc', dir:'f2b', size:10, scope:'due', ...(profile().opts || {}), deckIds};
   if (isPre()){ if (!['flip', 'pic'].includes(setupState.mode)) setupState.mode = 'pic'; setupState.dir = 'f2b'; if (![5, 10].includes(setupState.size)) setupState.size = 5; }
   renderSetup();
 }
 function setupPool(){
   const {deckIds, scope} = setupState, p = prog(), now = Date.now(), items = [];
-  deckIds.forEach(id => { const d = deckById(id); if (d) d.cards.forEach(c => items.push({card:c, deck:d, st:p[c.id]})); });
+  const pre = isPre();
+  deckIds.forEach(id => { const d = deckById(id); if (d) d.cards.forEach(c => { if (!pre || picOf(c)) items.push({card:c, deck:d, st:p[c.id]}); }); });
   if (scope === 'due'){
     const due = items.filter(i => i.st && i.st.due <= now).sort((a, b) => a.st.box - b.st.box || a.st.due - b.st.due);
     const neu = items.filter(i => !i.st);
@@ -1404,14 +1410,15 @@ function qa(it){
 function prepareItem(){
   const it = sess.queue[sess.i]; if (!it) return;
   sess.phase = 'ask'; sess.pending = null; sess.choice = null; sess.typed = ''; sess.fb = null;
-  sess.optPic = false; sess.target = null;
+  sess.optPic = false; sess.target = null; sess.optCards = null;
   if (sess.o.mode === 'pic'){
     const me = picOf(it.card);
     let pool = it.deck.cards.filter(c => c.id !== it.card.id && picOf(c) && picOf(c) !== me);
     if (pool.length < 3) pool = pool.concat(S.decks.filter(d => d.id !== it.deck.id).flatMap(d => d.cards).filter(c => picOf(c) && picOf(c) !== me));
     const seen = new Set([me]), opts = [];
-    for (const c of shuffle(pool)){ const k = picOf(c); if (!seen.has(k)){ seen.add(k); opts.push(k); } if (opts.length === 3) break; }
-    if (me && opts.length === 3){ sess.optPic = true; sess.target = me; sess.options = shuffle([me, ...opts]); return; }
+    const oc = {[me]: it.card};
+    for (const c of shuffle(pool)){ const k = picOf(c); if (!seen.has(k)){ seen.add(k); opts.push(k); oc[k] = c; } if (opts.length === 3) break; }
+    if (me && opts.length === 3){ sess.optPic = true; sess.target = me; sess.optCards = oc; sess.options = shuffle([me, ...opts]); return; }
   }
   if (sess.o.mode === 'mc' || sess.o.mode === 'pic'){              // „pic“ ohne Bild → Wort-Auswahl
     const x = qa(it), field = it.dir === 'f2b' ? 'back' : 'front';
@@ -1429,13 +1436,13 @@ function viewSession(){
   const st = prog()[it.card.id], box = st ? st.box : 0;
   const pre = isPre(), pic = picOf(it.card);
   const note = it.card.note && !(pre && pic) ? `<div class="note">${esc(it.card.note)}</div>` : '';
-  const showPic = pre && pic && (m === 'flip' || (sess.optPic && ph === 'answered'));      // Bildkarte: Bild sofort; Bilder suchen: erst nach der Antwort
+  const showPic = pre && pic && (m === 'flip' || ph === 'answered');      // Bildkarte: Bild sofort; Bilder suchen: erst nach der Antwort
   let body = `<div class="panel qcard ${pre ? 'pre' : ''} ${ph === 'answered' && m === 'flip' ? 'flip-in' : ''}">
     <span class="label">${esc(x.qLabel)}</span>
     <span class="newb">${it.retry ? '<span class="tag due">nochmal</span>' : it.isNew ? '<span class="tag new">NEU</span>' : oreImg(box)}</span>
     ${showPic ? `<div class="bigpic">${esc(pic)}</div>` : ''}
     <div class="qtext">${esc(x.q)}</div>${spk(x.q, x.qLang)}
-    ${(m === 'flip' || (pre && sess.optPic)) && ph === 'answered' ? `<div class="atext">${esc(x.a)}</div>${spk(x.a, x.aLang)}${note}` : ''}
+    ${(m === 'flip' || pre) && ph === 'answered' ? `<div class="atext">${esc(x.a)}</div>${spk(x.a, x.aLang)}${note}` : ''}
   </div>`;
   if (m === 'flip'){
     body += ph === 'ask'
@@ -1446,7 +1453,12 @@ function viewSession(){
     body += `<div class="opts ${sess.optPic ? 'pics' : ''}">${sess.options.map((o, k) => { let c = '';
       if (ph === 'answered'){ if (o === tg) c = 'right'; else if (k === sess.choice) c = 'wrong'; else c = 'dim'; }
       return `<button class="btn big opt ${c}" data-act="choose" data-k="${k}"${sess.optPic ? ' aria-label="Bild"' : ''}>${esc(o)}</button>`; }).join('')}</div>`;
-    if (ph === 'answered' && !sess.pending) body += `<div class="fb bad">${sess.optPic ? 'Das war es:' : 'Richtig wäre:'} <span class="sol">${esc(tg)}</span>${note}</div><div class="actions one"><button class="btn primary big" data-act="next">Weiter</button></div>`;
+    if (ph === 'answered' && pre){                                    // Vorschule: Lösung bleibt stehen, Weiter geht auch von selbst
+      const wc = !sess.pending && sess.optPic && sess.optCards ? sess.optCards[sess.options[sess.choice]] : null;
+      body += sess.pending ? `<div class="fb ok">Super, richtig! 🎉</div>`
+        : `<div class="fb bad">${wc ? `Du hast <span style="font-size:30px">${esc(picOf(wc))}</span> getippt – das ist <b>${esc(wc.front)}</b> = ${esc(wc.back)}.<br>` : ''}Richtig ist: <span class="sol">${esc(pic || x.a)} ${esc(x.q)} = ${esc(x.a)}</span></div>`;
+      body += `<div class="actions one"><button class="btn primary big" data-act="next">Weiter</button></div>`;
+    } else if (ph === 'answered' && !sess.pending) body += `<div class="fb bad">${sess.optPic ? 'Das war es:' : 'Richtig wäre:'} <span class="sol">${esc(tg)}</span>${note}</div><div class="actions one"><button class="btn primary big" data-act="next">Weiter</button></div>`;
   } else {
     body += `<form data-form="type" style="margin-top:14px"><input class="inp answer-in" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
       placeholder="${esc(x.aLabel)} eintippen…" value="${esc(sess.typed)}" ${ph === 'answered' ? 'disabled' : ''}></form>`;
@@ -1469,7 +1481,17 @@ function afterSessionRender(){
   if (!auto || sess.spokeFor === key) return;
   sess.spokeFor = key;
   if (sess.phase === 'ask' && x.qLang) speak(x.q, x.qLang, true);
+  if (sess.phase === 'answered' && isPre()){ const de = () => { if (sess && sess.spokeFor === key) speak(x.a, x.aLang || 'de-DE', true); }; if (x.qLang) speak(x.q, x.qLang, true, de); else de(); return; }
   if (sess.phase === 'answered' && x.aLang) speak(x.a, x.aLang, true);
+}
+// Vorschule: Lösung einige Sekunden stehen lassen (mind. 4 s, bei falsch 6 s), bis das Vorlesen fertig ist, dann weiter
+function preHold(ok){
+  const tk = sess.token, t0 = Date.now(), min = ok ? 4000 : 6000;
+  const tick = () => { if (!sess || sess.token !== tk || view.name !== 'session' || sess.phase !== 'answered') return;
+    const busy = canSpeak && spBusy();
+    if (Date.now() - t0 < min || (busy && Date.now() - t0 < 12000)) { setTimeout(tick, 250); return; }
+    setTimeout(() => { if (sess && sess.token === tk && view.name === 'session') next(); }, 1200); };
+  setTimeout(tick, 250);
 }
 function answer(ok){ sess.pending = ok; sess.phase = 'answered'; beep(ok ? 'ok' : 'bad'); render(); }
 function next(){
@@ -1541,11 +1563,13 @@ function viewDeck(){
 let afterDeckSave = null;                          // z. B. zurück zur Schnell-Eingabe nach "Neue Truhe"
 // „Für wen?“ – nur Eltern; keine Auswahl / alle ausgewählt = alle Kinder (auch später hinzugefügte)
 function forLabel(d){
+  return 'für alle Kinder';
   if (!d.for || !d.for.length) return 'für alle Kinder';
   const names = d.for.map(id => (P.children.find(c => c.id === id) || {}).name).filter(Boolean);
   return 'nur für ' + (names.length ? names.join(', ') : '(gelöschtes Kind)');
 }
 function forPicker(d){
+  return '';                                       // seit v3.9: Truhen gelten immer für alle Kinder
   if (MODE !== 'parent' || !P.children || !P.children.length) return '';
   const sel = d && d.for && d.for.length ? d.for : [];
   return `<div class="field"><span>Für wen?</span><div class="forpick" id="dFor">
@@ -1553,6 +1577,7 @@ function forPicker(d){
     ${P.children.map(c => `<button data-act="pickFor" data-v="${c.id}" class="${sel.includes(c.id) ? 'on' : ''}">${esc(c.emoji || '🧑')} ${esc(c.name)}</button>`).join('')}</div></div>`;
 }
 function forChosen(){
+  return [];                                       // seit v3.9: leer = für alle (löscht alte Einschränkungen beim Speichern)
   const box = $('#dFor'); if (!box) return null;
   const ids = [...box.querySelectorAll('button.on')].map(b => b.dataset.v).filter(Boolean);
   return ids.length && ids.length < P.children.length ? ids : [];
@@ -1569,7 +1594,7 @@ function deckSheet(d){
 function deckMenu(d){
   const w = writable(d);
   openSheet(`<h2 style="margin-top:0">${esc(d.emoji)} ${esc(d.name)}</h2><div class="stack">
-    ${w ? `<button class="btn w" data-act="editDeck" data-id="${d.id}">Name, Sprache & Symbol${MODE === 'parent' ? ' · Für wen?' : ''}</button>
+    ${w ? `<button class="btn w" data-act="editDeck" data-id="${d.id}">Name, Sprache & Symbol</button>
     <button class="btn w" data-act="importDeck" data-id="${d.id}">Liste importieren (Text / CSV)</button>` : ''}
     <button class="btn w" data-act="exportDeck" data-id="${d.id}">Als CSV exportieren</button>
     ${w ? `<button class="btn danger w" data-act="deleteDeck" data-id="${d.id}">Truhe löschen</button>` : ''}</div>`);
@@ -1866,7 +1891,8 @@ const ACT = {
     if (sess.phase !== 'ask') return;
     const k = Number(el.dataset.k), x = qa(sess.queue[sess.i]); sess.choice = k;
     const ok = sess.options[k] === (sess.target ?? x.a); answer(ok);
-    if (ok){ const tk = sess.token; setTimeout(() => { if (sess && sess.token === tk && view.name === 'session') next(); }, 700); }
+    if (isPre()) preHold(ok);
+    else if (ok){ const tk = sess.token; setTimeout(() => { if (sess && sess.token === tk && view.name === 'session') next(); }, 700); }
   },
   check: () => {
     if (sess.phase !== 'ask') return;
