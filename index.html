@@ -631,7 +631,7 @@ const DECKS = {child:[], family:[]};             // zuletzt aus der Cloud gelade
 const forChild = (d, cid) => !d.for || !d.for.length || d.for.includes(cid);   // Familien-Truhe für dieses Kind sichtbar?
 function rebuildDecks(){
   const byNew = a => a.slice().sort((x, y) => (y.created || 0) - (x.created || 0));
-  S.decks = MODE === 'parent' ? byNew(DECKS.family) : [...byNew(DECKS.child), ...byNew(DECKS.family), ...builtinDecks()];   // seit v3.9: alle Truhen für alle Kinder (alte for/hide-Werte werden ignoriert)
+  S.decks = MODE === 'parent' ? byNew(DECKS.family) : [...byNew(DECKS.child), ...byNew(DECKS.family.filter(d => !DEV || forChild(d, DEV.cid))), ...builtinDecks().filter(d => !(CFG().hide || []).includes(d.id))];
 }
 const WSRC = () => MODE === 'parent' ? 'family' : 'child';     // welche Truhen auf diesem Gerät bearbeitet werden dürfen
 const writable = d => !!d && d.src === WSRC();
@@ -976,6 +976,9 @@ function viewPChild(){
       <div style="margin-top:8px"><div class="themes">${Object.entries(THEMES).map(([id, w]) => `<button class="${themeOf((c.settings || {}).theme) === id ? 'on' : ''}" data-act="setChildTheme" data-v="${id}" data-id="${cid}"><span class="e">${w.emoji}</span>${w.name}</button>`).join('')}</div></div></div>
     <div class="row between" style="gap:12px"><div class="grow"><b>🧸 Vorschul-Modus</b><div class="muted small">Für Kinder, die noch nicht lesen: Bild ansehen und Wort anhören, oder das Wort hören und das passende Bild antippen. Kein Tippen, keine eigenen Vokabeln. Es kommen alle Wörter dran, zu denen es ein Bild gibt.</div></div>
       <button class="btn ${preOf(c.settings, c.cfg) ? 'primary' : ''}" data-act="toggleCfg" data-id="${cid}" data-k="pre">${preOf(c.settings, c.cfg) ? 'An' : 'Aus'}</button></div>
+    <div><b>Starter-Truhen</b><div class="muted small">Grün = ${esc(c.name)} sieht die Truhe. Ausblenden löscht keinen Lernstand.</div>
+      <div class="forpick" style="margin-top:8px">${STARTER.map(t => `<button data-act="toggleStarter" data-id="${cid}" data-v="${t.id}" class="${((c.cfg || {}).hide || []).includes(t.id) ? '' : 'on'}">${esc(t.emoji)} ${esc(t.name)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:8px"><button class="btn grow" data-act="starterAll" data-id="${cid}" data-v="show">Alle zeigen</button><button class="btn grow" data-act="starterAll" data-id="${cid}" data-v="hide">Alle ausblenden</button></div></div>
   </div>
   <h2>Auf diesem Gerät spielen</h2>
   <div class="panel stack"><div class="muted small">Dieses Gerät wird bis zum Schließen der App zum Handy von ${esc(c.name)}. Gelernt wird in ${esc(c.name)}s Lernstand. Zurück geht es unter „Mehr“ mit einer kurzen Eltern-Frage.</div>
@@ -985,7 +988,8 @@ function viewPChild(){
     <button class="btn danger w" data-act="deleteChild" data-id="${cid}">${esc(c.name)} löschen</button></div>`;
 }
 function viewPDecks(){
-  return pTop('Truhen') + `<p class="light" style="margin-top:0">Truhen, die du hier anlegst, erscheinen auf den Handys aller Kinder. Die ${STARTER.length} Starter-Truhen haben alle schon.</p>
+  return pTop('Truhen') + `<p class="light" style="margin-top:0">Truhen, die du hier anlegst, erscheinen auf den Handys der Kinder, die du unter „Für wen?“ auswählst (Standard: alle). Die ${STARTER.length} Starter-Truhen haben alle schon.</p>
+  <button class="btn w" data-act="openAll" style="margin-bottom:14px">🔓 Alle Truhen für alle Kinder freischalten</button>
   <div class="stack" style="margin-bottom:14px"><button class="btn wood big" data-act="quickAdd">✏️ Vokabeln eintragen</button>
     <div class="row"><button class="btn primary grow" data-act="newDeck">Neue Truhe</button><button class="btn grow" data-act="importDeckNew">Liste importieren</button></div></div>
   <div class="stack">${S.decks.map(d => `<div class="panel deck" data-act="openDeck" data-id="${d.id}"><div class="emo slot">${esc(d.emoji)}</div><div class="grow"><b>${esc(d.name)}</b>
@@ -1270,7 +1274,7 @@ async function loadDetail(cid){
     S.progress[cid] = (pr.exists && pr.data().cards) || {};
     S.stats[cid] = {days: (st.exists && st.data().days) || {}};
     const own = dk.docs.map(x => ({...x.data(), id: x.id, src: 'child'}));
-    P.detail = {cid, decks: [...own, ...DECKS.family, ...builtinDecks()], ownIds: own.map(d => d.id), devices: dv.docs.map(x => ({...x.data(), id: x.id}))};
+    P.detail = {cid, decks: [...own, ...DECKS.family.filter(d => forChild(d, cid)), ...builtinDecks()], ownIds: own.map(d => d.id), devices: dv.docs.map(x => ({...x.data(), id: x.id}))};
   } catch(e){ P.detail = {cid, loading: true, err: 'Konnte nicht geladen werden: ' + errText(e)}; }
   if (MODE === 'parent' && view.name === 'child' && view.id === cid) render();
 }
@@ -1563,13 +1567,11 @@ function viewDeck(){
 let afterDeckSave = null;                          // z. B. zurück zur Schnell-Eingabe nach "Neue Truhe"
 // „Für wen?“ – nur Eltern; keine Auswahl / alle ausgewählt = alle Kinder (auch später hinzugefügte)
 function forLabel(d){
-  return 'für alle Kinder';
   if (!d.for || !d.for.length) return 'für alle Kinder';
   const names = d.for.map(id => (P.children.find(c => c.id === id) || {}).name).filter(Boolean);
   return 'nur für ' + (names.length ? names.join(', ') : '(gelöschtes Kind)');
 }
 function forPicker(d){
-  return '';                                       // seit v3.9: Truhen gelten immer für alle Kinder
   if (MODE !== 'parent' || !P.children || !P.children.length) return '';
   const sel = d && d.for && d.for.length ? d.for : [];
   return `<div class="field"><span>Für wen?</span><div class="forpick" id="dFor">
@@ -1577,7 +1579,6 @@ function forPicker(d){
     ${P.children.map(c => `<button data-act="pickFor" data-v="${c.id}" class="${sel.includes(c.id) ? 'on' : ''}">${esc(c.emoji || '🧑')} ${esc(c.name)}</button>`).join('')}</div></div>`;
 }
 function forChosen(){
-  return [];                                       // seit v3.9: leer = für alle (löscht alte Einschränkungen beim Speichern)
   const box = $('#dFor'); if (!box) return null;
   const ids = [...box.querySelectorAll('button.on')].map(b => b.dataset.v).filter(Boolean);
   return ids.length && ids.length < P.children.length ? ids : [];
@@ -1594,7 +1595,7 @@ function deckSheet(d){
 function deckMenu(d){
   const w = writable(d);
   openSheet(`<h2 style="margin-top:0">${esc(d.emoji)} ${esc(d.name)}</h2><div class="stack">
-    ${w ? `<button class="btn w" data-act="editDeck" data-id="${d.id}">Name, Sprache & Symbol</button>
+    ${w ? `<button class="btn w" data-act="editDeck" data-id="${d.id}">Name, Sprache & Symbol${MODE === 'parent' ? ' · Für wen?' : ''}</button>
     <button class="btn w" data-act="importDeck" data-id="${d.id}">Liste importieren (Text / CSV)</button>` : ''}
     <button class="btn w" data-act="exportDeck" data-id="${d.id}">Als CSV exportieren</button>
     ${w ? `<button class="btn danger w" data-act="deleteDeck" data-id="${d.id}">Truhe löschen</button>` : ''}</div>`);
@@ -1904,6 +1905,14 @@ const ACT = {
   next,
   retryWrong: () => beginSession(sess.wrong.map(it => ({card:it.card, deck:it.deck})), {...sess.o, graded:false}),
   openDeck: el => { closeSheet(); go('deck', {id: el.dataset.id}); },
+  openAll: () => {                                                      // hebt „nur für …“ und ausgeblendete Starter-Truhen bei allen Kindern auf
+    if (MODE !== 'parent') return;
+    const ds = S.decks.filter(d => d.for && d.for.length), ks = (P.children || []).filter(c => ((c.cfg || {}).hide || []).length);
+    if (!ds.length && !ks.length){ toast('Alle Truhen sind schon für alle Kinder da'); return; }
+    if (!confirm(`Alle Truhen für alle Kinder freischalten?\n\n${ds.length} Familien-Truhe(n) mit „nur für …“ und ausgeblendete Starter-Truhen bei ${ks.length} Kind(ern). Danach kannst du wieder einzeln einstellen.`)) return;
+    ds.forEach(d => { d.for = []; }); save();
+    ks.forEach(c => { c.cfg = {...(c.cfg || {}), hide: []}; childRef(P.fid, c.id).update({'cfg.hide': []}).catch(onWriteErr); });
+    render(); toast('🔓 Alle Truhen sind jetzt für alle Kinder da'); },
   newDeck: () => deckSheet(null),
   editDeck: el => { const d = deckById(el.dataset.id); if (writable(d)) deckSheet(d); },
   deckMenu: el => deckMenu(deckById(el.dataset.id)),
