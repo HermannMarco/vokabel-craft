@@ -135,7 +135,7 @@ select.inp{padding:10px}
 .forpick{display:flex;flex-wrap:wrap;gap:6px}
 .forpick button{flex:1 1 auto;padding:8px 10px;min-height:44px;font-size:16px;font-weight:600;background:#6a6a6a;color:#fff;text-shadow:2px 2px 0 #000;border:3px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.4)}
 .forpick button.on{background:var(--green);box-shadow:inset -2px -2px 0 rgba(255,255,255,.35),inset 2px 2px 0 rgba(0,0,0,.45)}
-.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.themes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .themes button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;font-size:15px;font-weight:600;background:#6a6a6a;color:#fff;text-shadow:2px 2px 0 #000;border:3px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.4)}
 .themes button .e{font-size:30px;line-height:1.1}
 .themes button.on{background:var(--green);box-shadow:inset -2px -2px 0 rgba(255,255,255,.35),inset 2px 2px 0 rgba(0,0,0,.45)}
@@ -229,7 +229,7 @@ body.night #veil{opacity:1}
 <div id="veil"></div>
 <script>
 'use strict';
-const APP_VERSION = '3.9.1';
+const APP_VERSION = '3.11.0';
 const CACHE_KEY = 'lernapp-v3';                  // lokaler Zwischenspeicher des Kinderhandys (Cloud = Wahrheit)
 const LEGACY_KEY = 'lernapp-v1';                 // Spielstand aus v2 – wird nur bei der Aktivierung angeboten
 // Firebase-Projekt „vokabel-craft“ – Werte aus der Firebase-Console (Projekteinstellungen → Web-App)
@@ -364,6 +364,60 @@ const W_FACE = [E, E, '..EE........EE..', '.EEEbbbbbbbbEEE.', '.EEbbbbbbbbbbEE.'
 const PAW5 = ['.x.x.', 'x...x', '.xxx.', '.xxx.'];
 const pawAt = (x, y, ox, oy) => { const row = PAW5[y - oy]; return !!row && row[x - ox] === 'x'; };
 
+// Dino-Welt
+const D_TREX = a => pad(['.........gggggg.', '........ggkggggg', '........gggggggg', '........ggggwwww', '........gggggggg', 'g......ggggg....', 'gg....gggggga...',
+  '.gg..ggggggg.a..', '..ggggggLggg....', '...gggggLLgg....', '....gggggggg....',
+  a ? '.....gg...gg....' : '......gg.gg.....', a ? '.....gg...gg....' : '......gg.gg.....', a ? '....ddd..ddd....' : '.....ddd.ddd....']);
+const D_BRONTO = a => pad(['...........ggg..', '..........ggkgg.', '..........gggg..', '..........gg....', '.........gg.....', '........gg......', '...gggggggg.....', '..gggggggggg....',
+  '.ggggLLgLLggg...', 'gg.gggggggggg...', 'g..gggggggggg...',
+  a ? '...gg.....gg....' : '.....gg.gg......', a ? '...gg.....gg....' : '.....gg.gg......', a ? '...dd.....dd....' : '.....dd.dd......']);
+const D_TRIKE = a => pad(['.........ff.....', '........ffff..w.', '.......fffgggww.', '..gggggfffgkggw.', '.gggggggffggggg.', 'ggggLgggLfgggg..', '.gggggggggggg...', '..gggggggggg....',
+  a ? '..gg......gg....' : '....gg..gg......', a ? '..gg......gg....' : '....gg..gg......', a ? '..dd......dd....' : '....dd..dd......']);
+const D_STEGO = a => pad(['.....p..p.......', '....pp.ppp.p....', '...ppppppppp....', '..gggggggggg....', 's.gggggggggggg..', '.ggggggggggggkg.', '..ggggLgggLgggg.', '...gggggggggg...',
+  a ? '...gg.....gg....' : '.....gg.gg......', a ? '...gg.....gg....' : '.....gg.gg......', a ? '...dd.....dd....' : '.....dd.dd......']);
+const D_PTERO_UP = [E, E, '.w............w.', '.ww..........ww.', '..www......www..', '...wwwwbbwwww...', '.....bbbbbbkcc..', '.......bb.....c.', E, E, E, E, E, E, E, E];
+const D_PTERO_DOWN = [E, E, E, E, E, '.......bb.......', '.....bbbbbbkcc..', '...wwwwbbwwww.c.', '..www......www..', '.ww..........ww.', '.w............w.', E, E, E, E, E];
+const D_EGG = [E, E, E, E, '.......ee.......', '......eeEe......', '.....eEeeee.....', '.....eeeeEe.....', '.....eEeeef.....', '......eeff......', E, E, E, E, E, E];
+const D_EGG_BIG = [E, '......eeee......', '.....eeeEee.....', '....eEeeeeee....', '....eeeeeEee....', '...eeEeeeeeee...', '...eeeeeeEeee...', '...eEeeeeeeef...', '...eeeeEeeeef...',
+  '...eeeeeeeeef...', '....eeEeeeff....', '....eeeeefff....', '.....effff......', '......ffff......', E, E];
+const D_FOOT = [E, '.....k....k.....', '.....kk..kk.....', '.k....k..k....k.', '.kk...kkkk...kk.', '..kk..kkkk..kk..', '...kkkkkkkkkk...', '....kkkkkkkk....', '....kkkkkkkk....',
+  '.....kkkkkk.....', '.....kkkkkk.....', '......kkkk......', '......kkkk......', '.......kk.......', E, E];
+const D_AMBER = [E, E, '......oooo......', '....ooyyyyoo....', '...oyyWWyyyyo...', '..oyyWyyyyyyyo..', '..oyyyyykyyyyo..', '.oyyyykkkyyyyyo.', '.oyyyyykyyyyyyo.',
+  '.oyyyyyyyyyyyyo.', '..oyyyyyyyyyyo..', '..ooyyyyyyyyoo..', '....ooyyyyoo....', '......oooo......', E, E];
+const D_TOOTH = [E, '...oooooooooo...', '..oyWyyyyyyyyo..', '..oyWyyyyyyyyo..', '..oyyyyyyyyyyo..', '...oyyyyyyyyo...', '...oyyyyyyyyo...', '....oyyyyyyo....', '....oyyyyyyo....',
+  '.....oyyyyo.....', '.....oyyyyo.....', '......oyyo......', '......oyyo......', '.......oo.......', E, E];
+const D_SAND = [E, E, E, E, E, E, E, E, '.......ss.......', '.....ssssss.....', '....ssSssssss...', '...ssssssSsss...', '..ssSsssssssss..', '.ssssssssSsssss.', 'ssssSssssssssss.', 'dddddddddddddddd'];
+const D_FERN = [E, '.......g........', '......ggg.......', '..g...ggg...g...', '..gg..ggg..gg...', '...gg.ggg.gg....', '.g..ggggggg..g..', '.gg..ggggg..gg..', '..gg..ggg..gg...',
+  '...ggggggggg....', '.....ggggg......', '.......b........', '.......b........', '.......b........', '......bbb.......', E];
+const D_VOLC = [E, '......r..r......', '.....r.rr.r.....', '.......rr.......', '......oyyo......', '.....kkyykk.....', '.....kkkkkk.....', '....kkkkkkkk....', '....kkKkkkkk....',
+  '...kkkkkkKkkk...', '...kKkkkkkkkk...', '..kkkkkKkkkkkk..', '..kkkkkkkkkKkk..', '.kkkKkkkkkkkkkk.', 'kkkkkkkkkkkkkkkk', E];
+const footAt = (x, y, ox, oy) => [['.x.x.', '..x..', '.xxx.', '..x..'][y - oy]]?.[0]?.[x - ox] === 'x';
+
+// Weihnachts-Welt
+const X_DEER = a => pad(['..........b..b..', '..........bb.bb.', '...........bbb..', '..........hhhh..', '..........hkhhR.', '.t........hhhhh.', '..hhhhhhhhhhh...', '..hhhhhhhhhhh...',
+  '..hwwwwwwwhhh...', '...hhhhhhhhh....', a ? '...hh.....hh....' : '.....hh.hh......', a ? '...hh.....hh....' : '.....hh.hh......', a ? '...kk.....kk....' : '.....kk.kk......']);
+const X_SNOW = a => pad(['......kkkk......', '......kkkk......', '.....kkkkkk.....', '......wwww......', '.....wkwwkw.....', '.....wwwwoo.....', '......wwww......', '....rrrrrrrr....',
+  a ? '....wwwwwwww..b.' : '....wwwwwwww....', a ? '...wwwkwwwwwwb..' : '...wwwkwwwwwwbb.', '...wwwwwwwwww...', '...wwwkwwwwww...', '....wwwwwwww....', '.....wwwwww.....']);
+const X_PENG = a => pad(['......kkkk......', '.....kkkkkk.....', '.....kkwkwky....', '.....kkwwwwyy...', '....kkwwwwwk....', '....kkwwwwwk....', a ? '...kkkwwwwwkk...' : '....kkwwwwwkk...',
+  '....kkwwwwwk....', '....kkwwwwwk....', '.....kwwwwk.....', a ? '....yy...yy.....' : '.....yy.yy......']);
+const X_SLEIGH = a => [E, E, E, '.........ww.....', '........rrr.....', '........rrrr....', '........sss.....', '........www.....', '..ggg..rrrrr....', '..gyg.rrrrrrr...',
+  'rrrrrrrrrrrrrrr.', '.rrrrrrrrrrrrr..', '..y.........y...', '.yyyyyyyyyyyyyy.', a ? 'y.....y.....y...' : '...y.....y......', E];
+const X_BEAR = a => pad(['..........ww.w..', '..........wwwww.', '..........wwkwwk', '...wwwwwwwwwwww.', '..wwwwwwwwwwwww.', '.wwwwwwwwwwwww..', '.wwwwwwwwwwwww..', '..wwwwwwwwwww...',
+  a ? '..ww......ww....' : '....ww..ww......', a ? '..ww......ww....' : '....ww..ww......']);
+const X_COOKIE = [E, E, E, E, E, '......dddd......', '.....ddwddd.....', '....dddddwdd....', '....dwdddddd....', '....ddddwddd....', '.....dddddd.....', '......dddd......', E, E, E, E];
+const X_FLAKE = [E, '.......w........', '.....w.w.w......', '......www.......', '..w....w....w...', '...w...w...w....', '....w..w..w.....', '.wwwwwwwwwwwww..', '....w..w..w.....',
+  '...w...w...w....', '..w....w....w...', '......www.......', '.....w.w.w......', '.......w........', E, E];
+const X_CANE = [E, '......wwrr......', '.....rr..ww.....', '....ww....rr....', '....rr....ww....', '..........rr....', '..........ww....', '..........rr....', '..........ww....',
+  '..........rr....', '..........ww....', '..........rr....', '..........ww....', '..........rr....', E, E];
+const X_GINGER = [E, '......dddd......', '.....dwddwd.....', '.....dddddd.....', '.....dwwwwd.....', '......dddd......', '.dddddddddddddd.', '.ddddddwwdddddd.', '....dddddddd....',
+  '....ddddwwdd....', '....dddddddd....', '....ddd..ddd....', '...dddd..dddd...', '...dwdd..ddwd...', '...dddd..dddd...', E];
+const X_BELL = [E, '.......kk.......', '......yyyy......', '.....yWyyyy.....', '....yWyyyyyy....', '....yWyyyyyy....', '....yyyyyyyy....', '...yyyyyyyyyy...', '...yyyyyyyyyy...',
+  '..yyyyyyyyyyyy..', '.oooooooooooooo.', '......yyyy......', '.......yy.......', E, E, E];
+const X_TREE = ['.......y........', '......yyy.......', '.......g........', '......ggg.......', '.....gggrg......', '....ggggggg.....', '......ggg.......', '.....gbggg......',
+  '....ggggggg.....', '...gggggrggg....', '.....ggggg......', '....ggygggg.....', '...gggggggbg....', '..ggrgggggggg...', '.......kk.......', '......kkkk......'];
+const X_CANDLE = [E, '.......y........', '......yoy.......', '......yoy.......', '.......y........', '......rRrr......', '......rRrr......', '......rRrr......', '......rRrr......',
+  '......rRrr......', '......rRrr......', '......rRrr......', '....gggggggg....', '....ggrrgggg....', E, E];
+
 const THEMES = {
   craft: {name:'Klötzchen-Welt', emoji:'⛏️', bg:'#5a3d22', plankSh:'#3a2410',
     css:{'--panel':'#c6c6c6', '--hi':'#ffffff', '--mid':'#8b8b8b', '--b0':'#8b5a2b', '--b1':'#8a8a8a', '--b2':'#d8af93', '--b3':'#f2c037', '--b4':'#17c45c', '--b5':'#4de0e0'},
@@ -439,6 +493,73 @@ const THEMES = {
         bone: {src: spr(W_BONE, {w:'#fff6e0', d:'#d9c9a0'}), still:true, small:true, life:10, sound:'Knochen gefunden!', xp:2, label:'Knochen'},
         chest:{src: spr(W_GIFT, {k:'#14284a', b:'#2f6fd0', y:'#f7d23a'}), still:true, life:12, sound:'Leckerli-Geschenk!', xp:15, label:'Geschenk'}
       };
+    }},
+  dino: {name:'Dino-Welt', emoji:'🦖', bg:'#6b4a26', plankSh:'#3a2410',
+    css:{'--panel':'#ecdcb4', '--hi':'#fff8e6', '--mid':'#bfa36e', '--b0':'#c9a76b', '--b1':'#7a4f28', '--b2':'#efe6d0', '--b3':'#6cc23a', '--b4':'#ff9d1e', '--b5':'#ffd21f'},
+    boxes:['Sand', 'Fußspur', 'Knochen', 'Dino-Ei', 'Bernstein', 'Goldzahn'], top:['Goldzahn', 'Goldzähne'],
+    t:{due:'Fällige – auf Dino-Suche!', neu:'Neue Wörter – auf Dino-Suche!', go:'Los', found:'Goldzahn gefunden!', newTop:n => n === 1 ? 'Ein neuer Goldzahn!' : n + ' neue Goldzähne!', stages:'Dino-Stufen', store:'Fossilien-Sammlung',
+      ladder:'Jedes Wort liegt erst im Sand. Weißt du es, wird es ausgegraben: Fußspur → Knochen → Dino-Ei → Bernstein → Goldzahn. Ein Fehler schickt es zurück zur Fußspur.',
+      res:['Dino-stark!', 'Toll ausgegraben!', 'Gut gesucht!', 'Weiter graben!'], retry:'Diese gräbst du nochmal aus', events:'Dinos, Flugsaurier & Bernstein beim Lernen',
+      combo:'Tipp den Bernstein an!', upTo:'Wörter steigen bis zum Goldzahn auf', weak:'Fußspur/Knochen'},
+    spawn:[['trex', .25], ['bronto', .2], ['trike', .2], ['stego', .17], ['ptero', .18]],
+    build(){
+      const SOIL = ['#7a5530', '#734f2b', '#805a33', '#6e4b28', '#785330'];
+      T.dirt = tex((x, y, r) => (footAt(x, y, 2, 3) || footAt(x, y, 10, 10)) ? '#5c3d1e' : r() < .04 ? '#9a7448' : pick(SOIL, r), 7);
+      T.grasstop = tex((x, y, r) => { const edge = 5 + ((x*5 + 1) % 3); return y < edge ? pick(['#2f8a2a', '#3a9a30', '#287a24', '#45a838'], r) : pick(['#8a6236', '#7d5830', '#93693b'], r); }, 11);
+      T.grass = spr(D_FERN, {g:'#3a9a30', b:'#6b4a26'});
+      T.stone = tex((x, y, r) => r() < .06 ? '#a33a1a' : pick(['#4a4440', '#433d3a', '#504945', '#3d3835'], r), 23);
+      T.plank = tex((x, y, r) => { const band = Math.floor(y/4), seam = (band % 2 ? 4 : 12);
+        if (y % 4 === 3) return '#4a5a1c'; if (x === seam) return '#5a6a24'; return pick(['#7a8a32', '#6f7f2c', '#829236', '#748430'], r); }, 31);
+      const amber = spr(D_AMBER, {o:'#b5610e', y:'#ff9d1e', W:'#ffd9a0', k:'#3a2410'});
+      T.gold = spr(D_TOOTH, {o:'#a8801c', y:'#ffd21f', W:'#fff3a6'});
+      T.chest = amber;
+      T.book = spr(D_VOLC, {k:'#4a4440', K:'#2e2a28', r:'#ff5a1a', o:'#ff9d1e', y:'#ffd21f'});
+      T.ores = [spr(D_SAND, {s:'#e0c48a', S:'#c9a76b', d:'#a8854f'}), spr(D_FOOT, {k:'#7a4f28'}), spr(W_BONE, {w:'#fff6e0', d:'#d9c9a0'}),
+        spr(D_EGG_BIG, {e:'#bfe08a', E:'#6aa83a', f:'#8fbf5a'}), amber, T.gold];
+      T.pick = spr(D_TREX(true), {g:'#4caf3c', k:'#111', w:'#ffffff', L:'#8fd47a', a:'#4caf3c', d:'#2e6e24'});
+      const dino = (g, L, d) => ({g, k:'#111', w:'#ffffff', L, a:g, d});
+      return {
+        trex:   {src: flip2(D_TREX, dino('#4caf3c', '#8fd47a', '#2e6e24')), dur:6, sound:'Rooaar!', xp:3, label:'T-Rex'},
+        bronto: {src: flip2(D_BRONTO, dino('#7a9ec9', '#b3cde8', '#4a6a90')), dur:11, sound:'Langhals gesehen!', xp:1, label:'Langhals-Dino', drop:['dinoegg', .6]},
+        trike:  {src: flip2(D_TRIKE, {...dino('#d8862a', '#f2b56a', '#8a5216'), f:'#b5610e'}), dur:8, sound:'Drei Hörner!', xp:1, label:'Triceratops'},
+        stego:  {src: flip2(D_STEGO, {...dino('#9a7ac9', '#c9b3e8', '#5e4690'), p:'#e0443a', s:'#efe6d0'}), dur:9, sound:'Stacheln!', xp:1, label:'Stegosaurus'},
+        ptero:  {src: sheet([D_PTERO_UP, D_PTERO_DOWN], {w:'#c4620e', b:'#8a4a14', k:'#111', c:'#ffd21f'}), dur:5, fly:true, sound:'Flugsaurier!', xp:3, label:'Flugsaurier'},
+        dinoegg:{src: spr(D_EGG, {e:'#bfe08a', E:'#6aa83a', f:'#8fbf5a'}), still:true, small:true, life:10, sound:'Dino-Ei gefunden!', xp:2, label:'Dino-Ei'},
+        chest:  {src: amber, still:true, life:12, sound:'Bernstein-Schatz!', xp:15, label:'Bernstein'}
+      };
+    }},
+  xmas: {name:'Weihnachts-Welt', emoji:'🎄', bg:'#1d2b4f', plankSh:'#3a2410',
+    css:{'--panel':'#e6eef7', '--hi':'#ffffff', '--mid':'#9fb3c8', '--b0':'#c9d8f0', '--b1':'#e0443a', '--b2':'#b8743a', '--b3':'#2f9a4a', '--b4':'#e0a020', '--b5':'#fff07a'},
+    boxes:['Schneeflocke', 'Zuckerstange', 'Plätzchen', 'Geschenk', 'Glocke', 'Stern'], top:['Stern', 'Sterne'],
+    t:{due:'Fällige – ab zum Nordpol!', neu:'Neue Wörter – ab zum Nordpol!', go:'Los', found:'Stern gefunden!', newTop:n => n === 1 ? 'Ein neuer Stern!' : n + ' neue Sterne!', stages:'Weihnachts-Stufen', store:'Weihnachts-Sammlung',
+      ladder:'Jedes Wort startet als Schneeflocke. Weißt du es, steigt es auf: Zuckerstange → Plätzchen → Geschenk → Glocke → Stern. Ein Fehler schickt es zurück zur Zuckerstange.',
+      res:['Frohe Super-Runde!', 'Toll gemacht!', 'Schön geübt!', 'Weiter üben!'], retry:'Diese übst du nochmal', events:'Rentiere, Schneemänner & Geschenke beim Lernen',
+      combo:'Tipp das Geschenk an!', upTo:'Wörter steigen bis zum Stern auf', weak:'Zuckerstange/Plätzchen'},
+    spawn:[['reindeer', .27], ['snowman', .18], ['penguin', .2], ['sleigh', .15], ['polar', .2]],
+    build(){
+      T.dirt = tex((x, y, r) => { const v = r(); return v < .025 ? '#ffffff' : v < .05 ? '#9fb6dc' : pick(['#1d2b4f', '#1a2848', '#20304f', '#1b2a4c'], r); }, 7);
+      T.grasstop = tex((x, y, r) => { const edge = 5 + ((x*3 + 2) % 3); return y < edge ? pick(['#ffffff', '#eef4fb', '#e2ecf7'], r) : pick(['#1f5a32', '#1a5030', '#246638'], r); }, 11);
+      T.grass = spr(X_TREE, {y:'#ffd21f', g:'#2f9a4a', r:'#e0443a', b:'#3f8cff', k:'#6b3d1e'});
+      T.stone = tex((x, y, r) => pick(['#8fb8d8', '#9ac2e0', '#84aed0', '#a6cae6'], r), 23);
+      T.plank = tex((x, y, r) => { const band = Math.floor(y/4), seam = (band % 2 ? 4 : 12);
+        if (y % 4 === 3) return '#efe4d8'; if (x === seam) return '#7a4520'; return pick(['#a0622f', '#9a5c2a', '#a86a36', '#94572a'], r); }, 31);
+      const gift = spr(W_GIFT, {k:'#3a1010', b:'#d8312a', y:'#2f9a4a'});
+      T.gold = spr(W_STAR, {y:'#ffd21f'});
+      T.chest = gift;
+      T.book = spr(X_CANDLE, {y:'#ffd21f', o:'#ff9d1e', r:'#d8312a', R:'#ff7a6e', g:'#2f9a4a'});
+      T.ores = [spr(X_FLAKE, {w:'#cfe3ff'}), spr(X_CANE, {r:'#e0443a', w:'#ffffff'}), spr(X_GINGER, {d:'#b8743a', w:'#ffffff'}),
+        gift, spr(X_BELL, {y:'#f2c037', W:'#fff3a6', o:'#a8801c', k:'#d8312a'}), T.gold];
+      T.pick = T.grass;
+      const deer = {h:'#9a6232', b:'#e8d2a8', w:'#d9b48a', k:'#2a1a10', R:'#ff3a3a', t:'#efe4d8'};
+      return {
+        reindeer:{src: flip2(X_DEER, deer), dur:6, sound:'Rentier!', xp:1, label:'Rentier', drop:['cookie', .6]},
+        snowman: {src: flip2(X_SNOW, {k:'#222', w:'#ffffff', o:'#ff8a1e', r:'#d8312a', b:'#6b3d1e'}), dur:12, sound:'Schneemann!', xp:1, label:'Schneemann'},
+        penguin: {src: flip2(X_PENG, {k:'#1d1d2a', w:'#ffffff', y:'#ffb21f'}), dur:8, sound:'Pinguin!', xp:1, label:'Pinguin'},
+        sleigh:  {src: flip2(X_SLEIGH, {w:'#ffffff', r:'#d8312a', s:'#f2c8a0', g:'#2f9a4a', y:'#ffd21f'}), dur:6, fly:true, night:true, sound:'Ho ho ho!', xp:5, label:'Weihnachtsschlitten'},
+        polar:   {src: flip2(X_BEAR, {w:'#f4f4f4', k:'#222'}), dur:9, sound:'Eisbär!', xp:1, label:'Eisbär'},
+        cookie:  {src: spr(X_COOKIE, {d:'#b8743a', w:'#ffffff'}), still:true, small:true, life:10, sound:'Plätzchen gefunden!', xp:2, label:'Plätzchen'},
+        chest:   {src: gift, still:true, life:12, sound:'Geschenk!', xp:15, label:'Geschenk'}
+      };
     }}
 };
 let TH = THEMES.craft, MOBS = {};
@@ -472,7 +593,9 @@ function beep(name){
 
 // ---------- Geräusche der Besucher (alles synthetisch, keine Audiodateien) ----------
 const CRY = {chicken:'gack', pig:'oink', sheep:'maeh', zombie:'growl', bat:'squeak', red:'engine', blue:'engine', truck:'horn',
-  police:'siren', fire:'siren', heli:'heli', pup:'bark', gold:'bark2', cat:'meow'};
+  police:'siren', fire:'siren', heli:'heli', pup:'bark', gold:'bark2', cat:'meow',
+  trex:'roar', bronto:'stomp', trike:'snort', stego:'stomp', ptero:'screech',
+  reindeer:'jingle', snowman:'puff', penguin:'quack', sleigh:'hoho', polar:'growl'};
 // iPhone: (1) Web-Audio ist sonst beim Stummschalter stumm (Vorlesen nicht) → Audio-Sitzung „playback“ (iOS 17+).
 // (2) Nach dem Vorlesen / Sperrbildschirm steht der Kontext auf „interrupted“ oder „suspended“ und lässt sich nur beim Tippen
 //     wieder starten → bei JEDEM Tippen prüfen, nicht nur beim ersten. (3) Lautstärke über Master + Kompressor.
@@ -524,7 +647,15 @@ function cry(kind, tries = 0){
       oink:  () => [0, .26].forEach(d => { const o = tone('sawtooth', 340, 240, t + d, .2, .1, 1600); wobble(o, 35, 30, t + d, .2); }),
       maeh:  () => { const o = tone('sawtooth', 380, 340, t, .7, .07, 1800); wobble(o, 22, 30, t, .7); },
       growl: () => { const o = tone('sawtooth', 190, 140, t, .9, .1, 1100); wobble(o, 9, 25, t, .9); noise(t, .9, .05, 600, 1); },
-      squeak:() => [0, .1, .2].forEach(d => tone('sine', 2600, 3400, t + d, .06, .05))
+      squeak:() => [0, .1, .2].forEach(d => tone('sine', 2600, 3400, t + d, .06, .05)),
+      roar:  () => { const o = tone('sawtooth', 340, 170, t, 1.0, .11, 1500); wobble(o, 16, 30, t, 1.0); noise(t, 1.0, .07, 700, 1); },
+      stomp: () => [0, .4].forEach(d => { tone('square', 240, 120, t + d, .18, .1, 900); noise(t + d, .12, .08, 400, 1, 'lowpass'); }),
+      snort: () => [0, .3].forEach(d => noise(t + d, .2, .12, 1200, 1.5)),
+      jingle:() => [0, .12, .24, .36, .6, .72].forEach(d => { tone('triangle', 1760, 1760, t + d, .14, .05); tone('sine', 2640, 2640, t + d, .1, .03); noise(t + d, .05, .03, 6000, 1, 'highpass'); }),
+      hoho:  () => { [0, .3, .6].forEach(d => tone('sawtooth', 330, 250, t + d, .2, .1, 1100)); [0, .12, .24, .36, .48, .6, .72, .84].forEach(d => tone('triangle', 1760, 1760, t + d, .08, .03)); },
+      quack: () => [0, .2].forEach(d => tone('square', 720, 480, t + d, .13, .06, 1800)),
+      puff:  () => { noise(t, .25, .06, 800, 1, 'lowpass'); tone('sine', 600, 950, t + .05, .18, .07); },
+      screech:() => [0, .28].forEach(d => { const o = tone('triangle', 1500, 900, t + d, .22, .07); wobble(o, 30, 60, t + d, .22); })
     })[name]();
   } catch(e) {}
 }
@@ -611,6 +742,47 @@ const STARTER = [
    "red=rot|blue=blau|green=grün|yellow=gelb|black=schwarz|white=weiß|orange=orange|pink=rosa / pink|purple=lila|brown=braun|grey=grau=in Amerika: gray|gold (Farbe)=golden|silver=silbern|turquoise=türkis|beige=beige|light blue=hellblau|dark green=dunkelgrün|light=hell|dark=dunkel|colour=die Farbe=in Amerika: color|colourful=bunt|rainbow=der Regenbogen|to colour=anmalen / ausmalen|What colour is it?=Welche Farbe hat es?|It is red.=Es ist rot.|My favourite colour is blue.=Meine Lieblingsfarbe ist blau.|The sky is blue.=Der Himmel ist blau.|The grass is green.=Das Gras ist grün.|red + green=braun=Farben mischen: brown|yellow + blue=grün=Farben mischen: green|blue + pink=lila=Farben mischen: purple|black + white=grau=Farben mischen: grey|yellow + red=orange=Farben mischen: orange"}
 ];
 
+// ---------- Starter-Decks (Französisch, Schulfranzösisch Kl. 5–7) – neue Truhen nur HINTEN anhängen (Karten-ID = deckId-Index) ----------
+const STARTER_FR = [
+  {id:'fr-basics', name:"Bonjour & Alltag", emoji:'👋', cards:
+   "bonjour=guten Tag / hallo|salut=hallo / tschüss=unter Freunden|au revoir=auf Wiedersehen|merci=danke|s'il te plaît=bitte=zu einer Person, die du duzt|s'il vous plaît=bitte=zu Erwachsenen / mehreren|oui=ja|non=nein|pardon=Entschuldigung|Comment tu t'appelles ?=Wie heißt du?|Je m'appelle …=Ich heiße …|Ça va ?=Wie geht's?|Ça va bien.=Mir geht's gut.|Ça ne va pas.=Mir geht's nicht gut.|Tu as quel âge ?=Wie alt bist du?|J'ai douze ans.=Ich bin zwölf.=Alter immer mit avoir|Tu habites où ?=Wo wohnst du?|J'habite à …=Ich wohne in …|Et toi ?=Und du?|à demain=bis morgen|à bientôt=bis bald|madame=Frau (Anrede)|monsieur=Herr (Anrede)|d'accord=einverstanden / okay|bien sûr=natürlich|Voilà.=Da ist … / Bitte schön.|Il y a …=Es gibt …"},
+  {id:'fr-numbers', name:"Zahlen", emoji:'🔢', cards:
+   "zéro=null|un=eins|deux=zwei|trois=drei|quatre=vier|cinq=fünf|six=sechs|sept=sieben|huit=acht|neuf=neun|dix=zehn|onze=elf|douze=zwölf|treize=dreizehn|quatorze=vierzehn|quinze=fünfzehn|seize=sechzehn|dix-sept=siebzehn|dix-huit=achtzehn|dix-neuf=neunzehn|vingt=zwanzig|vingt et un=einundzwanzig|trente=dreißig|quarante=vierzig|cinquante=fünfzig|soixante=sechzig|soixante-dix=siebzig=sechzig + zehn|quatre-vingts=achtzig=vier mal zwanzig|quatre-vingt-dix=neunzig=vier mal zwanzig + zehn|cent=hundert|mille=tausend"},
+  {id:'fr-colours', name:"Farben", emoji:'🎨', cards:
+   "rouge=rot|bleu / bleue=blau|vert / verte=grün|jaune=gelb|noir / noire=schwarz|blanc / blanche=weiß|orange=orange|rose=rosa|violet / violette=lila|marron=braun=bleibt immer gleich|gris / grise=grau|beige=beige|clair=hell|foncé=dunkel|la couleur=die Farbe|De quelle couleur est … ?=Welche Farbe hat …?|une voiture rouge=ein rotes Auto=Farbe steht HINTER dem Nomen"},
+  {id:'fr-family', name:"Familie & Freunde", emoji:'👪', cards:
+   "la famille=die Familie|le père=der Vater|la mère=die Mutter|les parents=die Eltern|le frère=der Bruder|la sœur=die Schwester|le fils=der Sohn|la fille=die Tochter / das Mädchen|le garçon=der Junge|le grand-père=der Großvater|la grand-mère=die Großmutter|les grands-parents=die Großeltern|l'oncle=der Onkel|la tante=die Tante|le cousin / la cousine=der Cousin / die Cousine|le bébé=das Baby|l'ami / l'amie=der Freund / die Freundin|le copain / la copine=der Kumpel / die Freundin|mon frère=mein Bruder|ma sœur=meine Schwester|mes parents=meine Eltern|Voici ma famille.=Hier ist meine Familie.|J'ai un frère.=Ich habe einen Bruder.|Je suis fille unique.=Ich bin Einzelkind.=Junge: fils unique"},
+  {id:'fr-animals', name:"Tiere", emoji:'🐱', cards:
+   "le chien=der Hund|le chat=die Katze|le lapin=das Kaninchen|le cheval=das Pferd=Mehrzahl: les chevaux|l'oiseau=der Vogel|le poisson=der Fisch|le hamster=der Hamster|la souris=die Maus|la vache=die Kuh|le cochon=das Schwein|le mouton=das Schaf|la poule=das Huhn|le canard=die Ente|le lion=der Löwe|le tigre=der Tiger|l'éléphant=der Elefant|le singe=der Affe|l'ours=der Bär|le serpent=die Schlange|la grenouille=der Frosch|le papillon=der Schmetterling|l'araignée=die Spinne|le loup=der Wolf|le renard=der Fuchs|l'animal=das Tier=Mehrzahl: les animaux"},
+  {id:'fr-school', name:"Schule", emoji:'🎒', cards:
+   "l'école=die Schule|le collège=die weiterführende Schule=Klasse 6 bis 9 in Frankreich|la classe=die Klasse|le / la prof=der Lehrer / die Lehrerin|l'élève=der Schüler / die Schülerin|le cahier=das Heft|le livre=das Buch|le stylo=der Kuli|le crayon=der Bleistift|la gomme=der Radiergummi|la règle=das Lineal|la trousse=das Mäppchen|le sac=die Tasche|le tableau=die Tafel|la cantine=die Kantine / Mensa|la récré=die Pause|les devoirs=die Hausaufgaben|le cours=die Unterrichtsstunde|l'emploi du temps=der Stundenplan|les maths=Mathe|l'anglais=Englisch|l'allemand=Deutsch|le français=Französisch|le sport=Sport|la musique=Musik|Je ne comprends pas.=Ich verstehe nicht.|Vous pouvez répéter ?=Können Sie das wiederholen?|Comment dit-on … en français ?=Wie sagt man … auf Französisch?"},
+  {id:'fr-time', name:"Tage, Monate & Uhrzeit", emoji:'📅', cards:
+   "lundi=Montag|mardi=Dienstag|mercredi=Mittwoch|jeudi=Donnerstag|vendredi=Freitag|samedi=Samstag|dimanche=Sonntag|janvier=Januar|février=Februar|mars=März|avril=April|mai=Mai|juin=Juni|juillet=Juli|août=August|septembre=September|octobre=Oktober|novembre=November|décembre=Dezember|le jour=der Tag|la semaine=die Woche|le mois=der Monat|l'année=das Jahr|le week-end=das Wochenende|aujourd'hui=heute|demain=morgen|hier=gestern|le matin=der Morgen / morgens|l'après-midi=der Nachmittag|le soir=der Abend|Il est quelle heure ?=Wie spät ist es?|Il est trois heures.=Es ist drei Uhr.|et demie=halb=trois heures et demie: halb vier|et quart=Viertel nach|moins le quart=Viertel vor|C'est quand, ton anniversaire ?=Wann hast du Geburtstag?"},
+  {id:'fr-food', name:"Essen & Trinken", emoji:'🥐', cards:
+   "le pain=das Brot|la baguette=das Baguette|le croissant=das Croissant|le beurre=die Butter|le fromage=der Käse|le lait=die Milch|l'eau=das Wasser|le jus d'orange=der Orangensaft|le chocolat chaud=der Kakao|la pomme=der Apfel|la banane=die Banane|la fraise=die Erdbeere|la tomate=die Tomate|la pomme de terre=die Kartoffel=wörtlich: Erdapfel|les frites=die Pommes|la viande=das Fleisch|le poulet=das Hähnchen|les pâtes=die Nudeln|le gâteau=der Kuchen|la glace=das Eis|le petit-déjeuner=das Frühstück|le déjeuner=das Mittagessen|le dîner=das Abendessen|J'ai faim.=Ich habe Hunger.|J'ai soif.=Ich habe Durst.|J'aime le chocolat.=Ich mag Schokolade.|Je n'aime pas …=Ich mag … nicht.|un kilo de pommes=ein Kilo Äpfel=nach Mengen immer de|une bouteille d'eau=eine Flasche Wasser|Je voudrais …=Ich hätte gern …|Ça coûte combien ?=Was kostet das?"},
+  {id:'fr-verbs', name:"Wichtige Verben", emoji:'🏃', cards:
+   "être=sein|avoir=haben|aller=gehen / fahren|faire=machen / tun|aimer=mögen / lieben|habiter=wohnen|parler=sprechen|manger=essen|jouer=spielen|regarder=ansehen|écouter=zuhören / hören|chercher=suchen|trouver=finden|travailler=arbeiten|acheter=kaufen|venir=kommen|prendre=nehmen|vouloir=wollen|pouvoir=können / dürfen|savoir=wissen / können|lire=lesen|écrire=schreiben|dormir=schlafen|partir=weggehen / abfahren|sortir=ausgehen|rentrer=nach Hause kommen|aider=helfen|donner=geben"},
+  {id:'fr-etre', name:"être – sein", emoji:'🧱', cards:
+   "je=ich|tu=du|il=er|elle=sie=eine Person: Mädchen oder Frau|on=man / wir=umgangssprachlich oft für wir|nous=wir|vous=ihr / Sie|ils=sie=mehrere, männlich oder gemischt|elles=sie=mehrere, nur weiblich|je suis=ich bin|tu es=du bist|il est / elle est=er ist / sie ist|on est=man ist / wir sind|nous sommes=wir sind|vous êtes=ihr seid / Sie sind|ils sont / elles sont=sie sind|je ne suis pas=ich bin nicht=ne … pas: nicht|c'est=das ist|ce sont=das sind|Je suis en sixième.=Ich bin in der 6. Klasse.|Elle est sympa.=Sie ist nett."},
+  {id:'fr-avoir', name:"avoir – haben", emoji:'🎁', cards:
+   "j'ai=ich habe=je + ai wird zu j'ai|tu as=du hast|il a / elle a=er hat / sie hat|on a=man hat / wir haben|nous avons=wir haben|vous avez=ihr habt / Sie haben|ils ont / elles ont=sie haben|je n'ai pas de …=ich habe kein(e) …=nach pas immer de|Tu as un animal ?=Hast du ein Haustier?|J'ai treize ans.=Ich bin dreizehn.=Alter mit avoir!|J'ai peur.=Ich habe Angst.|J'ai chaud.=Mir ist warm.|J'ai froid.=Mir ist kalt.|J'ai mal à la tête.=Ich habe Kopfschmerzen.|J'ai raison.=Ich habe recht.|Il y a=es gibt=kommt von avoir"},
+  {id:'fr-er', name:"Verben auf -er", emoji:'✏️', cards:
+   "je parle=ich spreche=Endung -e|tu parles=du sprichst=Endung -es|il / elle / on parle=er / sie / man spricht=Endung -e|nous parlons=wir sprechen=Endung -ons|vous parlez=ihr sprecht / Sie sprechen=Endung -ez|ils / elles parlent=sie sprechen=Endung -ent, wird nicht gesprochen|je joue=ich spiele|nous jouons=wir spielen|j'aime=ich mag|vous aimez=ihr mögt|j'habite=ich wohne|ils habitent=sie wohnen|tu regardes=du siehst an|elle écoute=sie hört zu|nous mangeons=wir essen=mit e: mangeons|j'achète=ich kaufe=mit è|nous achetons=wir kaufen|je ne parle pas=ich spreche nicht"},
+  {id:'fr-allerfaire', name:"aller & faire", emoji:'🚲', cards:
+   "je vais=ich gehe|tu vas=du gehst|il / elle va=er / sie geht|nous allons=wir gehen|vous allez=ihr geht / Sie gehen|ils / elles vont=sie gehen|je fais=ich mache|tu fais=du machst|il / elle fait=er / sie macht|nous faisons=wir machen|vous faites=ihr macht|ils / elles font=sie machen|aller au cinéma=ins Kino gehen=à + le wird au|aller à la piscine=ins Schwimmbad gehen|faire du vélo=Fahrrad fahren|faire du sport=Sport machen|faire les courses=einkaufen gehen|Je vais manger.=Ich werde essen.=aller + Verb: nahe Zukunft|Il fait beau.=Das Wetter ist schön.|Il fait froid.=Es ist kalt.|Il fait chaud.=Es ist heiß.|Il pleut.=Es regnet.|Il neige.=Es schneit."},
+  {id:'fr-hobbies', name:"Freizeit & Hobbys", emoji:'⚽', cards:
+   "jouer au foot=Fußball spielen=Sport: jouer à|jouer au tennis=Tennis spielen|jouer du piano=Klavier spielen=Instrument: jouer de|jouer de la guitare=Gitarre spielen|nager=schwimmen|danser=tanzen|chanter=singen|dessiner=zeichnen|lire=lesen|regarder la télé=fernsehen|écouter de la musique=Musik hören|le portable=das Handy|l'ordinateur=der Computer|le jeu vidéo=das Videospiel|le film=der Film|le cinéma=das Kino|la piscine=das Schwimmbad|le parc=der Park|le match=das Spiel|l'équipe=die Mannschaft|J'adore …=Ich liebe …|Je déteste …=Ich hasse …|mon passe-temps préféré=mein Lieblingshobby|le week-end=am Wochenende"},
+  {id:'fr-home', name:"Wohnen & Stadt", emoji:'🏠', cards:
+   "la maison=das Haus|l'appartement=die Wohnung|la chambre=das Zimmer|la cuisine=die Küche|la salle de bains=das Badezimmer|le salon=das Wohnzimmer|le jardin=der Garten|le lit=das Bett|la table=der Tisch|la chaise=der Stuhl|la ville=die Stadt|le village=das Dorf|la rue=die Straße|la boulangerie=die Bäckerei|le supermarché=der Supermarkt|la gare=der Bahnhof|le magasin=das Geschäft|le bus=der Bus|le train=der Zug|le vélo=das Fahrrad|la voiture=das Auto|à gauche=links|à droite=rechts|tout droit=geradeaus|Où est … ?=Wo ist …?|près de=in der Nähe von|loin de=weit weg von|dans=in|sur=auf|sous=unter|devant=vor|derrière=hinter"},
+  {id:'fr-body', name:"Körper & Kleidung", emoji:'👕', cards:
+   "la tête=der Kopf|les yeux=die Augen=Einzahl: l'œil|le nez=die Nase|la bouche=der Mund|les cheveux=die Haare|l'oreille=das Ohr|le bras=der Arm|la main=die Hand|la jambe=das Bein|le pied=der Fuß|le ventre=der Bauch|le dos=der Rücken|J'ai mal au ventre.=Ich habe Bauchweh.|le pull=der Pullover|le t-shirt=das T-Shirt|le pantalon=die Hose|le jean=die Jeans|la jupe=der Rock|la robe=das Kleid|les chaussures=die Schuhe|la veste=die Jacke|la casquette=die Kappe|grand / grande=groß|petit / petite=klein|Il a les yeux bleus.=Er hat blaue Augen."}
+];
+// Lernsprache pro Kind (settings.lang): bestimmt, welche Starter-Truhen das Kind bekommt
+const STARTERS = {en: STARTER, fr: STARTER_FR};
+const LERN = {en:{code:'en-GB', name:'Englisch', flag:'🇬🇧', hello:'Hello, how are you?'}, fr:{code:'fr-FR', name:'Französisch', flag:'🇫🇷', hello:'Bonjour, comment ça va ?'}};
+const lernOf = s => s && s.lang === 'fr' ? 'fr' : 'en';
+const ALL_STARTER_IDS = [...STARTER, ...STARTER_FR].map(t => t.id);
+
 // ---------- Speicher ----------
 // S hat im Kind-Modus genau einen Spieler (das Kind). Im Eltern-Modus enthält S nur die Familien-Truhen
 // und die gerade geladenen Daten eines Kindes (für die Auswertung).
@@ -622,9 +794,10 @@ function guestGet(){ try { return JSON.parse(sessionStorage.getItem(GUEST_KEY));
 function guestSet(v){ try { v ? sessionStorage.setItem(GUEST_KEY, JSON.stringify(v)) : sessionStorage.removeItem(GUEST_KEY); } catch(e){} }
 function blank(){ return {v:1, profiles:[], active:null, decks:[], progress:{}, stats:{}}; }
 let S = blank();
-let BUILTIN = null;
-function builtinDecks(){
-  return BUILTIN || (BUILTIN = STARTER.map(d => ({id:d.id, name:d.name, emoji:d.emoji, lang:'en-GB', builtin:true, src:'builtin', created:0,
+const BUILTIN = {};
+const curLern = () => lernOf(MODE === 'child' ? profile() : null);
+function builtinDecks(l = curLern()){
+  return BUILTIN[l] || (BUILTIN[l] = STARTERS[l].map(d => ({id:d.id, name:d.name, emoji:d.emoji, lang:LERN[l].code, builtin:true, src:'builtin', created:0,
     cards:d.cards.split('|').map((p,i) => { const [f,b,n] = p.split('='); return {id:d.id + '-' + i, front:f, back:b, note:n || ''}; })})));
 }
 const DECKS = {child:[], family:[]};             // zuletzt aus der Cloud geladene Truhen
@@ -972,12 +1145,14 @@ function viewPChild(){
     : '<div class="empty">Noch kein Handy aktiviert.</div>'}</div>
   <h2>Einstellungen für ${esc(c.name)}</h2>
   <div class="panel stack">
+    <div><b>Lernsprache</b><div class="muted small">Welche Starter-Truhen ${esc(c.name)} bekommt. Der Lernstand der anderen Sprache bleibt erhalten. Eigene und Familien-Truhen behalten ihre Sprache.</div>
+      <div class="seg" style="margin-top:8px">${Object.entries(LERN).map(([k, l]) => `<button class="${lernOf(c.settings) === k ? 'on' : ''}" data-act="setChildLang" data-id="${cid}" data-v="${k}">${l.flag} ${l.name}</button>`).join('')}</div></div>
     <div><b>Welt</b><div class="muted small">So sieht die App auf dem Handy von ${esc(c.name)} aus. ${esc(c.name)} kann sie auch selbst unter „Mehr“ ändern.</div>
       <div style="margin-top:8px"><div class="themes">${Object.entries(THEMES).map(([id, w]) => `<button class="${themeOf((c.settings || {}).theme) === id ? 'on' : ''}" data-act="setChildTheme" data-v="${id}" data-id="${cid}"><span class="e">${w.emoji}</span>${w.name}</button>`).join('')}</div></div></div>
     <div class="row between" style="gap:12px"><div class="grow"><b>🧸 Vorschul-Modus</b><div class="muted small">Für Kinder, die noch nicht lesen: Bild ansehen und Wort anhören, oder das Wort hören und das passende Bild antippen. Kein Tippen, keine eigenen Vokabeln. Es kommen alle Wörter dran, zu denen es ein Bild gibt.</div></div>
       <button class="btn ${preOf(c.settings, c.cfg) ? 'primary' : ''}" data-act="toggleCfg" data-id="${cid}" data-k="pre">${preOf(c.settings, c.cfg) ? 'An' : 'Aus'}</button></div>
     <div><b>Starter-Truhen</b><div class="muted small">Grün = ${esc(c.name)} sieht die Truhe. Ausblenden löscht keinen Lernstand.</div>
-      <div class="forpick" style="margin-top:8px">${STARTER.map(t => `<button data-act="toggleStarter" data-id="${cid}" data-v="${t.id}" class="${((c.cfg || {}).hide || []).includes(t.id) ? '' : 'on'}">${esc(t.emoji)} ${esc(t.name)}</button>`).join('')}</div>
+      <div class="forpick" style="margin-top:8px">${STARTERS[lernOf(c.settings)].map(t => `<button data-act="toggleStarter" data-id="${cid}" data-v="${t.id}" class="${((c.cfg || {}).hide || []).includes(t.id) ? '' : 'on'}">${esc(t.emoji)} ${esc(t.name)}</button>`).join('')}</div>
       <div class="row" style="margin-top:8px"><button class="btn grow" data-act="starterAll" data-id="${cid}" data-v="show">Alle zeigen</button><button class="btn grow" data-act="starterAll" data-id="${cid}" data-v="hide">Alle ausblenden</button></div></div>
   </div>
   <h2>Auf diesem Gerät spielen</h2>
@@ -988,7 +1163,7 @@ function viewPChild(){
     <button class="btn danger w" data-act="deleteChild" data-id="${cid}">${esc(c.name)} löschen</button></div>`;
 }
 function viewPDecks(){
-  return pTop('Truhen') + `<p class="light" style="margin-top:0">Truhen, die du hier anlegst, erscheinen auf den Handys der Kinder, die du unter „Für wen?“ auswählst (Standard: alle). Die ${STARTER.length} Starter-Truhen haben alle schon.</p>
+  return pTop('Truhen') + `<p class="light" style="margin-top:0">Truhen, die du hier anlegst, erscheinen auf den Handys der Kinder, die du unter „Für wen?“ auswählst (Standard: alle). Die Starter-Truhen (je nach Lernsprache des Kindes) haben alle schon.</p>
   <button class="btn w" data-act="openAll" style="margin-bottom:14px">🔓 Alle Truhen für alle Kinder freischalten</button>
   <div class="stack" style="margin-bottom:14px"><button class="btn wood big" data-act="quickAdd">✏️ Vokabeln eintragen</button>
     <div class="row"><button class="btn primary grow" data-act="newDeck">Neue Truhe</button><button class="btn grow" data-act="importDeckNew">Liste importieren</button></div></div>
@@ -1045,7 +1220,7 @@ const base = {cards:{}, days:{}, xp:0, settings:'', emoji:'', decks:{child:{}, f
 const clone = o => JSON.parse(JSON.stringify(o || {}));
 const famRef = (fid, db = fb.db) => db.collection('families').doc(fid);
 const childRef = (fid, cid, db = fb.db) => famRef(fid, db).collection('children').doc(cid);
-const SETTING_KEYS = ['auto', 'rate', 'events', 'sound', 'opts', 'theme', 'pre'];
+const SETTING_KEYS = ['auto', 'rate', 'events', 'sound', 'opts', 'theme', 'pre', 'lang'];
 const settingsOf = p => { const o = {}; SETTING_KEYS.forEach(k => { if (p[k] !== undefined) o[k] = p[k]; }); return o; };
 const deckDoc = d => ({name:d.name, emoji:d.emoji, lang:d.lang || '', created:d.created || 0, ...(d.for && d.for.length ? {for:d.for.slice()} : {}), cards:d.cards.map(c => ({id:c.id, front:c.front, back:c.back, note:c.note || ''}))});
 const mapJSON = list => { const o = {}; list.forEach(d => o[d.id] = JSON.stringify(deckDoc(d))); return o; };
@@ -1274,7 +1449,7 @@ async function loadDetail(cid){
     S.progress[cid] = (pr.exists && pr.data().cards) || {};
     S.stats[cid] = {days: (st.exists && st.data().days) || {}};
     const own = dk.docs.map(x => ({...x.data(), id: x.id, src: 'child'}));
-    P.detail = {cid, decks: [...own, ...DECKS.family.filter(d => forChild(d, cid)), ...builtinDecks()], ownIds: own.map(d => d.id), devices: dv.docs.map(x => ({...x.data(), id: x.id}))};
+    P.detail = {cid, decks: [...own, ...DECKS.family.filter(d => forChild(d, cid)), ...builtinDecks(lernOf((P.children.find(x => x.id === cid) || {}).settings))], ownIds: own.map(d => d.id), devices: dv.docs.map(x => ({...x.data(), id: x.id}))};
   } catch(e){ P.detail = {cid, loading: true, err: 'Konnte nicht geladen werden: ' + errText(e)}; }
   if (MODE === 'parent' && view.name === 'child' && view.id === cid) render();
 }
@@ -1584,7 +1759,7 @@ function forChosen(){
   return ids.length && ids.length < P.children.length ? ids : [];
 }
 function deckSheet(d){
-  const isNew = !d; d = d || {name:'', emoji:'📘', lang:'en-GB'};
+  const isNew = !d; d = d || {name:'', emoji:'📘', lang:LERN[curLern()].code};
   openSheet(`<h2 style="margin-top:0">${isNew ? 'Neue Truhe' : 'Truhe bearbeiten'}</h2>
     <label class="field"><span>Name</span><input class="inp" id="dName" value="${esc(d.name)}" maxlength="40" placeholder="z. B. Englisch Unit 3"></label>
     <label class="field"><span>Sprache der Vorderseite (zum Vorlesen)</span><select class="inp" id="dLang">${LANGS.map(l => `<option value="${l.code}" ${l.code === d.lang ? 'selected' : ''}>${l.name}</option>`).join('')}</select></label>
@@ -1614,7 +1789,7 @@ let quickRecent = [];
 function ownDeck(){
   let d = deckById(S.lastQuickDeck);
   if (!writable(d)) d = S.decks.find(writable);
-  if (!d){ d = {id: uid(), name: MODE === 'parent' ? 'Neue Vokabeln' : 'Meine Vokabeln', emoji:'✏️', lang:'en-GB', src: WSRC(), cards:[], created: Date.now()}; S.decks.unshift(d); save(); }
+  if (!d){ d = {id: uid(), name: MODE === 'parent' ? 'Neue Vokabeln' : 'Meine Vokabeln', emoji:'✏️', lang:LERN[curLern()].code, src: WSRC(), cards:[], created: Date.now()}; S.decks.unshift(d); save(); }
   return d;
 }
 function quickAdd(deckId, keep){
@@ -1622,7 +1797,7 @@ function quickAdd(deckId, keep){
   const [fl, bl] = sideLabels(d);
   openSheet(`<h2 style="margin-top:0">✏️ ${MODE === 'parent' ? 'Vokabeln eintragen' : 'Eigene Vokabeln'}</h2>
     <label class="field"><span>In welche Truhe?</span><select class="inp" id="qDeck">${S.decks.filter(writable).map(x => `<option value="${x.id}" ${x.id === d.id ? 'selected' : ''}>${esc(x.emoji)} ${esc(x.name)}</option>`).join('')}<option value="__new">➕ Neue Truhe …</option></select></label>
-    <label class="field"><span>${esc(fl)}</span><input class="inp" id="cFront" autocapitalize="off" autocomplete="off" enterkeyhint="next" value="${esc(keep?.f || '')}" placeholder="${d.lang === 'en-GB' ? 'z. B. dog' : ''}"></label>
+    <label class="field"><span>${esc(fl)}</span><input class="inp" id="cFront" autocapitalize="off" autocomplete="off" enterkeyhint="next" value="${esc(keep?.f || '')}" placeholder="${d.lang === 'en-GB' ? 'z. B. dog' : d.lang === 'fr-FR' ? 'z. B. le chien' : ''}"></label>
     <label class="field"><span>${esc(bl)} <span class="muted">– mehrere richtige mit / trennen</span></span><input class="inp" id="cBack" autocomplete="off" enterkeyhint="done" value="${esc(keep?.b || '')}" placeholder="${d.lang ? 'z. B. der Hund' : ''}"></label>
     <label class="field"><span>Merkhilfe (optional)</span><input class="inp" id="cNote" autocomplete="off" value="${esc(keep?.n || '')}"></label>
     <button class="btn primary big" data-act="saveQuick">Speichern & nächstes Wort</button>
@@ -1635,7 +1810,7 @@ function importSheet(deckId){
   const d = deckId ? deckById(deckId) : null;
   openSheet(`<h2 style="margin-top:0">Liste importieren</h2>
     ${d ? `<p class="muted small" style="margin-top:0">In die Truhe <b>${esc(d.name)}</b></p>` : `<label class="field"><span>Neue Truhe – Name</span><input class="inp" id="dName" placeholder="z. B. Vokabeln Unit 4"></label>
-      <label class="field"><span>Sprache der Vorderseite</span><select class="inp" id="dLang">${LANGS.map(l => `<option value="${l.code}">${l.name}</option>`).join('')}</select></label>${forPicker(null)}`}
+      <label class="field"><span>Sprache der Vorderseite</span><select class="inp" id="dLang">${LANGS.map(l => `<option value="${l.code}" ${l.code === LERN[curLern()].code ? 'selected' : ''}>${l.name}</option>`).join('')}</select></label>${forPicker(null)}`}
     <label class="field"><span>Ein Wort pro Zeile: <b>Englisch ; Deutsch</b><br><span class="muted small">Trennzeichen ; Tab = oder „ - “ gehen auch. Optional dritte Spalte = Merkhilfe.</span></span>
     <textarea class="inp" id="impText" placeholder="dog; der Hund&#10;cat; die Katze&#10;to run = rennen"></textarea></label>
     <label class="btn w" style="margin-bottom:12px">Datei wählen (CSV / TXT)<input type="file" id="impFile" accept=".csv,.txt,text/*" hidden></label>
@@ -1682,7 +1857,7 @@ function viewSettings(){
   <div class="panel"><div class="themes">${Object.entries(THEMES).map(([id, w]) => `<button class="${themeOf(p.theme) === id ? 'on' : ''}" data-act="setTheme" data-v="${id}"><span class="e">${w.emoji}</span>${w.name}</button>`).join('')}</div></div>
   <h2>Einstellungen</h2>
   <div class="panel" style="padding:4px 16px">
-    <div class="toggle"><div><b>Wörter vorlesen</b><div class="muted small">${canSpeak ? 'Englisch wird automatisch gesprochen' : 'Auf diesem Gerät nicht verfügbar'}</div></div><button class="switch ${p.auto !== false ? 'on' : ''}" data-act="toggleAuto" aria-label="Automatisch vorlesen"></button></div>
+    <div class="toggle"><div><b>Wörter vorlesen</b><div class="muted small">${canSpeak ? LERN[curLern()].name + ' wird automatisch gesprochen' : 'Auf diesem Gerät nicht verfügbar'}</div></div><button class="switch ${p.auto !== false ? 'on' : ''}" data-act="toggleAuto" aria-label="Automatisch vorlesen"></button></div>
     <div class="toggle"><b>Sprechtempo</b><div class="seg" style="width:200px">${[[0.7,'langsam'],[0.9,'normal']].map(([v, l]) => `<button class="${(p.rate || 0.9) === v ? 'on' : ''}" data-act="setRate" data-v="${v}">${l}</button>`).join('')}</div></div>
     <div class="toggle"><div><b>Zufalls-Ereignisse</b><div class="muted small">${TH.t.events}</div></div><button class="switch ${p.events !== false ? 'on' : ''}" data-act="toggleOpt" data-k="events" aria-label="Zufalls-Ereignisse"></button></div>
     <div class="toggle"><div><b>Geräusche</b><div class="muted small">8-Bit-Töne bei richtig/falsch</div></div><button class="switch ${p.sound !== false ? 'on' : ''}" data-act="toggleOpt" data-k="sound" aria-label="Geräusche"></button></div>
@@ -1823,9 +1998,10 @@ const ACT = {
     p.pre = v; save(); render(); toast(v ? '🧸 Vorschul-Modus ist an' : 'Vorschul-Modus ist aus'); },
   toggleStarter: el => { const c = P.children.find(x => x.id === el.dataset.id); if (!c) return;
     const h = new Set((c.cfg || {}).hide || []); h.has(el.dataset.v) ? h.delete(el.dataset.v) : h.add(el.dataset.v);
-    setCfg(c, {...(c.cfg || {}), hide: STARTER.map(t => t.id).filter(id => h.has(id))}); },
+    setCfg(c, {...(c.cfg || {}), hide: ALL_STARTER_IDS.filter(id => h.has(id))}); },
   starterAll: el => { const c = P.children.find(x => x.id === el.dataset.id); if (!c) return;
-    setCfg(c, {...(c.cfg || {}), hide: el.dataset.v === 'hide' ? STARTER.map(t => t.id) : []}); },
+    const h = new Set((c.cfg || {}).hide || []); STARTERS[lernOf(c.settings)].forEach(t => el.dataset.v === 'hide' ? h.add(t.id) : h.delete(t.id));
+    setCfg(c, {...(c.cfg || {}), hide: ALL_STARTER_IDS.filter(id => h.has(id))}); },
   revokeDevice: el => busy(el, async () => {
     if (!confirm('Dieses Handy abmelden? Dort geht es erst nach einer neuen Aktivierung weiter. Der Lernstand bleibt erhalten.')) return;
     const cid = P.detail.cid, id = el.dataset.id, b = fb.db.batch();
@@ -1968,7 +2144,11 @@ const ACT = {
   setChildTheme: el => { const c = P.children.find(x => x.id === el.dataset.id); if (!c) return;
     const v = themeOf(el.dataset.v); c.settings = {...(c.settings || {}), theme: v}; render();
     childRef(P.fid, c.id).update({'settings.theme': v}).catch(onWriteErr); },
-  setRate: el => { profile().rate = Number(el.dataset.v); save(); render(); speak('Hello, how are you?', 'en-GB'); }
+  setRate: el => { profile().rate = Number(el.dataset.v); save(); render(); speak(LERN[curLern()].hello, LERN[curLern()].code); },
+  setChildLang: el => { const c = P.children.find(x => x.id === el.dataset.id); if (!c) return;
+    const v = el.dataset.v === 'fr' ? 'fr' : 'en'; c.settings = {...(c.settings || {}), lang: v};
+    if (P.detail && P.detail.cid === c.id) loadDetail(c.id); render();
+    childRef(P.fid, c.id).update({'settings.lang': v}).catch(onWriteErr); }
 };
 
 document.addEventListener('click', e => {
