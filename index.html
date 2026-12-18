@@ -423,6 +423,37 @@ const X_TREE = ['.......y........', '......yyy.......', '.......g........', '...
 const X_CANDLE = [E, '.......y........', '......yoy.......', '......yoy.......', '.......y........', '......rRrr......', '......rRrr......', '......rRrr......', '......rRrr......',
   '......rRrr......', '......rRrr......', '......rRrr......', '....gggggggg....', '....ggrrgggg....', E, E];
 
+// Insel-Welt
+const I_TURTLE = a => pad(['.....gggggg.....', '....gGggGggg....', '...gggGggGggg...', '..gGggGggGgggghh', '..ggggggggggghkh', '.sssssssssssshhh',
+  a ? '..hh.......hh...' : '...hh.....hh....', a ? '.hh.........hh..' : '....hh...hh.....']);
+const I_CRAB = a => pad([a ? '.rr..........rr.' : 'rr............rr', 'rrr..k....k..rrr', '.r...r....r...r.', '..r.rrrrrrrr.r..', '...rrrrrrrrrr...', '..rrrrrrrrrrrr..', '..rrRRrrrrRRrr..',
+  a ? '.r..r......r..r.' : '..r..r....r..r..', a ? 'r..r........r..r' : '.r..r......r..r.']);
+const I_DOLPH = a => pad(['......b.........', '.....bb.........', '..bbbbbbbbbb....', 'bbbbbbbbbbbbbb..', a ? 'bbbbbbbbbbbkbbbb' : '.bbbbbbbbbbkbbbb',
+  a ? 'b.bwwwwwwwwwwwbb' : 'bb.wwwwwwwwwwwbb', '.....bb.........', a ? '.w.......w....w.' : '...w.......w....']);
+const I_CANOE = a => pad(['.......k........', '.......kSSS.....', '.......kSRSS....', '.......kSSSSS...', '.......kSSRSSS..', '.......kSSSSSSS.', '.......k........',
+  '.dddddddddddddd.', '..dDDDDDDDDDDd..', '...dddddddddd...', a ? '.wwww..wwww..www' : 'ww..wwww..wwww..']);
+const I_UFO = a => [E, E, '.....y....y.....', '......p..p......', '......pppp......', '.....pkppkp.....', '.....pppppp.....', '.....ppmmpp.....', '....cccccccc....',
+  '..ssssssssssss..', a ? '.ssyssWssyssWss.' : '.ssWssyssWssyss.', '..ssssssssssss..', a ? '....l......l....' : '......l..l......', E, E, E];
+const I_PARROT_UP = ['................', '..........rr....', '.........rrrk...', '.........rrryy..', '..bb....rrrr....', '...bbbbrrrrr....', '....ggrrrrr.....', '.....gggrr......',
+  '....gg.gg.......', E, E, E, E, E, E, E];
+const I_PARROT_DOWN = ['................', '..........rr....', '.........rrrk...', '.........rrryy..', '........rrrr....', '....yyyrrrrr....', '...bbbrrrrr.....', '..bb.gggrr......',
+  '....gg.gg.......', E, E, E, E, E, E, E];
+const I_SHELL = [E, E, E, E, '.......oo.......', '.....oOooOo.....', '....oOoOoOoo....', '...oOoOoOoOoo...', '...oOoOoOoOoo...', '....oooooooo....', '......oooo......', '.......oo.......', E, E, E, E];
+const I_FLOWER = [E, E, '.......rr.......', '......rrrr......', '..rrr.rrrr.rrr..', '.rrrrrrrrrrrrrr.', '..rrrrryyrrrrr..', '...rrryyyyrrr...', '..rrrrryyrrrrr..',
+  '.rrrrrrrrrrrrrr.', '..rrr.rrrr.rrr..', '......rrrr......', '.......rr.......', E, E, E];
+const I_COCO = [E, E, E, E, '.....kkkkkk.....', '....kddddddk....', '...kddDddDddk...', '...kddddddddk...', '...kddddDdddk...', '...kddddddddk...', '....kddddddk....', '.....kkkkkk.....', E, E, E, E];
+const I_STAR = [E, '.......oo.......', '.......oo.......', '......oooo......', '......oOoo......', 'oooooooooooooooo', '.oooooOooOooooo.', '...oooooooooo...', '....oooOoooo....',
+  '....oooooooo....', '...oooo..oooo...', '...ooo....ooo...', '..ooo......ooo..', '..oo........oo..', E, E];
+const I_PEARL = [E, E, '.....wwwwww.....', '....wWWwwwww....', '...wWWwwwwwwp...', '...wWwwwwwwwp...', '...wwwwwwwwwp...', '...wwwwwwwwpp...', '....wwwwwwpp....', '.....pppppp.....',
+  '..oooooooooooo..', '.oOoOoOoOoOoOoo.', '..oooooooooooo..', E, E, E];
+const I_SAND = [E, E, E, E, E, E, E, E, E, '......s.........', '....sssSs.......', '...sSssssss.....', '..sssssSsssss...', '.sssSsssssssSs..', 'ssssssssssssssss', E];
+const I_PALM = ['...gg.....gg....', '..gggg.gggggg...', '.gg..ggggg..gg..', 'g...ggdcggg...g.', '...gg.dc.ggg....', '..g...dd...gg...', '......dd....g...', '......dd........',
+  '.......d........', '.......dd.......', '.......dd.......', '.......dd.......', '........d.......', '........dd......', '.......yyyy.....', '.....yyyyyyyy...'];
+const I_CHEST = [E, E, E, '..kkkkwwkkkkkk..', '.kddddddddddddk.', '.kdDdddddddDddk.', '.kkkkkkyykkkkkk.', '.kddddkyykddddk.', '.kddddddddddddk.', '.kdDdddddddDddk.', '.kddddddddddddk.',
+  '.kkkkkkkkkkkkkk.', E, E, E, E];
+const I_UKE = ['............kk..', '...........kkk..', '..........kdk...', '.........kdk....', '........kdk.....', '.......kdk......', '....oooook......', '...oooooooo.....', '..oooookkoo.....',
+  '..oooookkoo.....', '..oooooooo......', '...oooooooo.....', '..oooooooooo....', '..ooooDDoooo....', '...oooooooo.....', '.....oooo.......'];
+
 const THEMES = {
   craft: {name:'Klötzchen-Welt', emoji:'⛏️', bg:'#5a3d22', plankSh:'#3a2410',
     css:{'--panel':'#c6c6c6', '--hi':'#ffffff', '--mid':'#8b8b8b', '--b0':'#8b5a2b', '--b1':'#8a8a8a', '--b2':'#d8af93', '--b3':'#f2c037', '--b4':'#17c45c', '--b5':'#4de0e0'},
@@ -565,6 +596,39 @@ const THEMES = {
         cookie:  {src: spr(X_COOKIE, {d:'#b8743a', w:'#ffffff'}), still:true, small:true, life:10, sound:'Plätzchen gefunden!', xp:2, label:'Plätzchen'},
         chest:   {src: gift, still:true, life:12, sound:'Geschenk!', xp:15, label:'Geschenk'}
       };
+    }},
+  island: {name:'Insel-Welt', emoji:'🌺', bg:'#1593b8', plankSh:'#6b4a1a',
+    css:{'--panel':'#fdf1d6', '--hi':'#ffffff', '--mid':'#e0c890', '--b0':'#e8d39a', '--b1':'#f2a6c0', '--b2':'#e0443a', '--b3':'#8a5a2e', '--b4':'#ff9d3a', '--b5':'#5fd8e6'},
+    boxes:['Sand', 'Muschel', 'Blüte', 'Kokosnuss', 'Seestern', 'Perle'], top:['Perle', 'Perlen'],
+    t:{due:'Fällige – ab aufs Meer!', neu:'Neue Wörter – ab aufs Meer!', go:'Los', found:'Perle gefunden!', newTop:n => n === 1 ? 'Eine neue Perle!' : n + ' neue Perlen!', stages:'Insel-Stufen', store:'Insel-Schätze',
+      ladder:'Jedes Wort liegt erst im Sand. Weißt du es, wird es zum Schatz: Muschel → Blüte → Kokosnuss → Seestern → Perle. Ein Fehler schickt es zurück zur Muschel.',
+      res:['Wellen-stark!', 'Toll gemacht!', 'Schön geübt!', 'Weiter üben!'], retry:'Diese übst du nochmal', events:'Schildkröten, Delfine & Besuch aus dem Weltall beim Lernen',
+      combo:'Tipp die Schatztruhe an!', upTo:'Wörter steigen bis zur Perle auf', weak:'Muschel/Blüte'},
+    spawn:[['turtle', .22], ['crab', .2], ['dolphin', .2], ['canoe', .13], ['parrot', .15], ['ufo', .1]],
+    build(){
+      T.dirt = tex((x, y, r) => { const v = r(); return v < .03 ? '#f2a6c0' : v < .06 ? '#fff8e6' : pick(['#e8d39a', '#e2cb8e', '#eedaa4', '#dcc386'], r); }, 7);
+      T.grasstop = tex((x, y, r) => { const edge = 5 + ((x*3 + 1) % 3); return y < edge - 1 ? pick(['#3cc8d8', '#2fb8cc', '#52d4e0'], r) : y < edge ? '#e8fbff' : pick(['#e8d39a', '#e2cb8e', '#eedaa4'], r); }, 11);
+      T.grass = spr(I_PALM, {g:'#2f9a4a', d:'#8a5a2e', c:'#5a3a1e', y:'#e8d39a'});
+      T.stone = tex((x, y, r) => r() < .08 ? '#fff0f4' : pick(['#f28aa8', '#ec7a9c', '#f59ab4', '#e86e92'], r), 23);
+      T.plank = tex((x, y, r) => { const band = Math.floor(y/4), node = (band % 2 ? 5 : 11);
+        if (y % 4 === 3) return '#8a7a2a'; if (x === node || x === node + 1) return '#a89a3a'; return pick(['#d8c66a', '#cfbd60', '#e0ce74', '#c9b75a'], r); }, 31);
+      const chest = spr(I_CHEST, {k:'#3a2410', d:'#a8642e', D:'#7a4520', y:'#ffd21f', w:'#ffffff'});
+      T.gold = spr(I_PEARL, {w:'#f6f2ff', W:'#ffffff', p:'#c9c0e0', o:'#f2a6c0', O:'#e07a9c'});
+      T.chest = chest;
+      T.book = spr(I_UKE, {k:'#3a2410', d:'#e8d39a', o:'#d8862a', D:'#5a3a1e'});
+      T.ores = [spr(I_SAND, {s:'#e8d39a', S:'#c9a76b'}), spr(I_SHELL, {o:'#f2a6c0', O:'#e07a9c'}), spr(I_FLOWER, {r:'#e0443a', y:'#ffd21f'}),
+        spr(I_COCO, {k:'#3a2410', d:'#8a5a2e', D:'#5a3a1e'}), spr(I_STAR, {o:'#ff9d3a', O:'#ffd0a0'}), T.gold];
+      T.pick = T.grass;
+      return {
+        turtle: {src: flip2(I_TURTLE, {g:'#2f9a6a', G:'#1f6a4a', h:'#9ad08a', k:'#111', s:'#e8d6a0'}), dur:12, sound:'Schildkröte!', xp:1, label:'Meeresschildkröte', drop:['muschel', .6]},
+        crab:   {src: flip2(I_CRAB, {r:'#e0443a', R:'#ff8a7a', k:'#111'}), dur:8, sound:'Krabbe!', xp:1, label:'Krabbe'},
+        dolphin:{src: flip2(I_DOLPH, {b:'#6fa8d8', w:'#e8f2fb', k:'#111'}), dur:6, sound:'Delfin!', xp:1, label:'Delfin'},
+        canoe:  {src: flip2(I_CANOE, {k:'#5a3a1e', S:'#f2a33a', R:'#e0443a', d:'#a8642e', D:'#7a4520', w:'#e8fbff'}), dur:9, sound:'Segel-Kanu!', xp:3, label:'Segel-Kanu'},
+        parrot: {src: sheet([I_PARROT_UP, I_PARROT_DOWN], {r:'#e0443a', k:'#111', y:'#ffd21f', b:'#3f8cff', g:'#2f9a4a'}), dur:5, fly:true, sound:'Papagei!', xp:1, label:'Papagei'},
+        ufo:    {src: flip2(I_UFO, {y:'#ffd21f', p:'#b48cff', k:'#111', m:'#ff6fa8', c:'#bfefff', s:'#9aa6b8', W:'#ffffff', l:'#fff59a'}), dur:6, fly:true, night:true, sound:'Besuch aus dem Weltall!', xp:5, label:'Weltraum-Freund'},
+        muschel:{src: spr(I_SHELL, {o:'#f2a6c0', O:'#e07a9c'}), still:true, small:true, life:10, sound:'Muschel gefunden!', xp:2, label:'Muschel'},
+        chest:  {src: chest, still:true, life:12, sound:'Schatztruhe!', xp:15, label:'Schatztruhe'}
+      };
     }}
 };
 let TH = THEMES.craft, MOBS = {};
@@ -600,7 +664,8 @@ function beep(name){
 const CRY = {chicken:'gack', pig:'oink', sheep:'maeh', zombie:'growl', bat:'squeak', red:'engine', blue:'engine', truck:'horn',
   police:'siren', fire:'siren', heli:'heli', pup:'bark', gold:'bark2', cat:'meow',
   trex:'roar', bronto:'stomp', trike:'snort', stego:'stomp', ptero:'screech',
-  reindeer:'jingle', snowman:'puff', penguin:'quack', sleigh:'hoho', polar:'growl'};
+  reindeer:'jingle', snowman:'puff', penguin:'quack', sleigh:'hoho', polar:'growl',
+  turtle:'blub', crab:'klack', dolphin:'dolph', canoe:'drum', parrot:'squawk', ufo:'ufo'};
 // iPhone: (1) Web-Audio ist sonst beim Stummschalter stumm (Vorlesen nicht) → Audio-Sitzung „playback“ (iOS 17+).
 // (2) Nach dem Vorlesen / Sperrbildschirm steht der Kontext auf „interrupted“ oder „suspended“ und lässt sich nur beim Tippen
 //     wieder starten → bei JEDEM Tippen prüfen, nicht nur beim ersten. (3) Lautstärke über Master + Kompressor.
@@ -656,6 +721,12 @@ function cry(kind, tries = 0){
       roar:  () => { const o = tone('sawtooth', 340, 170, t, 1.0, .11, 1500); wobble(o, 16, 30, t, 1.0); noise(t, 1.0, .07, 700, 1); },
       stomp: () => [0, .4].forEach(d => { tone('square', 240, 120, t + d, .18, .1, 900); noise(t + d, .12, .08, 400, 1, 'lowpass'); }),
       snort: () => [0, .3].forEach(d => noise(t + d, .2, .12, 1200, 1.5)),
+      blub:  () => [0, .16, .3, .48].forEach((d, i) => tone('sine', 300 + i * 90, 900 + i * 120, t + d, .09, .08)),
+      klack: () => [0, .1, .32, .42].forEach(d => { noise(t + d, .04, .12, 3200, 3); tone('square', 1500, 1200, t + d, .03, .04); }),
+      dolph: () => { [0, .07, .14, .21, .28].forEach(d => tone('sine', 2400, 3200, t + d, .05, .05)); const o = tone('sine', 1800, 2600, t + .4, .35, .06); wobble(o, 12, 200, t + .4, .35); },
+      drum:  () => [0, .25, .5, .62, .75].forEach((d, i) => { tone('sine', i % 2 ? 180 : 130, 70, t + d, .18, .14); noise(t + d, .05, .05, 1800, 1); }),
+      squawk:() => [0, .22].forEach(d => { const o = tone('sawtooth', 1300, 900, t + d, .16, .07, 3500); wobble(o, 40, 120, t + d, .16); }),
+      ufo:   () => { const o = tone('sine', 500, 1400, t, 1.0, .07); wobble(o, 6, 160, t, 1.0); tone('triangle', 1400, 500, t + .5, .5, .04); },
       jingle:() => [0, .12, .24, .36, .6, .72].forEach(d => { tone('triangle', 1760, 1760, t + d, .14, .05); tone('sine', 2640, 2640, t + d, .1, .03); noise(t + d, .05, .03, 6000, 1, 'highpass'); }),
       hoho:  () => { [0, .3, .6].forEach(d => tone('sawtooth', 330, 250, t + d, .2, .1, 1100)); [0, .12, .24, .36, .48, .6, .72, .84].forEach(d => tone('triangle', 1760, 1760, t + d, .08, .03)); },
       quack: () => [0, .2].forEach(d => tone('square', 720, 480, t + d, .13, .06, 1800)),
