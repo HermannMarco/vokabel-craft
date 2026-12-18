@@ -215,6 +215,11 @@ body.night #veil{opacity:1}
 .pw-row{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:6px 0;border-bottom:2px solid #a5a5a5}
 .pw-row:last-child{border-bottom:0}
 .tiles.four{grid-template-columns:repeat(2,1fr)}
+.ocr{margin:0 0 12px}
+.ocr canvas{display:block;width:100%;height:auto;touch-action:none;border:3px solid #000;background:#fff}
+.ocr .st{padding:10px;background:rgba(0,0,0,.55);color:#fff;font-size:16px;margin-bottom:8px}
+.ocr .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;margin:6px 0}
+.ocr .leg i{display:inline-block;width:14px;height:14px;border:2px solid #000;vertical-align:-2px;margin-right:5px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
@@ -229,7 +234,7 @@ body.night #veil{opacity:1}
 <div id="veil"></div>
 <script>
 'use strict';
-const APP_VERSION = '3.11.0';
+const APP_VERSION = '3.12.0';
 const CACHE_KEY = 'lernapp-v3';                  // lokaler Zwischenspeicher des Kinderhandys (Cloud = Wahrheit)
 const LEGACY_KEY = 'lernapp-v1';                 // Spielstand aus v2 – wird nur bei der Aktivierung angeboten
 // Firebase-Projekt „vokabel-craft“ – Werte aus der Firebase-Console (Projekteinstellungen → Web-App)
@@ -804,7 +809,10 @@ const DECKS = {child:[], family:[]};             // zuletzt aus der Cloud gelade
 const forChild = (d, cid) => !d.for || !d.for.length || d.for.includes(cid);   // Familien-Truhe für dieses Kind sichtbar?
 function rebuildDecks(){
   const byNew = a => a.slice().sort((x, y) => (y.created || 0) - (x.created || 0));
-  S.decks = MODE === 'parent' ? byNew(DECKS.family) : [...byNew(DECKS.child), ...byNew(DECKS.family.filter(d => !DEV || forChild(d, DEV.cid))), ...builtinDecks().filter(d => !(CFG().hide || []).includes(d.id))];
+  const LC = Object.values(LERN).map(l => l.code), cur = LERN[curLern()].code;
+  const inLang = d => !CFG().langSwitch || !LC.includes(d.lang) || d.lang === cur;
+  S.hid = MODE === 'parent' ? [] : [...DECKS.child, ...DECKS.family.filter(d => !DEV || forChild(d, DEV.cid))].filter(d => !inLang(d));
+  S.decks = MODE === 'parent' ? byNew(DECKS.family) : [...byNew(DECKS.child.filter(inLang)), ...byNew(DECKS.family.filter(d => (!DEV || forChild(d, DEV.cid)) && inLang(d))), ...builtinDecks().filter(d => !(CFG().hide || []).includes(d.id))];
 }
 const WSRC = () => MODE === 'parent' ? 'family' : 'child';     // welche Truhen auf diesem Gerät bearbeitet werden dürfen
 const writable = d => !!d && d.src === WSRC();
@@ -1146,7 +1154,9 @@ function viewPChild(){
   <h2>Einstellungen für ${esc(c.name)}</h2>
   <div class="panel stack">
     <div><b>Lernsprache</b><div class="muted small">Welche Starter-Truhen ${esc(c.name)} bekommt. Der Lernstand der anderen Sprache bleibt erhalten. Eigene und Familien-Truhen behalten ihre Sprache.</div>
-      <div class="seg" style="margin-top:8px">${Object.entries(LERN).map(([k, l]) => `<button class="${lernOf(c.settings) === k ? 'on' : ''}" data-act="setChildLang" data-id="${cid}" data-v="${k}">${l.flag} ${l.name}</button>`).join('')}</div></div>
+      <div class="seg" style="margin-top:8px">${Object.entries(LERN).map(([k, l]) => `<button class="${lernOf(c.settings) === k ? 'on' : ''}" data-act="setChildLang" data-id="${cid}" data-v="${k}">${l.flag} ${l.name}</button>`).join('')}</div>
+      <div class="row between" style="gap:12px;margin-top:10px"><div class="grow"><b>🔁 Selbst wechseln</b><div class="muted small">${esc(c.name)} kann auf dem Handy (Start und „Mehr“) zwischen Englisch und Französisch umschalten. Es werden dann nur die Truhen der gewählten Sprache gezeigt.</div></div>
+        <button class="btn ${(c.cfg || {}).langSwitch ? 'primary' : ''}" data-act="toggleCfg" data-id="${cid}" data-k="langSwitch">${(c.cfg || {}).langSwitch ? 'An' : 'Aus'}</button></div></div>
     <div><b>Welt</b><div class="muted small">So sieht die App auf dem Handy von ${esc(c.name)} aus. ${esc(c.name)} kann sie auch selbst unter „Mehr“ ändern.</div>
       <div style="margin-top:8px"><div class="themes">${Object.entries(THEMES).map(([id, w]) => `<button class="${themeOf((c.settings || {}).theme) === id ? 'on' : ''}" data-act="setChildTheme" data-v="${id}" data-id="${cid}"><span class="e">${w.emoji}</span>${w.name}</button>`).join('')}</div></div></div>
     <div class="row between" style="gap:12px"><div class="grow"><b>🧸 Vorschul-Modus</b><div class="muted small">Für Kinder, die noch nicht lesen: Bild ansehen und Wort anhören, oder das Wort hören und das passende Bild antippen. Kein Tippen, keine eigenen Vokabeln. Es kommen alle Wörter dran, zu denen es ein Bild gibt.</div></div>
@@ -1286,7 +1296,8 @@ function startChild(dev, guest = false){
   S.active = dev.cid; S.profiles = (S.profiles || []).filter(p => p.id === dev.cid);
   if (!S.profiles.length) S.profiles = [{id: dev.cid, name: '', emoji: '🧑', xp: 0}];
   S.progress = S.progress || {}; S.stats = S.stats || {};
-  DECKS.child = (S.decks || []).filter(d => d.src === 'child'); DECKS.family = (S.decks || []).filter(d => d.src === 'family');
+  const all = [...(S.decks || []), ...(S.hid || [])];            // S.hid = wegen der Lernsprache ausgeblendete Truhen (v3.12)
+  DECKS.child = all.filter(d => d.src === 'child'); DECKS.family = all.filter(d => d.src === 'family');
   base.decks.child = mapJSON(DECKS.child);
   rebuildDecks();
   if (!CHILD_VIEWS[view.name] || view.name === 'session' || view.name === 'result') view = {name:'home'};
@@ -1385,7 +1396,8 @@ function pushChild(){
 }
 function pushDecks(src, col, canDelete){
   const b = base.decks[src], now = {};
-  S.decks.filter(d => d.src === src).forEach(d => { const j = JSON.stringify(deckDoc(d)); now[d.id] = j; if (b[d.id] !== j) col.doc(d.id).set(deckDoc(d)).catch(onWriteErr); });
+  // ausgeblendete Truhen (S.hid, andere Lernsprache) zählen mit, sonst würden sie in der Cloud gelöscht
+  [...S.decks, ...(S.hid || [])].filter(d => d.src === src).forEach(d => { const j = JSON.stringify(deckDoc(d)); now[d.id] = j; if (b[d.id] !== j) col.doc(d.id).set(deckDoc(d)).catch(onWriteErr); });
   if (canDelete) for (const id in b) if (!(id in now)) col.doc(id).delete().catch(onWriteErr);
   base.decks[src] = canDelete ? now : {...b, ...now};
 }
@@ -1509,7 +1521,7 @@ function viewHome(){
   const DK = shownDecks();
   let due = 0, neu = 0; DK.forEach(d => { const c = deckCounts(d); due += c.due; neu += c.neu; });
   const today = (S.stats[S.active]?.days || {})[dayKey()] || {n:0, ok:0};
-  return topBar() + `
+  return topBar() + (CFG().langSwitch ? `<div class="seg" style="margin-bottom:12px">${Object.entries(LERN).map(([k, l]) => `<button class="${curLern() === k ? 'on' : ''}" data-act="setLern" data-v="${k}">${l.flag} ${l.name}</button>`).join('')}</div>` : '') + `
   <div class="plank stack">
     <div class="row between"><div><div class="qlab">Tages-Quest</div><div class="qnum" style="font-size:46px;font-weight:700;line-height:1.05">${due}</div><div>Wörter fällig</div></div>
       <div style="text-align:right"><div class="qnum w" style="font-size:30px;font-weight:700;line-height:1.05">${today.n}</div><div class="small">heute geübt</div></div></div>
@@ -1807,12 +1819,15 @@ function quickAdd(deckId, keep){
   setTimeout(() => { const f = $('#cFront'); if (f) f.focus(); }, 50);
 }
 function importSheet(deckId){
-  const d = deckId ? deckById(deckId) : null;
+  const d = deckId ? deckById(deckId) : null; OCR = null;
   openSheet(`<h2 style="margin-top:0">Liste importieren</h2>
     ${d ? `<p class="muted small" style="margin-top:0">In die Truhe <b>${esc(d.name)}</b></p>` : `<label class="field"><span>Neue Truhe – Name</span><input class="inp" id="dName" placeholder="z. B. Vokabeln Unit 4"></label>
       <label class="field"><span>Sprache der Vorderseite</span><select class="inp" id="dLang">${LANGS.map(l => `<option value="${l.code}" ${l.code === LERN[curLern()].code ? 'selected' : ''}>${l.name}</option>`).join('')}</select></label>${forPicker(null)}`}
-    <label class="field"><span>Ein Wort pro Zeile: <b>Englisch ; Deutsch</b><br><span class="muted small">Trennzeichen ; Tab = oder „ - “ gehen auch. Optional dritte Spalte = Merkhilfe.</span></span>
-    <textarea class="inp" id="impText" placeholder="dog; der Hund&#10;cat; die Katze&#10;to run = rennen"></textarea></label>
+    ${MODE === 'parent' ? `<label class="btn wood w" style="margin-bottom:8px">📷 Foto aus dem Buch<input type="file" id="impPhoto" accept="image/*" hidden></label>
+    <div class="muted small" style="margin-bottom:10px">Vokabelseite gerade und hell fotografieren. Die Wörter landen unten in der Liste – bitte kurz prüfen. Zeilen mit # werden übersprungen, bis du sie ergänzt und das # löschst. Mehrere Seiten: einfach noch ein Foto machen.</div>
+    <div class="ocr" id="ocrBox"></div>` : ''}
+    <label class="field"><span>Ein Wort pro Zeile: <b>Fremdsprache ; Deutsch</b><br><span class="muted small">Trennzeichen ; Tab = oder „ - “ gehen auch. Optional dritte Spalte = Merkhilfe.</span></span>
+    <textarea class="inp" id="impText" data-deck="${deckId || ''}" placeholder="dog; der Hund&#10;cat; die Katze&#10;to run = rennen"></textarea></label>
     <label class="btn w" style="margin-bottom:12px">Datei wählen (CSV / TXT)<input type="file" id="impFile" accept=".csv,.txt,text/*" hidden></label>
     <button class="btn primary big" data-act="doImport" data-id="${deckId || ''}">Importieren</button>`);
 }
@@ -1827,6 +1842,143 @@ function parseLines(text){
     if (parts[0] && parts[1]) out.push({front:parts[0], back:parts[1], note:parts.slice(2).join(' ').trim()});
   });
   return out;
+}
+
+// ---------- Foto-Import (v3.12): erkannte Wörter → Zeilen „Vorderseite ; Deutsch“ ----------
+// words = [{text, conf, x0, y0, x1, y1}] (Tesseract), a = Trennlinie Vorder-/Rückseite, b = rechts davon wird ignoriert (Beispielsätze)
+function ocrGaps(words, W){
+  const cov = new Uint16Array(Math.ceil(W) + 1);
+  words.forEach(w => { for (let x = Math.max(0, Math.floor(w.x0)); x <= Math.min(W, Math.ceil(w.x1)); x++) cov[x]++; });
+  const gaps = []; let s = -1;
+  for (let x = 0; x <= W; x++){
+    if (!cov[x]){ if (s < 0) s = x; }
+    else if (s >= 0){ gaps.push({s, e: x, w: x - s}); s = -1; }
+  }
+  return gaps.filter(g => g.s > 0 && g.e < W);           // nur Lücken ZWISCHEN Wörtern
+}
+function ocrGuess(words, W){                              // Vorschlag für die Trennlinien
+  const ws = words.filter(w => w.conf >= 30 && /\p{L}/u.test(w.text));
+  const gaps = ocrGaps(ws, W).filter(g => g.w >= W * 0.015);
+  const inner = gaps.filter(g => g.s + g.w / 2 > W * 0.12 && g.s + g.w / 2 < W * 0.75), big = Math.max(0, ...inner.map(g => g.w));
+  const mid = inner.filter(g => g.w >= big * 0.6).sort((x, y) => x.s - y.s)[0];   // die linke von ähnlich breiten Lücken
+  if (!mid) return {a: Math.round(W * 0.45), b: W};
+  const a = Math.round(mid.s + mid.w / 2);
+  // dritte Spalte (Beispielsätze)? Lücke rechts von a, rechts davon Wörter in mindestens 3 Zeilen und Spalte 2 deutlich schmaler als der Rest
+  const rows = new Set(), cand = gaps.filter(g => g.s > a + W * 0.12).sort((x, y) => y.w - x.w)[0];
+  if (cand){ const c = cand.s + cand.w / 2; ws.filter(w => w.x0 > c).forEach(w => rows.add(Math.round((w.y0 + w.y1) / 2 / 40)));
+    if (rows.size >= 3) return {a, b: Math.round(c)}; }
+  return {a, b: W};
+}
+const OCR_JUNK = /^[|¦•·►▶■□–—\-_~*+#…:;,.]+$/;
+function ocrText(ws, german){
+  let t = [], skip = false;
+  ws.forEach(w => {
+    let s = w.text.trim(); if (!s) return;
+    if (skip){ if (/[\]\/]$/.test(s)) skip = false; return; }       // Lautschrift [ … ] / / … / über mehrere Wörter
+    if (/^\[/.test(s) || /^\/\S/.test(s) && !/^\/$/.test(s)){ if (!/[\]\/]$/.test(s.slice(1))) skip = true; return; }
+    if (/^['ˈ]?\S*\]$/.test(s) && /[\]]/.test(s)) return;
+    if (OCR_JUNK.test(s) && s !== '/' && s !== '…') return;
+    if (w.conf < 30 && (s.length <= 2 || !/\p{L}{3}/u.test(s))) return;           // Fussel mit geringer Sicherheit
+    t.push(s);
+  });
+  let out = t.join(' ').replace(/\s+([,;.!?)])/g, '$1').replace(/\(\s+/g, '(').replace(/\s{2,}/g, ' ').trim();
+  if (german) out = out.replace(/ô/g, 'ö').replace(/û/g, 'ü').replace(/â/g, 'ä').replace(/Ô/g, 'Ö').replace(/Û/g, 'Ü').replace(/Â/g, 'Ä');
+  return out.replace(/^[\d.)\s]+(?=\p{L})/u, '');                // Nummerierung „1.“ / „12)“ vorne weg
+}
+function ocrRows(words, a, b){
+  const ws = words.filter(w => w.text && w.text.trim() && (w.x0 + w.x1) / 2 < b);
+  if (!ws.length) return [];
+  const hs = ws.map(w => w.y1 - w.y0).sort((x, y) => x - y), H = hs[hs.length >> 1] || 20;
+  // Zeilen je Spalte bilden (Wörter mit ähnlicher Höhe in der Mitte), dann Spalte 2 der nächsten Zeile von Spalte 1 zuordnen
+  const lines = side => {
+    const L = [];
+    ws.filter(w => side ? (w.x0 + w.x1) / 2 >= a : (w.x0 + w.x1) / 2 < a).sort((x, y) => (x.y0 + x.y1) - (y.y0 + y.y1)).forEach(w => {
+      const yc = (w.y0 + w.y1) / 2, l = L.find(l => Math.abs(l.yc - yc) < H * 0.6);
+      if (l){ l.w.push(w); l.yc = l.w.reduce((s, x) => s + (x.y0 + x.y1) / 2, 0) / l.w.length; } else L.push({yc, w: [w]});
+    });
+    L.forEach(l => l.w.sort((x, y) => x.x0 - y.x0));
+    return L.sort((x, y) => x.yc - y.yc);
+  };
+  const F = lines(0).map(l => ({yc: l.yc, front: ocrText(l.w, false), back: []})).filter(r => r.front);
+  const B = lines(1).map(l => ({yc: l.yc, t: ocrText(l.w, true)})).filter(l => l.t);
+  const lone = [];
+  B.forEach(l => {
+    let best = null, d = Infinity; F.forEach(r => { const x = Math.abs(r.yc - l.yc); if (x < d){ d = x; best = r; } });
+    if (best && d < H * 1.6) best.back.push(l.t); else lone.push({yc: l.yc, front: '', back: [l.t]});
+  });
+  return [...F, ...lone].sort((x, y) => x.yc - y.yc).map(r => ({front: r.front, back: r.back.join(' ')}));
+}
+// Zeilen für das Import-Feld: unvollständige Zeilen als #-Kommentar (werden beim Import übersprungen, bis man sie ergänzt)
+const ocrLines = rows => rows.map(r => r.front && r.back ? `${r.front} ; ${r.back}` : `# ${r.front || '?'} ; ${r.back || '?'}`).join('\n');
+
+// Texterkennung: Tesseract.js wird erst beim ersten Foto geladen (danach im Browser-Cache), läuft komplett auf dem Gerät
+const TESS_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+const TESS_LANG = {'en-GB':'eng', 'fr-FR':'fra', 'es-ES':'spa', 'it-IT':'ita', 'de-DE':'deu'};
+let OCR = null, OCRW = null;                     // OCR = aktuelles Foto {cv, W, H, words, a, b, prefix, lang}; OCRW = {key, w} wiederverwendeter Worker
+function loadTess(){
+  return window.Tesseract ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = TESS_URL; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+}
+function ocrStatus(html){ const b = $('#ocrBox'); if (b) b.innerHTML = '<div class="st">' + html + '</div>'; }
+async function ocrPhoto(file){
+  const lang = ($('#dLang') && $('#dLang').value) || (deckById(($('#impText') || {}).dataset?.deck || '') || {}).lang || 'en-GB';
+  OCR = {prefix: ($('#impText').value.trim() ? $('#impText').value.trim() + '\n' : ''), lang};
+  ocrStatus('📷 Foto wird vorbereitet …');
+  try {
+    let bmp; try { bmp = await createImageBitmap(file, {imageOrientation: 'from-image'}); } catch(e){ bmp = await createImageBitmap(file); }
+    const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height)), cv = document.createElement('canvas');
+    cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+    const g = cv.getContext('2d'); g.drawImage(bmp, 0, 0, cv.width, cv.height);
+    const im = g.getImageData(0, 0, cv.width, cv.height), d = im.data;      // Graustufen mit etwas mehr Kontrast
+    for (let i = 0; i < d.length; i += 4){ const v = Math.max(0, Math.min(255, (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] - 128) * 1.25 + 140)); d[i] = d[i + 1] = d[i + 2] = v; }
+    g.putImageData(im, 0, 0); OCR.cv = cv;
+    await ocrRun();
+  } catch(e){ console.warn(e); ocrStatus('Das Foto konnte nicht gelesen werden. Bitte noch einmal versuchen.'); }
+}
+async function ocrRun(){
+  const o = OCR, key = (TESS_LANG[o.lang] || 'eng') + (o.lang === 'de-DE' ? '' : '+deu');
+  o.W = o.cv.width; o.H = o.cv.height; o.words = null;
+  try {
+    ocrStatus('⏳ Texterkennung wird geladen … (beim ersten Mal einige MB, danach geht es schneller)');
+    await loadTess();
+    if (!OCRW || OCRW.key !== key){ if (OCRW) OCRW.w.terminate().catch(() => {}); OCRW = null;
+      const w = await Tesseract.createWorker(key.split('+'), 1, {logger: m => { if (OCR && !OCR.words && m.status === 'recognizing text') ocrStatus('🔎 Text wird erkannt … ' + Math.round(m.progress * 100) + ' %'); }});
+      OCRW = {key, w}; }
+    ocrStatus('🔎 Text wird erkannt …');
+    const {data} = await OCRW.w.recognize(o.cv);
+    if (OCR !== o) return;
+    o.words = (data.words || []).map(x => ({text: x.text, conf: x.confidence, ...x.bbox}));
+    if (!o.words.length){ ocrStatus('Auf dem Foto wurde kein Text gefunden. Tipp: Seite gerade und hell fotografieren, nah genug heran.'); return; }
+    Object.assign(o, ocrGuess(o.words, o.W)); ocrShow(); ocrApply();
+  } catch(e){ console.warn(e); if (OCR === o) ocrStatus('Die Texterkennung konnte nicht geladen werden. Beim ersten Mal braucht sie Internet.'); }
+}
+function ocrShow(){
+  const b = $('#ocrBox'); if (!b || !OCR) return;
+  b.innerHTML = `<div class="hint" style="margin:0 0 6px">Ziehe die <b>blaue Linie</b> zwischen ${esc(langName(OCR.lang))} und Deutsch. Rechts von der <b>roten Linie</b> wird nichts übernommen (z. B. Beispielsätze). Erst die Linien einstellen, dann unten die Liste prüfen.</div>
+    <canvas id="ocrCv" width="${OCR.W}" height="${OCR.H}"></canvas>
+    <div class="leg"><span><i style="background:#3b82f6"></i>${esc(langName(OCR.lang))}</span><span><i style="background:#22c55e"></i>Deutsch</span><span><i style="background:#9ca3af"></i>wird ignoriert</span></div>
+    <div class="row"><button class="btn grow" data-act="ocrRotate">↻ Foto drehen</button><button class="btn grow" data-act="ocrDrop">✕ Foto verwerfen</button></div>`;
+  const cv = $('#ocrCv'); let drag = null;
+  const xOf = e => { const r = cv.getBoundingClientRect(); return Math.max(0, Math.min(OCR.W, (e.clientX - r.left) / r.width * OCR.W)); };
+  cv.addEventListener('pointerdown', e => { const x = xOf(e); drag = Math.abs(x - OCR.a) <= Math.abs(x - OCR.b) ? 'a' : 'b'; cv.setPointerCapture(e.pointerId); move(e); });
+  const move = e => { if (!drag) return; const x = Math.round(xOf(e));
+    if (drag === 'a') OCR.a = Math.min(x, OCR.b - 10); else OCR.b = Math.max(x, OCR.a + 10); ocrDraw(); };
+  cv.addEventListener('pointermove', move);
+  const up = () => { if (drag){ drag = null; ocrApply(); } };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  ocrDraw();
+}
+function ocrDraw(){
+  const cv = $('#ocrCv'); if (!cv || !OCR) return;
+  const g = cv.getContext('2d'), o = OCR, lw = Math.max(4, o.W / 160);
+  g.drawImage(o.cv, 0, 0);
+  o.words.forEach(w => { const c = (w.x0 + w.x1) / 2; g.fillStyle = c >= o.b ? 'rgba(156,163,175,.35)' : c < o.a ? 'rgba(59,130,246,.28)' : 'rgba(34,197,94,.28)'; g.fillRect(w.x0, w.y0, w.x1 - w.x0, w.y1 - w.y0); });
+  g.fillStyle = '#2563eb'; g.fillRect(o.a - lw / 2, 0, lw, o.H);
+  if (o.b < o.W){ g.fillStyle = '#dc2626'; g.fillRect(o.b - lw / 2, 0, lw, o.H); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(o.b, 0, o.W - o.b, o.H); }
+  else { g.fillStyle = '#dc2626'; g.fillRect(o.W - lw, 0, lw, o.H); }
+}
+function ocrApply(){                              // Ergebnis ins Import-Feld (hinter das, was vorher schon drinstand)
+  const t = $('#impText'); if (!t || !OCR || !OCR.words) return;
+  t.value = OCR.prefix + ocrLines(ocrRows(OCR.words, OCR.a, OCR.b));
 }
 
 // ---------- Views: Erfolge ----------
@@ -1852,7 +2004,7 @@ function viewStats(){
 // ---------- Views: Mehr ----------
 function viewSettings(){
   const p = profile();
-  return topBar('Mehr') + `
+  return topBar('Mehr') + (CFG().langSwitch ? `<h2>Lernsprache</h2><div class="panel"><div class="seg">${Object.entries(LERN).map(([k, l]) => `<button class="${curLern() === k ? 'on' : ''}" data-act="setLern" data-v="${k}">${l.flag} ${l.name}</button>`).join('')}</div></div>` : '') + `
   <h2>Deine Welt</h2>
   <div class="panel"><div class="themes">${Object.entries(THEMES).map(([id, w]) => `<button class="${themeOf(p.theme) === id ? 'on' : ''}" data-act="setTheme" data-v="${id}"><span class="e">${w.emoji}</span>${w.name}</button>`).join('')}</div></div>
   <h2>Einstellungen</h2>
@@ -2145,6 +2297,11 @@ const ACT = {
     const v = themeOf(el.dataset.v); c.settings = {...(c.settings || {}), theme: v}; render();
     childRef(P.fid, c.id).update({'settings.theme': v}).catch(onWriteErr); },
   setRate: el => { profile().rate = Number(el.dataset.v); save(); render(); speak(LERN[curLern()].hello, LERN[curLern()].code); },
+  setLern: el => { const p = profile(); if (!p || !CFG().langSwitch) return; const v = el.dataset.v === 'fr' ? 'fr' : 'en'; if (lernOf(p) === v) return;
+    p.lang = v; rebuildDecks(); save(); render(); beep('pop'); toast(LERN[v].flag + ' Du lernst jetzt ' + LERN[v].name); },
+  ocrRotate: () => { if (!OCR || !OCR.cv) return; const c = document.createElement('canvas'); c.width = OCR.cv.height; c.height = OCR.cv.width;
+    const g = c.getContext('2d'); g.translate(c.width, 0); g.rotate(Math.PI / 2); g.drawImage(OCR.cv, 0, 0); OCR.cv = c; ocrRun(); },
+  ocrDrop: () => { if (!OCR) return; const t = $('#impText'); if (t) t.value = OCR.prefix.trim(); OCR = null; const b = $('#ocrBox'); if (b) b.innerHTML = ''; },
   setChildLang: el => { const c = P.children.find(x => x.id === el.dataset.id); if (!c) return;
     const v = el.dataset.v === 'fr' ? 'fr' : 'en'; c.settings = {...(c.settings || {}), lang: v};
     if (P.detail && P.detail.cid === c.id) loadDetail(c.id); render();
@@ -2165,6 +2322,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'search'){ view.q = e.target.value; const pos = e.target.selectionStart; render(); const s = $('#search'); s.focus(); s.setSelectionRange(pos, pos); }
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'impPhoto' && e.target.files[0]){ const f = e.target.files[0]; e.target.value = ''; ocrPhoto(f); }
   if (e.target.id === 'impFile' && e.target.files[0]){ const r = new FileReader(); r.onload = () => { $('#impText').value = String(r.result).split(BOM).join(''); }; r.readAsText(e.target.files[0]); }
   if (e.target.id === 'qDeck'){
     const keep = {f: $('#cFront').value, b: $('#cBack').value, n: $('#cNote').value};
