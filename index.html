@@ -234,7 +234,7 @@ body.night #veil{opacity:1}
 <div id="veil"></div>
 <script>
 'use strict';
-const APP_VERSION = '3.12.0';
+const APP_VERSION = '3.13.0';
 const CACHE_KEY = 'lernapp-v3';                  // lokaler Zwischenspeicher des Kinderhandys (Cloud = Wahrheit)
 const LEGACY_KEY = 'lernapp-v1';                 // Spielstand aus v2 – wird nur bei der Aktivierung angeboten
 // Firebase-Projekt „vokabel-craft“ – Werte aus der Firebase-Console (Projekteinstellungen → Web-App)
@@ -454,6 +454,41 @@ const I_CHEST = [E, E, E, '..kkkkwwkkkkkk..', '.kddddddddddddk.', '.kdDdddddddDd
 const I_UKE = ['............kk..', '...........kkk..', '..........kdk...', '.........kdk....', '........kdk.....', '.......kdk......', '....oooook......', '...oooooooo.....', '..oooookkoo.....',
   '..oooookkoo.....', '..oooooooo......', '...oooooooo.....', '..oooooooooo....', '..ooooDDoooo....', '...oooooooo.....', '.....oooo.......'];
 
+// Smiley-Welt
+const SM_BASE = ['.....kkkkkk.....', '...kkyyyyyykk...', '..kyyyyyyyyyyk..', '.kyyyyyyyyyyyyk.', '.kyyyyyyyyyyyyk.', 'kyyyyyyyyyyyyyyk', 'kyyyyyyyyyyyyyyk', 'kyyyyyyyyyyyyyyk',
+  'kyyyyyyyyyyyyyyk', 'kyyyyyyyyyyyyyyk', '.kyyyyyyyyyyyyk.', '.kyyyyyyyyyyyyk.', '..kyyyyyyyyyyk..', '...kkyyyyyykk...', '.....kkkkkk.....', E];
+const smOv = ov => SM_BASE.map((r, y) => ov[y] ? [...r].map((c, x) => ov[y][x] && ov[y][x] !== '.' ? ov[y][x] : c).join('') : r);
+const SM_EYES = {4:'....kk....kk....', 5:'....kk....kk....'}, SM_SMILE = {8:'...k........k...', 9:'....k......k....', 10:'.....kkkkkk.....'},
+  SM_GRIN = {8:'...kkkkkkkkkk...', 9:'....kwwwwwwk....', 10:'.....kkkkkk.....'};
+const S_NEUTRAL = smOv({...SM_EYES, 9:'.....kkkkkk.....'});
+const S_SMILE = smOv({...SM_EYES, ...SM_SMILE});
+const S_WINK = smOv({4:'....kk..........', 5:'....kk...kkkk...', ...SM_SMILE});
+const S_GRIN = smOv({...SM_EYES, ...SM_GRIN});
+const S_LAUGH = smOv({4:'....kk....kk....', 5:'...k..k..k..k...', 8:'...kkkkkkkkkk...', 9:'....kwwwwwwk....', 10:'....krrrrrrk....', 11:'.....kkkkkk.....'});
+const S_LOVE = smOv({3:'..rr.rr..rr.rr..', 4:'..rrrrr..rrrrr..', 5:'...rrr....rrr...', 6:'....r......r....', ...SM_GRIN});
+const S_STAR = smOv({3:'....o......o....', 4:'...ooo....ooo...', 5:'..ooooo..ooooo..', 6:'...o.o....o.o...', 7:'..p..........p..', ...SM_GRIN});
+const S_COOL = a => smOv({4:'..kkkkkkkkkkkk..', 5: a ? '..kGkkk..kGkkk..' : '..kkGkk..kkGkk..', 6:'...kkk....kkk...', 8:'...........k....', 9:'.....kkkkkk.....'});
+const S_BALL = a => a ? S_SMILE : S_WINK;
+const S_HEART_ROWS = ['..rrrr....rrrr..', '.rrrrrr..rrrrrr.', 'rrwwrrrrrrrrrrrr', 'rrwrrrrrrrrrrrrr', 'rrrrkkrrrrkkrrrr', 'rrrrkkrrrrkkrrrr', '.rrrrrrrrrrrrrr.',
+  '.rrrkrrrrrrkrrr.', '..rrrkkkkkkrrr..', '...rrrrrrrrrr...', '....rrrrrrrr....', '.....rrrrrr.....', '......rrrr......', '.......rr.......'];
+const S_HEART = a => pad(a ? S_HEART_ROWS : [...S_HEART_ROWS, E, E]);
+const S_BALLOON = ['....kkkkkk......', '...kbbbbbbk.....', '..kbwbbbbbbk....', '..kbbbbbbbbk....', '..kbbkbbkbbk....', '..kbbbbbbbbk....', '..kbkbbbbkbk....', '..kbbkkkkbbk....',
+  '...kbbbbbbk.....', '....kbbbbk......', '......kk........'];
+const S_BALLOON_UP = [...S_BALLOON, '......k.........', '.......k........', '......k.........', '.......k........', E];
+const S_BALLOON_DOWN = [...S_BALLOON, '.......k........', '......k.........', '.......k........', '......k.........', E];
+const S_CLOUD = ['................', '.....wwww.......', '...wwwwwwww.ww..', '..wwwwwwwwwwwwww', '.wwwkwwwwkwwwww.', 'wwwwkwwwwkwwwwww', 'wwwwwwwwwwwwwwww', '.wwwwkkkkwwwwww.', '..wwwwwwwwwwww..'];
+const S_CLOUD_UP = [...S_CLOUD, '...r.o.y.g.b....', '..r.o.y.g.b.....', E, E, E, E, E];
+const S_CLOUD_DOWN = [...S_CLOUD, '..r.o.y.g.b.....', '...r.o.y.g.b....', E, E, E, E, E];
+const S_MOON_ROWS = ['....mmmm........', '..mmmmm.........', '.mmmmm..........', 'mmmmm...........', 'mmkkm...........', 'mmmmm...........', 'mmmmp...........', 'mmmkm...........',
+  'mmmmk...........', '.mmmmm..........', '..mmmmmm....m...', '....mmmmmmmm....', E, E, E, E];
+const S_MOON_UP = S_MOON_ROWS.map((r, y) => y === 1 ? r.slice(0, 10) + 'zzz' + r.slice(13) : y === 2 ? r.slice(0, 12) + 'z' + r.slice(13) : y === 3 ? r.slice(0, 11) + 'zzz' + r.slice(14) : r);
+const S_MOON_DOWN = S_MOON_ROWS.map((r, y) => y === 3 ? r.slice(0, 9) + 'zzz' + r.slice(12) : y === 4 ? r.slice(0, 11) + 'z' + r.slice(12) : y === 5 ? r.slice(0, 10) + 'zzz' + r.slice(13) : r);
+const S_HEART_S = [E, E, E, E, E, '.....rr.rr......', '....rrrrrrr.....', '....rwrrrrr.....', '.....rrrrr......', '......rrr.......', '.......r........', E, E, E, E, E];
+const S_GIFT = pad(['....pp....pp....', '.....pp..pp.....', '......pppp......', '.ooooooppoooooo.', '.ooooooppoooooo.', '.kkkkkkppkkkkkk.', '..yyyyyppyyyyy..', '..yykyyppyykyy..',
+  '..yyyyyppyyyyy..', '..ykyyyppyyyky..', '..yykkkppkkkyy..', '..yyyyyppyyyyy..', '..kkkkkkkkkkkk..']);
+const S_FLOWER = ['......oooo......', '...oo.oooo.oo...', '..ooooyyyyoooo..', '...oyyyyyyyyo...', '..ooykyyyykyoo..', '.oooyyyyyyyyooo.', '..ooykyyyykyoo..', '...oyykkkkyyo...',
+  '..ooooyyyyoooo..', '...oo.oooo.oo...', '......oooo......', '.......gg.......', '..gg...gg.......', '...ggg.gg..gg...', '.....gggggggg...', '.......gg.......'];
+
 const THEMES = {
   craft: {name:'Klötzchen-Welt', emoji:'⛏️', bg:'#5a3d22', plankSh:'#3a2410',
     css:{'--panel':'#c6c6c6', '--hi':'#ffffff', '--mid':'#8b8b8b', '--b0':'#8b5a2b', '--b1':'#8a8a8a', '--b2':'#d8af93', '--b3':'#f2c037', '--b4':'#17c45c', '--b5':'#4de0e0'},
@@ -629,6 +664,38 @@ const THEMES = {
         muschel:{src: spr(I_SHELL, {o:'#f2a6c0', O:'#e07a9c'}), still:true, small:true, life:10, sound:'Muschel gefunden!', xp:2, label:'Muschel'},
         chest:  {src: chest, still:true, life:12, sound:'Schatztruhe!', xp:15, label:'Schatztruhe'}
       };
+    }},
+  smiley: {name:'Smiley-Welt', emoji:'😀', bg:'#4aa8f0', plankSh:'#a0446a',
+    css:{'--panel':'#fff8d6', '--hi':'#ffffff', '--mid':'#f2d36a', '--b0':'#d8d2b0', '--b1':'#ffe066', '--b2':'#ffc21f', '--b3':'#ff9d3a', '--b4':'#ff5a7a', '--b5':'#b48cff'},
+    boxes:['Neutral', 'Lächeln', 'Grinsen', 'Lachen', 'Herzaugen', 'Superstar'], top:['Superstar', 'Superstars'],
+    t:{due:'Fällige – los, lächeln!', neu:'Neue Wörter – los, lächeln!', go:'Los', found:'Superstar geschafft!', newTop:n => n === 1 ? 'Ein neuer Superstar!' : n + ' neue Superstars!', stages:'Smiley-Stufen', store:'Smiley-Sammlung',
+      ladder:'Jedes Wort ist erst ein neutraler Smiley. Weißt du es, wird er immer fröhlicher: Lächeln → Grinsen → Lachen → Herzaugen → Superstar. Ein Fehler macht ihn wieder zum Lächeln.',
+      res:['Super-strahlend!', 'Toll gemacht!', 'Schön geübt!', 'Weiter üben!'], retry:'Diese übst du nochmal', events:'Kuller-Smileys, Hüpf-Herzen & ein Schlaf-Mond beim Lernen',
+      combo:'Tipp die Glückskiste an!', upTo:'Wörter steigen bis zum Superstar auf', weak:'Lächeln/Grinsen'},
+    spawn:[['smball', .22], ['smheart', .2], ['smcool', .13], ['smballoon', .18], ['smcloud', .17], ['smmoon', .1]],
+    build(){
+      const F = {k:'#3a2a00', y:'#ffd21f', w:'#ffffff', r:'#e0443a', o:'#ff8a00', p:'#ff8fb0', G:'#8fd8ff'};
+      T.dirt = tex((x, y, r) => { const v = r(); return v < .05 ? '#ff9d3a' : v < .08 ? '#fff6b0' : pick(['#ffd84a', '#ffcf33', '#ffe066', '#f7c935'], r); }, 7);
+      T.grasstop = tex((x, y, r) => y < 1 ? '#e0443a' : y < 2 ? '#ff9d3a' : y < 3 ? '#5fd06a' : y < 4 ? '#3f8cff' : y < 5 ? '#b48cff' : pick(['#ffd84a', '#ffcf33', '#ffe066'], r), 11);
+      T.grass = spr(S_FLOWER, {o:'#ff9d3a', y:'#ffd21f', k:'#3a2a00', g:'#3f9a3a'});
+      T.stone = tex((x, y, r) => r() < .1 ? '#ffffff' : pick(['#7cc8ff', '#6fbef7', '#88d0ff', '#66b6f0'], r), 23);
+      T.plank = tex((x, y, r) => (x + y) % 6 < 3 ? pick(['#ff8fb0', '#ff7aa2', '#ff9cba'], r) : pick(['#fff4f8', '#ffe8f0'], r), 31);
+      const chest = spr(S_GIFT, {p:'#e0443a', o:'#ff5a7a', k:'#3a2a00', y:'#ffd21f'});
+      T.gold = spr(S_STAR, F);
+      T.chest = chest;
+      T.book = spr(S_WINK, F);
+      T.ores = [spr(S_NEUTRAL, {...F, y:'#d8d2b0'}), spr(S_SMILE, F), spr(S_GRIN, F), spr(S_LAUGH, F), spr(S_LOVE, F), T.gold];
+      T.pick = T.grass;
+      return {
+        smball:   {src: flip2(S_BALL, F), dur:9, sound:'Kuller-Smiley!', xp:1, label:'Kuller-Smiley', drop:['smlove', .6]},
+        smheart:  {src: flip2(S_HEART, {r:'#ff4f7a', w:'#ffd0dc', k:'#3a2a00'}), dur:8, sound:'Hüpf-Herz!', xp:1, label:'Hüpf-Herz'},
+        smcool:   {src: flip2(S_COOL, F), dur:7, sound:'Cool!', xp:3, label:'Cool-Smiley'},
+        smballoon:{src: sheet([S_BALLOON_UP, S_BALLOON_DOWN], {k:'#3a2a00', b:'#ff6fa8', w:'#ffd0e4'}), dur:7, fly:true, sound:'Smiley-Ballon!', xp:1, label:'Smiley-Ballon'},
+        smcloud:  {src: sheet([S_CLOUD_UP, S_CLOUD_DOWN], {w:'#ffffff', k:'#3a5a7a', r:'#e0443a', o:'#ff9d3a', y:'#ffd21f', g:'#5fd06a', b:'#3f8cff'}), dur:6, fly:true, sound:'Regenbogen-Wolke!', xp:1, label:'Regenbogen-Wolke'},
+        smmoon:   {src: sheet([S_MOON_UP, S_MOON_DOWN], {m:'#fff2a0', k:'#3a2a00', p:'#ff8fb0', z:'#ffffff'}), dur:7, fly:true, night:true, sound:'Psst, der Mond schläft!', xp:5, label:'Schlaf-Mond'},
+        smlove:   {src: spr(S_HEART_S, {r:'#ff4f7a', w:'#ffd0dc'}), still:true, small:true, life:10, sound:'Herzchen gefunden!', xp:2, label:'Herzchen'},
+        chest:    {src: chest, still:true, life:12, sound:'Glückskiste!', xp:15, label:'Glückskiste'}
+      };
     }}
 };
 let TH = THEMES.craft, MOBS = {};
@@ -665,7 +732,8 @@ const CRY = {chicken:'gack', pig:'oink', sheep:'maeh', zombie:'growl', bat:'sque
   police:'siren', fire:'siren', heli:'heli', pup:'bark', gold:'bark2', cat:'meow',
   trex:'roar', bronto:'stomp', trike:'snort', stego:'stomp', ptero:'screech',
   reindeer:'jingle', snowman:'puff', penguin:'quack', sleigh:'hoho', polar:'growl',
-  turtle:'blub', crab:'klack', dolphin:'dolph', canoe:'drum', parrot:'squawk', ufo:'ufo'};
+  turtle:'blub', crab:'klack', dolphin:'dolph', canoe:'drum', parrot:'squawk', ufo:'ufo',
+  smball:'giggle', smheart:'boing', smcool:'yeah', smballoon:'plop', smcloud:'chime', smmoon:'snore'};
 // iPhone: (1) Web-Audio ist sonst beim Stummschalter stumm (Vorlesen nicht) → Audio-Sitzung „playback“ (iOS 17+).
 // (2) Nach dem Vorlesen / Sperrbildschirm steht der Kontext auf „interrupted“ oder „suspended“ und lässt sich nur beim Tippen
 //     wieder starten → bei JEDEM Tippen prüfen, nicht nur beim ersten. (3) Lautstärke über Master + Kompressor.
@@ -727,6 +795,12 @@ function cry(kind, tries = 0){
       drum:  () => [0, .25, .5, .62, .75].forEach((d, i) => { tone('sine', i % 2 ? 180 : 130, 70, t + d, .18, .14); noise(t + d, .05, .05, 1800, 1); }),
       squawk:() => [0, .22].forEach(d => { const o = tone('sawtooth', 1300, 900, t + d, .16, .07, 3500); wobble(o, 40, 120, t + d, .16); }),
       ufo:   () => { const o = tone('sine', 500, 1400, t, 1.0, .07); wobble(o, 6, 160, t, 1.0); tone('triangle', 1400, 500, t + .5, .5, .04); },
+      giggle:() => [0, .11, .22, .33].forEach((d, i) => tone('triangle', 1250 - i * 80, 950 - i * 60, t + d, .08, .07)),
+      boing: () => { const o = tone('sine', 260, 700, t, .38, .1); wobble(o, 18, 60, t, .38); },
+      yeah:  () => { tone('square', 520, 780, t, .18, .05, 2500); tone('square', 780, 1040, t + .2, .3, .05, 2500); },
+      plop:  () => { tone('sine', 1100, 200, t, .14, .12); noise(t, .06, .08, 2000, 1); },
+      chime: () => [1047, 1319, 1568, 2093, 1568].forEach((f, i) => tone('sine', f, f, t + i * .1, .25, .05)),
+      snore: () => { [0, .9].forEach(d => { noise(t + d, .55, .06, 600, 2); const o = tone('triangle', 300, 240, t + d, .55, .04); wobble(o, 25, 20, t + d, .55); }); tone('sine', 1400, 1800, t + .6, .14, .03); },
       jingle:() => [0, .12, .24, .36, .6, .72].forEach(d => { tone('triangle', 1760, 1760, t + d, .14, .05); tone('sine', 2640, 2640, t + d, .1, .03); noise(t + d, .05, .03, 6000, 1, 'highpass'); }),
       hoho:  () => { [0, .3, .6].forEach(d => tone('sawtooth', 330, 250, t + d, .2, .1, 1100)); [0, .12, .24, .36, .48, .6, .72, .84].forEach(d => tone('triangle', 1760, 1760, t + d, .08, .03)); },
       quack: () => [0, .2].forEach(d => tone('square', 720, 480, t + d, .13, .06, 1800)),
@@ -795,13 +869,13 @@ const STARTER = [
   {id:'en-craft', name:'Bauen & Abenteuer', emoji:'⛏️', cards:
    'block=der Block|stone=der Stein|wood=das Holz|tree=der Baum|sword=das Schwert|pickaxe=die Spitzhacke|shovel=die Schaufel|axe=die Axt|torch=die Fackel|cave=die Höhle|gold=das Gold|diamond=der Diamant|iron=das Eisen|chest=die Truhe|door=die Tür|bed=das Bett|night=die Nacht|to build=bauen|to dig=graben|to mine=abbauen|to craft=herstellen|to fight=kämpfen|to explore=erkunden|world=die Welt|village=das Dorf|castle=die Burg|dragon=der Drache|zombie=der Zombie|skeleton=das Skelett|treasure=der Schatz'},
   {id:'en-basics', name:'Basics & Alltag', emoji:'👋', cards:
-   'hello=Hallo|goodbye=Auf Wiedersehen|please=bitte|thank you=danke|yes=ja|no=nein|sorry=Entschuldigung|good morning=Guten Morgen|good night=Gute Nacht|How are you?=Wie geht es dir?|I\'m fine.=Mir geht es gut.|My name is …=Ich heiße …|friend=der Freund / die Freundin|family=die Familie|mother=die Mutter|father=der Vater|brother=der Bruder|sister=die Schwester|child=das Kind|school=die Schule|teacher=der Lehrer / die Lehrerin|house=das Haus|today=heute|tomorrow=morgen|yesterday=gestern|always=immer|never=nie|big=groß|small=klein|happy=glücklich'},
+   'hello=Hallo|goodbye=Auf Wiedersehen|please=bitte|thank you=danke|yes=ja|no=nein|sorry=Entschuldigung|good morning=Guten Morgen|good night=Gute Nacht|How are you?=Wie geht es dir?|I\'m fine.=Mir geht es gut.|My name is …=Ich heiße …|friend=der Freund / die Freundin|family=die Familie|mother=die Mutter|father=der Vater|brother=der Bruder|sister=die Schwester|child=das Kind|school=die Schule|teacher=der Lehrer / die Lehrerin|house=das Haus|today=heute|tomorrow=morgen|yesterday=gestern|always=immer|never=nie|big=groß|small=klein|happy=glücklich|good evening=Guten Abend|See you later!=Bis später!|You\'re welcome.=Gern geschehen.|Excuse me.=Entschuldigung.=um jemanden anzusprechen|grandma=die Oma|grandpa=der Opa|baby=das Baby|boy=der Junge|girl=das Mädchen|kitchen=die Küche|garden=der Garten|car=das Auto|toy=das Spielzeug|now=jetzt|sometimes=manchmal|here=hier|sad=traurig|tired=müde|old=alt|new=neu'},
   {id:'en-numbers', name:'Zahlen & Farben', emoji:'🔢', cards:
-   'one=eins|two=zwei|three=drei|four=vier|five=fünf|six=sechs|seven=sieben|eight=acht|nine=neun|ten=zehn|eleven=elf|twelve=zwölf|twenty=zwanzig|hundred=hundert|red=rot|blue=blau|green=grün|yellow=gelb|black=schwarz|white=weiß|orange=orange|pink=rosa|purple=lila|brown=braun|grey=grau'},
+   'one=eins|two=zwei|three=drei|four=vier|five=fünf|six=sechs|seven=sieben|eight=acht|nine=neun|ten=zehn|eleven=elf|twelve=zwölf|twenty=zwanzig|hundred=hundert|red=rot|blue=blau|green=grün|yellow=gelb|black=schwarz|white=weiß|orange=orange|pink=rosa|purple=lila|brown=braun|grey=grau|twenty-one=einundzwanzig=21|thirty-two=zweiunddreißig=32|forty-four=vierundvierzig=44|fifty-seven=siebenundfünfzig=57|sixty-five=fünfundsechzig=65|seventy=siebzig=70|eighty=achtzig=80|ninety=neunzig=90|a hundred and one=hunderteins=101|a hundred and ten=hundertzehn=110|a hundred and fifteen=hundertfünfzehn=115'},
   {id:'en-animals', name:'Tiere', emoji:'🐺', cards:
-   'dog=der Hund|cat=die Katze|horse=das Pferd|cow=die Kuh|pig=das Schwein|sheep=das Schaf|bird=der Vogel|fish=der Fisch|mouse=die Maus|rabbit=das Kaninchen|duck=die Ente|hen=das Huhn|lion=der Löwe|tiger=der Tiger|elephant=der Elefant|monkey=der Affe|bear=der Bär|snake=die Schlange|frog=der Frosch|butterfly=der Schmetterling|bee=die Biene|spider=die Spinne|wolf=der Wolf|fox=der Fuchs|owl=die Eule'},
+   'dog=der Hund|cat=die Katze|horse=das Pferd|cow=die Kuh|pig=das Schwein|sheep=das Schaf|bird=der Vogel|fish=der Fisch|mouse=die Maus|rabbit=das Kaninchen|duck=die Ente|hen=das Huhn|lion=der Löwe|tiger=der Tiger|elephant=der Elefant|monkey=der Affe|bear=der Bär|snake=die Schlange|frog=der Frosch|butterfly=der Schmetterling|bee=die Biene|spider=die Spinne|wolf=der Wolf|fox=der Fuchs|owl=die Eule|giraffe=die Giraffe|zebra=das Zebra|crocodile=das Krokodil|penguin=der Pinguin|dolphin=der Delfin|whale=der Wal|shark=der Hai|turtle=die Schildkröte|kangaroo=das Känguru|koala=der Koala|panda=der Panda|camel=das Kamel|goat=die Ziege|donkey=der Esel|deer=der Hirsch / das Reh|squirrel=das Eichhörnchen|hedgehog=der Igel|snail=die Schnecke|ant=die Ameise|ladybird=der Marienkäfer|bat=die Fledermaus|octopus=der Krake|hippo=das Nilpferd|seal=die Robbe|chick=das Küken'},
   {id:'en-food', name:'Essen & Trinken', emoji:'🍎', cards:
-   'apple=der Apfel|banana=die Banane|bread=das Brot|butter=die Butter|cheese=der Käse|milk=die Milch|water=das Wasser|juice=der Saft|egg=das Ei|meat=das Fleisch|potato=die Kartoffel|tomato=die Tomate|carrot=die Karotte|strawberry=die Erdbeere|cake=der Kuchen|ice cream=das Eis|breakfast=das Frühstück|lunch=das Mittagessen|dinner=das Abendessen|hungry=hungrig|thirsty=durstig|tea=der Tee|sugar=der Zucker|salt=das Salz|rice=der Reis'},
+   'apple=der Apfel|banana=die Banane|bread=das Brot|butter=die Butter|cheese=der Käse|milk=die Milch|water=das Wasser|juice=der Saft|egg=das Ei|meat=das Fleisch|potato=die Kartoffel|tomato=die Tomate|carrot=die Karotte|strawberry=die Erdbeere|cake=der Kuchen|ice cream=das Eis|breakfast=das Frühstück|lunch=das Mittagessen|dinner=das Abendessen|hungry=hungrig|thirsty=durstig|tea=der Tee|sugar=der Zucker|salt=das Salz|rice=der Reis|pear=die Birne|grapes=die Weintrauben|cherry=die Kirsche|lemon=die Zitrone|watermelon=die Wassermelone|pineapple=die Ananas|cucumber=die Gurke|onion=die Zwiebel|corn=der Mais|broccoli=der Brokkoli|pepper=die Paprika=das Gemüse|mushroom=der Pilz|chips=die Pommes=britisch; US: fries|sausage=die Wurst|pasta=die Nudeln|soup=die Suppe|chocolate=die Schokolade|biscuit=der Keks|sweets=die Süßigkeiten|honey=der Honig|sandwich=das Sandwich|chicken=das Hähnchen=als Essen|pancake=der Pfannkuchen|popcorn=das Popcorn|coffee=der Kaffee'},
   {id:'en-verbs', name:'Wichtige Verben', emoji:'🏃', cards:
    'to be=sein|to have=haben|to go=gehen|to come=kommen|to eat=essen|to drink=trinken|to sleep=schlafen|to play=spielen|to read=lesen|to write=schreiben|to speak=sprechen|to listen=zuhören|to see=sehen|to run=rennen|to swim=schwimmen|to like=mögen|to want=wollen|to buy=kaufen|to help=helfen|to learn=lernen|to know=wissen|to think=denken|to open=öffnen|to close=schließen|to give=geben'},
   {id:'en-time', name:'Wochentage & Monate', emoji:'📅', cards:
@@ -908,7 +982,7 @@ const CFG = () => (MODE === 'child' && profile() && profile().cfg) || {};       
 const preOf = (settings, cfg) => settings && settings.pre !== undefined ? !!settings.pre : !!(cfg || {}).pre;
 const isPre = () => MODE === 'child' && !!profile() && preOf(profile(), profile().cfg);
 // Bild zu einem Wort: Merkhilfe ist ein Emoji – sonst aus dem Bild-Wörterbuch (gilt für alle Truhen, auch eigene)
-const PICS = {"block":"🧱","stone":"🪨","wood":"🪵","tree":"🌳","sword":"🗡️","pickaxe":"⛏️","axe":"🪓","gold":"🪙","diamond":"💎","door":"🚪","bed":"🛏️","night":"🌙","to build":"🏗️","world":"🌍","village":"🏘️","castle":"🏰","dragon":"🐉","zombie":"🧟","skeleton":"💀","treasure":"💰","hello":"👋","goodbye":"👋","thank you":"🙏","yes":"👍","no":"👎","sorry":"😔","good morning":"🌅","good night":"😴","friend":"🧑‍🤝‍🧑","family":"👨‍👩‍👦","mother":"👩","father":"👨","brother":"👦","sister":"👧","child":"🧒","school":"🏫","teacher":"🧑‍🏫","house":"🏠","happy":"😊","one":"1️⃣","two":"2️⃣","three":"3️⃣","four":"4️⃣","five":"5️⃣","six":"6️⃣","seven":"7️⃣","eight":"8️⃣","nine":"9️⃣","ten":"🔟","hundred":"💯","red":"🟥","blue":"🟦","green":"🟩","yellow":"🟨","black":"⬛","white":"⬜","orange":"🟧","pink":"🩷","purple":"🟪","brown":"🟫","grey":"🩶","dog":"🐶","cat":"🐱","horse":"🐴","cow":"🐮","pig":"🐷","sheep":"🐑","bird":"🐦","fish":"🐟","mouse":"🐭","rabbit":"🐰","duck":"🦆","hen":"🐔","lion":"🦁","tiger":"🐯","elephant":"🐘","monkey":"🐵","bear":"🐻","snake":"🐍","frog":"🐸","butterfly":"🦋","bee":"🐝","spider":"🕷️","wolf":"🐺","fox":"🦊","owl":"🦉","apple":"🍎","banana":"🍌","bread":"🍞","butter":"🧈","cheese":"🧀","milk":"🥛","water":"💧","juice":"🧃","egg":"🥚","meat":"🥩","potato":"🥔","tomato":"🍅","carrot":"🥕","strawberry":"🍓","cake":"🍰","ice cream":"🍦","breakfast":"🥣","tea":"🍵","salt":"🧂","rice":"🍚","to go":"🚶","to eat":"🍴","to drink":"🥤","to sleep":"🛌","to play":"⚽","to read":"📖","to write":"✍️","to speak":"🗣️","to listen":"👂","to run":"🏃","to swim":"🏊","to buy":"🛒","to think":"🤔","glasses":"👓","parrot":"🦜","pirate":"🏴‍☠️","homework":"📝","headache":"🤕","bone":"🦴","beard":"🧔","eyes":"👀","feet":"🦶","legs":"🦵","children":"👧👦","mice":"🐁","pencil":"✏️","pen":"🖊️","school bag":"🎒","exercise book":"📓","page":"📄","window":"🪟","bike":"🚲","playground":"🛝","student":"🧑‍🎓","skateboard":"🛹","bus":"🚌","park":"🏞️","hamster":"🐹","computer":"🖥️","pizza":"🍕","clown":"🤡","ring":"💍","film":"🎬","arm":"💪","t-shirt":"👕","band":"🎸","hand":"✋","burger":"🍔","laptop":"💻","finger":"👆","rainbow":"🌈","colour":"🎨","to colour":"🖍️"};
+const PICS = {"block":"🧱","stone":"🪨","wood":"🪵","tree":"🌳","sword":"🗡️","pickaxe":"⛏️","axe":"🪓","gold":"🪙","diamond":"💎","door":"🚪","bed":"🛏️","night":"🌙","to build":"🏗️","world":"🌍","village":"🏘️","castle":"🏰","dragon":"🐉","zombie":"🧟","skeleton":"💀","treasure":"💰","hello":"👋","goodbye":"👋","thank you":"🙏","yes":"👍","no":"👎","sorry":"😔","good morning":"🌅","good night":"😴","friend":"🧑‍🤝‍🧑","family":"👨‍👩‍👦","mother":"👩","father":"👨","brother":"👦","sister":"👧","child":"🧒","school":"🏫","teacher":"🧑‍🏫","house":"🏠","happy":"😊","one":"1️⃣","two":"2️⃣","three":"3️⃣","four":"4️⃣","five":"5️⃣","six":"6️⃣","seven":"7️⃣","eight":"8️⃣","nine":"9️⃣","ten":"🔟","hundred":"💯","red":"🟥","blue":"🟦","green":"🟩","yellow":"🟨","black":"⬛","white":"⬜","orange":"🟧","pink":"🩷","purple":"🟪","brown":"🟫","grey":"🩶","dog":"🐶","cat":"🐱","horse":"🐴","cow":"🐮","pig":"🐷","sheep":"🐑","bird":"🐦","fish":"🐟","mouse":"🐭","rabbit":"🐰","duck":"🦆","hen":"🐔","lion":"🦁","tiger":"🐯","elephant":"🐘","monkey":"🐵","bear":"🐻","snake":"🐍","frog":"🐸","butterfly":"🦋","bee":"🐝","spider":"🕷️","wolf":"🐺","fox":"🦊","owl":"🦉","apple":"🍎","banana":"🍌","bread":"🍞","butter":"🧈","cheese":"🧀","milk":"🥛","water":"💧","juice":"🧃","egg":"🥚","meat":"🥩","potato":"🥔","tomato":"🍅","carrot":"🥕","strawberry":"🍓","cake":"🍰","ice cream":"🍦","breakfast":"🥣","tea":"🍵","salt":"🧂","rice":"🍚","to go":"🚶","to eat":"🍴","to drink":"🥤","to sleep":"🛌","to play":"⚽","to read":"📖","to write":"✍️","to speak":"🗣️","to listen":"👂","to run":"🏃","to swim":"🏊","to buy":"🛒","to think":"🤔","glasses":"👓","parrot":"🦜","pirate":"🏴‍☠️","homework":"📝","headache":"🤕","bone":"🦴","beard":"🧔","eyes":"👀","feet":"🦶","legs":"🦵","children":"👧👦","mice":"🐁","pencil":"✏️","pen":"🖊️","school bag":"🎒","exercise book":"📓","page":"📄","window":"🪟","bike":"🚲","playground":"🛝","student":"🧑‍🎓","skateboard":"🛹","bus":"🚌","park":"🏞️","hamster":"🐹","computer":"🖥️","pizza":"🍕","clown":"🤡","ring":"💍","film":"🎬","arm":"💪","t-shirt":"👕","band":"🎸","hand":"✋","burger":"🍔","laptop":"💻","finger":"👆","rainbow":"🌈","colour":"🎨","to colour":"🖍️","good evening":"🌆","excuse me.":"🙋","grandma":"👵","grandpa":"👴","baby":"👶","kitchen":"🍳","garden":"🌻","car":"🚗","toy":"🧸","now":"⏰","here":"📍","sad":"😢","tired":"🥱","new":"🆕","giraffe":"🦒","zebra":"🦓","crocodile":"🐊","penguin":"🐧","dolphin":"🐬","whale":"🐳","shark":"🦈","turtle":"🐢","kangaroo":"🦘","koala":"🐨","panda":"🐼","camel":"🐪","goat":"🐐","donkey":"🫏","deer":"🦌","squirrel":"🐿️","hedgehog":"🦔","snail":"🐌","ant":"🐜","ladybird":"🐞","bat":"🦇","octopus":"🐙","hippo":"🦛","seal":"🦭","chick":"🐤","pear":"🍐","grapes":"🍇","cherry":"🍒","lemon":"🍋","watermelon":"🍉","pineapple":"🍍","cucumber":"🥒","onion":"🧅","corn":"🌽","broccoli":"🥦","pepper":"🫑","mushroom":"🍄","chips":"🍟","sausage":"🌭","pasta":"🍝","soup":"🍲","chocolate":"🍫","biscuit":"🍪","sweets":"🍬","honey":"🍯","sandwich":"🥪","chicken":"🍗","pancake":"🥞","popcorn":"🍿","coffee":"☕"};
 const picOf = c => !c ? '' : c.note && !/[A-Za-zÄÖÜäöüß]/.test(c.note) ? c.note.trim() : PICS[String(c.front || '').trim().toLowerCase()] || '';
 // Vorschul-Modus: nur Wörter mit Bild, Truhen ohne ein einziges Bild fallen weg
 const shownDecks = () => !isPre() ? S.decks : S.decks.map(d => ({...d, cards: d.cards.filter(c => picOf(c))})).filter(d => d.cards.length);
